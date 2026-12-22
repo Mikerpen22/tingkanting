@@ -101,7 +101,7 @@ Measured on a Mac and a simulator in the Release build. A real iPhone will diffe
 | The app's own work at launch | About 18 ms |
 | Processor use while the home screen sits there blinking | About 1% of one core |
 | Memory | 42 to 53 MB |
-| App size | 11 MB |
+| App size | 19 MB, and the six icons are most of it |
 
 The detector was already fast, so we left it alone. The two real problems were elsewhere. The crowd of bubbles on the risk screen froze for up to half a second, and every return to the app fetched the same eight files again. Now a graphics chip draws the crowd, and the longest pause is 22 ms. The app also leaves the network alone if it refreshed within the hour. Pulling down always refreshes.
 
@@ -210,6 +210,8 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 **Read the licence, not the word "open".** The police list and the company filings are open data, and we credited them with a friendly sentence and a link. The licence wants its own exact notice, and says that without it the permission was never given at all. The friendly sentence would have cost us the right to use the data that the app stands on. The notice now lives under 設定, on the support page and in the README.
 
 **One colour has more homes than you think.** Changing the button colour was the easy half. Then we went looking for the places that ignored it: the widget, the Siri card and the share sheet. Each one is drawn outside the app's own window, so none of them had heard. Open each door and look.
+
+**A new door needs a new key, on both sides.** The widget had to read the chosen colour from the app's shared storage. The code said so, the simulator was happy, and Apple refused to sign it, because Apple's own record of the widget had never been given that storage. Simulators don't check. Archive early after you add an entitlement.
 
 **Beware of one saved copy.** The app cached a record about a bank, then ignored our corrected wording because the cache won. When you publish claims about real companies, make sure corrections can reach people.
 
