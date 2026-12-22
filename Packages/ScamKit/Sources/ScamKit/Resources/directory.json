@@ -1,0 +1,1000 @@
+[
+ {
+  "id": "165",
+  "name": "165 反詐騙專線",
+  "aliases": [],
+  "category": "hotline",
+  "phone": "165",
+  "domains": [
+   "165.npa.gov.tw",
+   "165dashboard.tw"
+  ],
+  "tokens": [],
+  "sourceURL": "https://165.npa.gov.tw/#/"
+ },
+ {
+  "id": "110",
+  "name": "110 報案",
+  "aliases": [],
+  "category": "hotline",
+  "phone": "110",
+  "domains": [
+   "npa.gov.tw"
+  ],
+  "tokens": [],
+  "sourceURL": "https://www.npa.gov.tw/ch/index"
+ },
+ {
+  "id": "1925",
+  "name": "1925 安心專線",
+  "aliases": [],
+  "category": "hotline",
+  "phone": "1925",
+  "domains": [
+   "mohw.gov.tw"
+  ],
+  "tokens": [],
+  "sourceURL": "https://www.mohw.gov.tw/cp-16-50587-1.html"
+ },
+ {
+  "id": "nhi",
+  "name": "健保署",
+  "aliases": [
+   "健保署",
+   "健保局",
+   "健保快易通"
+  ],
+  "category": "government",
+  "phone": "02-4128-678",
+  "domains": [
+   "nhi.gov.tw"
+  ],
+  "tokens": [
+   "nhi-",
+   "nhigov"
+  ],
+  "sourceURL": "https://www.nhi.gov.tw/ch/lp-2500-1.html"
+ },
+ {
+  "id": "bli",
+  "name": "勞保局",
+  "aliases": [
+   "勞保局",
+   "勞工保險",
+   "勞動部"
+  ],
+  "category": "government",
+  "phone": "02-2396-1266",
+  "domains": [
+   "bli.gov.tw"
+  ],
+  "tokens": [
+   "bli-gov",
+   "mol-gov"
+  ],
+  "sourceURL": "https://www.bli.gov.tw/"
+ },
+ {
+  "id": "thb",
+  "name": "公路局",
+  "aliases": [
+   "監理服務網",
+   "監理所",
+   "監理站",
+   "公路局",
+   "交通罰單",
+   "交通違規",
+   "交通罰鍰"
+  ],
+  "category": "government",
+  "phone": null,
+  "domains": [
+   "thb.gov.tw",
+   "mvdis.gov.tw"
+  ],
+  "tokens": [
+   "mvdis",
+   "thb-gov"
+  ],
+  "sourceURL": "https://www.thb.gov.tw/cp.aspx?n=23"
+ },
+ {
+  "id": "tax",
+  "name": "國稅局",
+  "aliases": [
+   "國稅局",
+   "財政部",
+   "綜所稅",
+   "綜合所得稅"
+  ],
+  "category": "government",
+  "phone": "0800-000-321",
+  "domains": [
+   "etax.nat.gov.tw",
+   "ntbt.gov.tw"
+  ],
+  "tokens": [
+   "etax",
+   "ntbt",
+   "einvoice"
+  ],
+  "sourceURL": "https://www.ntbt.gov.tw/"
+ },
+ {
+  "id": "moi",
+  "name": "內政部",
+  "aliases": [
+   "內政部",
+   "戶政事務所"
+  ],
+  "category": "government",
+  "phone": "1996",
+  "domains": [
+   "moi.gov.tw",
+   "ris.gov.tw"
+  ],
+  "tokens": [
+   "moi-gov"
+  ],
+  "sourceURL": "https://www.ris.gov.tw/app/portal"
+ },
+ {
+  "id": "taipower",
+  "name": "台電",
+  "aliases": [
+   "台灣電力",
+   "台電",
+   "臺灣電力"
+  ],
+  "category": "utility",
+  "phone": "1911",
+  "domains": [
+   "taipower.com.tw"
+  ],
+  "tokens": [
+   "taipower",
+   "taipow"
+  ],
+  "sourceURL": "https://www.taipower.com.tw/"
+ },
+ {
+  "id": "water",
+  "name": "台水",
+  "aliases": [
+   "台灣自來水",
+   "臺灣自來水",
+   "自來水公司",
+   "台水"
+  ],
+  "category": "utility",
+  "phone": "1910",
+  "domains": [
+   "water.gov.tw"
+  ],
+  "tokens": [
+   "twwater",
+   "taiwanwater",
+   "water-gov"
+  ],
+  "sourceURL": "https://www.water.gov.tw/"
+ },
+ {
+  "id": "twd",
+  "name": "臺北自來水事業處",
+  "aliases": [
+   "臺北自來水",
+   "台北自來水",
+   "北水處"
+  ],
+  "category": "utility",
+  "phone": "02-8733-5678",
+  "domains": [
+   "water.gov.taipei"
+  ],
+  "tokens": [],
+  "sourceURL": "https://www.water.gov.taipei/"
+ },
+ {
+  "id": "fetc",
+  "name": "遠通電收",
+  "aliases": [
+   "遠通電收",
+   "etc通行費",
+   "etag",
+   "高速公路通行費",
+   "國道通行費"
+  ],
+  "category": "toll",
+  "phone": "02-7716-1998",
+  "domains": [
+   "fetc.net.tw"
+  ],
+  "tokens": [
+   "fetc"
+  ],
+  "sourceURL": "https://www.fetc.net.tw/"
+ },
+ {
+  "id": "post",
+  "name": "中華郵政",
+  "aliases": [
+   "中華郵政",
+   "郵局"
+  ],
+  "category": "delivery",
+  "phone": "04-2354-2030",
+  "domains": [
+   "post.gov.tw"
+  ],
+  "tokens": [
+   "chunghwapost",
+   "postgov",
+   "post-tw",
+   "post-gov",
+   "twpost",
+   "ipost"
+  ],
+  "sourceURL": "https://www.post.gov.tw/post/internet/Customer_service/index.jsp?ID=160103"
+ },
+ {
+  "id": "tcat",
+  "name": "黑貓宅急便",
+  "aliases": [
+   "黑貓宅急便",
+   "黑貓",
+   "宅急便"
+  ],
+  "category": "delivery",
+  "phone": "02-412-8888",
+  "domains": [
+   "t-cat.com.tw"
+  ],
+  "tokens": [
+   "t-cat",
+   "tcat"
+  ],
+  "sourceURL": "https://www.t-cat.com.tw/services/webcontact.aspx"
+ },
+ {
+  "id": "hct",
+  "name": "新竹物流",
+  "aliases": [
+   "新竹物流"
+  ],
+  "category": "delivery",
+  "phone": null,
+  "domains": [
+   "hct.com.tw"
+  ],
+  "tokens": [
+   "hct-"
+  ],
+  "sourceURL": "https://www.hct.com.tw/"
+ },
+ {
+  "id": "family",
+  "name": "全家便利商店",
+  "aliases": [
+   "全家便利",
+   "全家好賣",
+   "全家店到店"
+  ],
+  "category": "delivery",
+  "phone": "0800-221-363",
+  "domains": [
+   "family.com.tw",
+   "famiport.com.tw"
+  ],
+  "tokens": [
+   "famiport",
+   "familymart",
+   "famistore"
+  ],
+  "sourceURL": "https://www.family.com.tw/Marketing/zh",
+  "stockCode": "5903"
+ },
+ {
+  "id": "cht",
+  "name": "中華電信",
+  "aliases": [
+   "中華電信"
+  ],
+  "category": "telecom",
+  "phone": "0800-080-123",
+  "domains": [
+   "cht.com.tw",
+   "hinet.net"
+  ],
+  "tokens": [
+   "cht-",
+   "hinet",
+   "chunghwatel"
+  ],
+  "sourceURL": "https://www.cht.com.tw/home/consumer",
+  "stockCode": "2412"
+ },
+ {
+  "id": "twm",
+  "name": "台灣大哥大",
+  "aliases": [
+   "台灣大哥大",
+   "臺灣大哥大"
+  ],
+  "category": "telecom",
+  "phone": "0809-000-852",
+  "domains": [
+   "taiwanmobile.com"
+  ],
+  "tokens": [
+   "taiwanmobile",
+   "twmobile"
+  ],
+  "sourceURL": "https://www.taiwanmobile.com/",
+  "stockCode": "3045"
+ },
+ {
+  "id": "fet",
+  "name": "遠傳電信",
+  "aliases": [
+   "遠傳"
+  ],
+  "category": "telecom",
+  "phone": "0800-058-885",
+  "domains": [
+   "fetnet.net",
+   "friday.tw"
+  ],
+  "tokens": [
+   "fetnet",
+   "fareastone"
+  ],
+  "sourceURL": "https://www.fetnet.net/content/cbu/tw/index.html",
+  "stockCode": "4904"
+ },
+ {
+  "id": "bot",
+  "name": "臺灣銀行",
+  "aliases": [
+   "臺灣銀行",
+   "台灣銀行",
+   "台銀"
+  ],
+  "category": "bank",
+  "phone": "02-2191-0025",
+  "domains": [
+   "bot.com.tw"
+  ],
+  "tokens": [
+   "bot-tw"
+  ],
+  "sourceURL": "https://www.bot.com.tw/tw/personal-banking"
+ },
+ {
+  "id": "landbank",
+  "name": "土地銀行",
+  "aliases": [
+   "土地銀行",
+   "土銀"
+  ],
+  "category": "bank",
+  "phone": "02-2314-6633",
+  "domains": [
+   "landbank.com.tw"
+  ],
+  "tokens": [
+   "landbank"
+  ],
+  "sourceURL": "https://www.landbank.com.tw/"
+ },
+ {
+  "id": "tcb",
+  "name": "合作金庫",
+  "aliases": [
+   "合作金庫",
+   "合庫"
+  ],
+  "category": "bank",
+  "phone": "04-2227-3131",
+  "domains": [
+   "tcb-bank.com.tw"
+  ],
+  "tokens": [
+   "tcb-"
+  ],
+  "sourceURL": "https://www.tcb-bank.com.tw/personal-banking"
+ },
+ {
+  "id": "first",
+  "name": "第一銀行",
+  "aliases": [
+   "第一銀行",
+   "第一商業銀行"
+  ],
+  "category": "bank",
+  "phone": "02-2181-1111",
+  "domains": [
+   "firstbank.com.tw"
+  ],
+  "tokens": [
+   "firstbank"
+  ],
+  "sourceURL": "https://card.firstbank.com.tw/sites/card/CardIndex"
+ },
+ {
+  "id": "hncb",
+  "name": "華南銀行",
+  "aliases": [
+   "華南銀行",
+   "華南商業銀行"
+  ],
+  "category": "bank",
+  "phone": "02-2181-0101",
+  "domains": [
+   "hncb.com.tw",
+   "hncb.tw"
+  ],
+  "tokens": [
+   "hncb"
+  ],
+  "sourceURL": "https://www.hncb.com.tw/wps/portal/HNCB/"
+ },
+ {
+  "id": "chb",
+  "name": "彰化銀行",
+  "aliases": [
+   "彰化銀行",
+   "彰銀"
+  ],
+  "category": "bank",
+  "phone": "02-412-2222",
+  "domains": [
+   "bankchb.com"
+  ],
+  "tokens": [
+   "bankchb",
+   "chb-"
+  ],
+  "sourceURL": "https://www.bankchb.com/frontend/index.html",
+  "stockCode": "2801"
+ },
+ {
+  "id": "mega",
+  "name": "兆豐銀行",
+  "aliases": [
+   "兆豐"
+  ],
+  "category": "bank",
+  "phone": "0800-016-168",
+  "domains": [
+   "megabank.com.tw"
+  ],
+  "tokens": [
+   "megabank"
+  ],
+  "sourceURL": "https://www.megabank.com.tw/personal"
+ },
+ {
+  "id": "cathaybk",
+  "name": "國泰世華銀行",
+  "aliases": [
+   "國泰世華",
+   "國泰銀行"
+  ],
+  "category": "bank",
+  "phone": "02-2383-1000",
+  "domains": [
+   "cathaybk.com.tw",
+   "cathay-cube.com.tw",
+   "cathayholdings.com",
+   "cathaybk.tw"
+  ],
+  "tokens": [
+   "cathaybk",
+   "cathayunited",
+   "cathay-"
+  ],
+  "sourceURL": "https://www.cathayholdings.com/holdings/contact_us"
+ },
+ {
+  "id": "ctbc",
+  "name": "中國信託",
+  "aliases": [
+   "中國信託",
+   "中信銀行"
+  ],
+  "category": "bank",
+  "phone": "02-2769-5000",
+  "domains": [
+   "ctbcbank.com"
+  ],
+  "tokens": [
+   "ctbc",
+   "chinatrust"
+  ],
+  "sourceURL": "https://www.ctbcbank.com/twrbo/zh_tw/index.html"
+ },
+ {
+  "id": "fubon",
+  "name": "台北富邦銀行",
+  "aliases": [
+   "台北富邦",
+   "富邦銀行",
+   "臺北富邦"
+  ],
+  "category": "bank",
+  "phone": "02-8751-6665",
+  "domains": [
+   "fubon.com"
+  ],
+  "tokens": [
+   "fubon"
+  ],
+  "sourceURL": "https://www.fubon.com/banking/ESG/FinancialService.html"
+ },
+ {
+  "id": "esun",
+  "name": "玉山銀行",
+  "aliases": [
+   "玉山銀行",
+   "玉山商業銀行",
+   "玉山銀"
+  ],
+  "category": "bank",
+  "phone": "02-2182-1313",
+  "domains": [
+   "esunbank.com"
+  ],
+  "tokens": [
+   "esunbank",
+   "esun-",
+   "esunbk"
+  ],
+  "sourceURL": "https://www.esunbank.com/zh-tw/personal"
+ },
+ {
+  "id": "taishin",
+  "name": "台新銀行",
+  "aliases": [
+   "台新銀行",
+   "台新國際",
+   "台新",
+   "richart"
+  ],
+  "category": "bank",
+  "phone": "02-2655-3355",
+  "domains": [
+   "taishinbank.com.tw",
+   "richart.tw"
+  ],
+  "tokens": [
+   "taishin",
+   "richart"
+  ],
+  "sourceURL": "https://www.taishinbank.com.tw/TSB/personal/"
+ },
+ {
+  "id": "skbank",
+  "name": "新光銀行",
+  "aliases": [
+   "新光銀行",
+   "新光商業銀行"
+  ],
+  "category": "bank",
+  "phone": "02-2655-3355",
+  "domains": [
+   "skbank.com.tw"
+  ],
+  "tokens": [
+   "skbank"
+  ],
+  "sourceURL": "https://mkp.taishinbank.com.tw/s/2026/merger/index.html"
+ },
+ {
+  "id": "sinopac",
+  "name": "永豐銀行",
+  "aliases": [
+   "永豐銀行",
+   "永豐商業銀行",
+   "永豐金"
+  ],
+  "category": "bank",
+  "phone": "02-2505-9999",
+  "domains": [
+   "sinopac.com"
+  ],
+  "tokens": [
+   "sinopac"
+  ],
+  "sourceURL": "https://bank.sinopac.com/sinopacBT/index.html"
+ },
+ {
+  "id": "ubot",
+  "name": "聯邦銀行",
+  "aliases": [
+   "聯邦銀行"
+  ],
+  "category": "bank",
+  "phone": null,
+  "domains": [
+   "ubot.com.tw"
+  ],
+  "tokens": [
+   "ubot-"
+  ],
+  "sourceURL": "https://www.ubot.com.tw/",
+  "stockCode": "2838"
+ },
+ {
+  "id": "yuanta",
+  "name": "元大銀行",
+  "aliases": [
+   "元大銀行"
+  ],
+  "category": "bank",
+  "phone": "0800-688-168",
+  "domains": [
+   "yuantabank.com.tw"
+  ],
+  "tokens": [
+   "yuanta"
+  ],
+  "sourceURL": "https://www.yuantabank.com.tw/bank/"
+ },
+ {
+  "id": "kgi",
+  "name": "凱基銀行",
+  "aliases": [
+   "凱基銀行"
+  ],
+  "category": "bank",
+  "phone": "02-8023-9088",
+  "domains": [
+   "kgibank.com.tw",
+   "kgibank.tw"
+  ],
+  "tokens": [
+   "kgibank",
+   "kgi-"
+  ],
+  "sourceURL": "https://www.kgibank.com.tw/zh-tw/"
+ },
+ {
+  "id": "feib",
+  "name": "遠東商銀",
+  "aliases": [
+   "遠東商銀",
+   "遠東國際商業銀行",
+   "遠東銀行"
+  ],
+  "category": "bank",
+  "phone": "02-8073-1166",
+  "domains": [
+   "feib.com.tw"
+  ],
+  "tokens": [
+   "feib"
+  ],
+  "sourceURL": "https://www.feib.com.tw/tel",
+  "stockCode": "2845"
+ },
+ {
+  "id": "scsb",
+  "name": "上海商銀",
+  "aliases": [
+   "上海商業儲蓄銀行",
+   "上海商銀"
+  ],
+  "category": "bank",
+  "phone": "02-2552-3111",
+  "domains": [
+   "scsb.com.tw"
+  ],
+  "tokens": [
+   "scsb"
+  ],
+  "sourceURL": "https://www.scsb.com.tw/content/FrontPage",
+  "stockCode": "5876"
+ },
+ {
+  "id": "tbb",
+  "name": "臺灣企銀",
+  "aliases": [
+   "臺灣企銀",
+   "台灣企銀",
+   "中小企銀"
+  ],
+  "category": "bank",
+  "phone": "02-2357-7171",
+  "domains": [
+   "tbb.com.tw"
+  ],
+  "tokens": [
+   "tbb-"
+  ],
+  "sourceURL": "https://www.tbb.com.tw/zh-tw/personal",
+  "stockCode": "2834"
+ },
+ {
+  "id": "line",
+  "name": "LINE Bank",
+  "aliases": [
+   "line bank",
+   "連線銀行"
+  ],
+  "category": "bank",
+  "phone": "02-6615-6899",
+  "domains": [
+   "linebank.com.tw"
+  ],
+  "tokens": [
+   "linebank"
+  ],
+  "sourceURL": "https://www.linebank.com.tw/"
+ },
+ {
+  "id": "rakuten",
+  "name": "樂天銀行",
+  "aliases": [
+   "樂天銀行",
+   "樂天國際商業銀行"
+  ],
+  "category": "bank",
+  "phone": "02-4050-6688",
+  "domains": [
+   "rakuten-bank.com.tw"
+  ],
+  "tokens": [
+   "rakuten-"
+  ],
+  "sourceURL": "https://www.rakuten-bank.com.tw/"
+ },
+ {
+  "id": "next",
+  "name": "將來銀行",
+  "aliases": [
+   "將來銀行"
+  ],
+  "category": "bank",
+  "phone": "02-8979-6600",
+  "domains": [
+   "nextbank.com.tw"
+  ],
+  "tokens": [
+   "nextbank"
+  ],
+  "sourceURL": "https://www.nextbank.com.tw/"
+ },
+ {
+  "id": "91app",
+  "name": "91APP",
+  "aliases": [
+   "91app"
+  ],
+  "category": "shopping",
+  "phone": "02-2785-9191",
+  "domains": [
+   "91app.com"
+  ],
+  "tokens": [
+   "91app"
+  ],
+  "sourceURL": "https://91app.com/contactus/",
+  "stockCode": "6741"
+ },
+ {
+  "id": "eslite",
+  "name": "誠品",
+  "aliases": [
+   "誠品"
+  ],
+  "category": "shopping",
+  "phone": "02-8789-8921",
+  "domains": [
+   "eslite.com"
+  ],
+  "tokens": [
+   "eslite"
+  ],
+  "sourceURL": "https://www.eslite.com/",
+  "stockCode": "2926"
+ },
+ {
+  "id": "eztravel",
+  "name": "易遊網",
+  "aliases": [
+   "易遊網"
+  ],
+  "category": "shopping",
+  "phone": null,
+  "domains": [
+   "eztravel.com.tw",
+   "eztravel.tw"
+  ],
+  "tokens": [
+   "eztravel"
+  ],
+  "sourceURL": "https://www.eztravel.com.tw/"
+ },
+ {
+  "id": "taiwanlife",
+  "name": "台灣人壽",
+  "aliases": [
+   "台灣人壽",
+   "臺灣人壽"
+  ],
+  "category": "insurance",
+  "phone": "02-8170-5156",
+  "domains": [
+   "taiwanlife.com"
+  ],
+  "tokens": [
+   "taiwanlife"
+  ],
+  "sourceURL": "https://www.taiwanlife.com/"
+ },
+ {
+  "id": "skl",
+  "name": "新光人壽",
+  "aliases": [
+   "新光人壽"
+  ],
+  "category": "insurance",
+  "phone": "0800-031-115",
+  "domains": [
+   "skl.com.tw"
+  ],
+  "tokens": [],
+  "sourceURL": "https://www.skl.com.tw/"
+ },
+ {
+  "id": "cathaylife",
+  "name": "國泰人壽",
+  "aliases": [
+   "國泰人壽"
+  ],
+  "category": "insurance",
+  "phone": "0800-036-599",
+  "domains": [
+   "cathaylife.com.tw"
+  ],
+  "tokens": [
+   "cathaylife"
+  ],
+  "sourceURL": "https://www.cathayholdings.com/holdings/contact_us"
+ },
+ {
+  "id": "fubonlife",
+  "name": "富邦人壽",
+  "aliases": [
+   "富邦人壽"
+  ],
+  "category": "insurance",
+  "phone": "0809-000-550",
+  "domains": [
+   "fubon.com",
+   "fubonlife.tw"
+  ],
+  "tokens": [
+   "fubonlife"
+  ],
+  "sourceURL": "https://www.fubon.com/life/"
+ },
+ {
+  "id": "shopee",
+  "name": "蝦皮購物",
+  "aliases": [
+   "蝦皮"
+  ],
+  "category": "shopping",
+  "phone": null,
+  "domains": [
+   "shopee.tw",
+   "shopee.com"
+  ],
+  "tokens": [
+   "shopee",
+   "shoppee",
+   "shopeee"
+  ],
+  "sourceURL": "https://help.shopee.tw/"
+ },
+ {
+  "id": "momo",
+  "name": "momo 購物網",
+  "aliases": [
+   "momo購物",
+   "momo 購物",
+   "富邦媒"
+  ],
+  "category": "shopping",
+  "phone": null,
+  "domains": [
+   "momoshop.com.tw"
+  ],
+  "tokens": [
+   "momoshop",
+   "momo-"
+  ],
+  "sourceURL": "https://www.momoshop.com.tw/",
+  "stockCode": "8454"
+ },
+ {
+  "id": "pchome",
+  "name": "PChome 24h 購物",
+  "aliases": [
+   "pchome"
+  ],
+  "category": "shopping",
+  "phone": null,
+  "domains": [
+   "pchome.com.tw"
+  ],
+  "tokens": [
+   "pchome"
+  ],
+  "sourceURL": "https://24h.pchome.com.tw/",
+  "stockCode": "8044"
+ },
+ {
+  "id": "books",
+  "name": "博客來",
+  "aliases": [
+   "博客來"
+  ],
+  "category": "shopping",
+  "phone": null,
+  "domains": [
+   "books.com.tw"
+  ],
+  "tokens": [
+   "books-tw"
+  ],
+  "sourceURL": "https://www.books.com.tw/"
+ },
+ {
+  "id": "seven",
+  "name": "7-ELEVEN",
+  "aliases": [
+   "賣貨便",
+   "7-eleven",
+   "7-11",
+   "統一超商"
+  ],
+  "category": "delivery",
+  "phone": null,
+  "domains": [
+   "7-11.com.tw",
+   "7-eleven.com"
+  ],
+  "tokens": [
+   "7-11",
+   "7-eleven",
+   "711-",
+   "-711",
+   "711tw",
+   "tw711",
+   "myship-",
+   "myship7"
+  ],
+  "sourceURL": "https://myship.7-11.com.tw/",
+  "stockCode": "2912"
+ },
+ {
+  "id": "roocash",
+  "name": "袋鼠金融",
+  "aliases": [
+   "袋鼠金融",
+   "roo.cash"
+  ],
+  "category": "insurance",
+  "phone": null,
+  "domains": [
+   "roo.cash"
+  ],
+  "tokens": [
+   "roocash",
+   "roo-cash"
+  ],
+  "sourceURL": "https://roo.cash/terms"
+ }
+]

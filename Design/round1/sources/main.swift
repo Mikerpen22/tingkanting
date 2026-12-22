@@ -1,0 +1,4 @@
+directions()
+states()
+iconStudy()
+motion()

@@ -1,0 +1,139 @@
+import Foundation
+
+/// Message text with common evasions undone, plus a map back to the original so matches can be highlighted.
+///
+/// Scam texts split words with symbols or spaces (「飆 股」「加-賴」), mix in simplified characters
+/// and use full-width letters to slip past keyword filters.
+struct NormalizedText {
+    let original: String
+    let string: String
+    /// Where each UTF-16 unit of `string` came from.
+    private let sources: [String.Index]
+    private let warnings: [Warning]
+
+    private struct Warning {
+        let range: Range<String.Index>
+        /// Talk about scams, rather than 「請勿」, which scammers use too.
+        let isScamTalk: Bool
+    }
+
+    private init(original: String, string: String, sources: [String.Index], warnings: [Warning]) {
+        self.original = original
+        self.string = string
+        self.sources = sources
+        self.warnings = warnings
+    }
+
+    init(_ original: String) {
+        self.original = original
+        var characters: [Character] = []
+        var sources: [String.Index] = []
+        for index in original.indices {
+            guard let character = Self.fold(original[index]) else { continue }
+            characters.append(character)
+            sources.append(index)
+        }
+        let kept = Self.withoutFillers(characters)
+        string = String(kept.map { characters[$0] })
+        self.sources = kept.flatMap { index in repeatElement(sources[index], count: characters[index].utf16.count) }
+        warnings = Self.warnings(in: string)
+    }
+
+    func matches(of pattern: NSRegularExpression) -> [Range<String.Index>] {
+        pattern.matches(in: string, range: NSRange(string.startIndex..., in: string))
+            .compactMap { Range($0.range, in: string) }
+    }
+
+    func originalRange(of range: Range<String.Index>) -> Range<String.Index> {
+        let lower = range.lowerBound.utf16Offset(in: string), upper = range.upperBound.utf16Offset(in: string)
+        guard upper > lower else { return original.startIndex..<original.startIndex }
+        return sources[lower]..<original.index(after: sources[upper - 1])
+    }
+
+    /// Whether a match is part of advice about scams rather than a request. That's advice, or a scammer's words
+    /// in 「quotes」 when the message warns elsewhere.
+    func isWarning(at range: Range<String.Index>, onlyScamTalk: Bool) -> Bool {
+        let warnings = onlyScamTalk ? warnings.filter(\.isScamTalk) : warnings
+        return warnings.contains { $0.range.overlaps(range) } || (!warnings.isEmpty && isQuoted(range))
+    }
+
+    /// The same text with talk about scams no longer excusing anything.
+    func withoutScamTalk() -> NormalizedText {
+        NormalizedText(original: original, string: string, sources: sources, warnings: warnings.filter { !$0.isScamTalk })
+    }
+
+    private func isQuoted(_ range: Range<String.Index>) -> Bool {
+        guard let open = string[..<range.upperBound].lastIndex(of: "「"),
+              let close = string[open...].firstIndex(of: "」") else { return false }
+        return range.lowerBound < close && range.upperBound > open
+    }
+
+    /// Talk about scams excuses its whole sentence. 「請勿」 excuses only its own clause and any that carry it on,
+    /// because scammers write 「請勿聲張，將存款匯入監管帳戶」.
+    ///
+    /// Found once per message. Checking around every match made long repetitive messages take over a minute.
+    private static func warnings(in string: String) -> [Warning] {
+        func has(_ pattern: NSRegularExpression, _ part: Substring) -> Bool {
+            pattern.firstMatch(in: string, range: NSRange(part.startIndex..<part.endIndex, in: string)) != nil
+        }
+        return string.split { "。!?;\n".contains($0) }.flatMap { sentence -> [Warning] in
+            if has(scamTalk, sentence) { return [Warning(range: sentence.startIndex..<sentence.endIndex, isScamTalk: true)] }
+            var isCarriedOn = false
+            return sentence.split(separator: ",").filter { clause in
+                isCarriedOn = has(prohibition, clause) || (isCarriedOn && ["或", "及", "以及", "也", "亦", "更", "以免"].contains(where: clause.hasPrefix))
+                return isCarriedOn
+            }
+            .map { Warning(range: $0.startIndex..<$0.endIndex, isScamTalk: false) }
+        }
+    }
+
+    private static let prohibition = try! NSRegularExpression(
+        pattern: "請勿|切勿|居民勿|勿將|勿提供|勿加|勿以|勿點|絕不|不會(?:要求|請|以|主動|用|傳|打|透過)|無[需須](?:您|你)?(?:再|先)?(?:操作|提供|匯|轉|繳|付|點|登|輸入)|不需要?(?:再|提前|另外)?(?:操作|提供|匯|轉|繳|付|寄)|不應|不要相信|別相信|不要提供|別提供|不要匯|不要點|先別轉|(?<!不)小心|當心"
+    )
+
+    /// 「提醒您」 isn't here, because phishing texts open with it too.
+    private static let scamTalk = try! NSRegularExpression(
+        pattern: "詐騙(?:頻傳|猖獗|層出不窮)|宣稱|佯稱|謊稱|釣魚簡訊|結果被騙|慎防|謹防|提防|沒有[^,]{0,10}功能|防詐(?!保證|認證|驗證|協議|專員)|反詐騙?(?:提醒|宣導|講座|活動)|識詐|詐騙手法|常見詐騙|(?:就是|都是|是|皆為|均為|都屬|皆屬)詐騙|呼籲|宣導|提醒民眾|警方提醒(?![您你])|165提醒|詐團|警方表示|刑事局表示|假檢警案|仿冒|照做被騙|求職者|若接到|如接到|若收到|如遇|遇到「|凡是|停止聯繫|報導"
+        // News says these too, but so do scammers talking to 您 about 您的帳戶.
+        + "|^(?!.*(?:請(?:您|你|將|把|先|點)|(?:您|你)的帳戶)).*?(?:防範|警方說|落網|查獲|逮捕|攔阻)"
+    )
+
+    private static func fold(_ character: Character) -> Character? {
+        guard let scalar = character.unicodeScalars.first else { return nil }
+        if scalar.properties.isDefaultIgnorableCodePoint { return nil }
+        if let traditional = simplified[character] { return traditional }
+        if (0xFF01...0xFF5E).contains(scalar.value), let half = UnicodeScalar(scalar.value - 0xFEE0) {
+            return Character(half).lowercased().first
+        }
+        if scalar.value == 0x3000 { return " " }
+        return character.lowercased().first
+    }
+
+    /// Where the characters are, without spaces and symbols wedged between two Chinese ones. A single pass, because
+    /// looking both ways from every dash made a long row of them take minutes.
+    private static func withoutFillers(_ characters: [Character]) -> [Int] {
+        var kept: [Int] = [], pending: [Int] = []
+        for index in characters.indices {
+            if fillers.contains(characters[index]) { pending.append(index); continue }
+            let isWedged = kept.last.map { isHan(characters[$0]) } == true && isHan(characters[index])
+            kept += isWedged ? [index] : pending + [index]
+            pending = []
+        }
+        return kept + pending
+    }
+
+    private static func isHan(_ character: Character) -> Bool {
+        character.unicodeScalars.first.map { (0x4E00...0x9FFF).contains($0.value) } ?? false
+    }
+
+    private static let fillers: Set<Character> = [" ", ".", "-", "_", "*", "|", "/", "~", "·", "•", "^", "+", "'", "\""]
+
+    private static let simplified: [Character: Character] = {
+        let from = "赚户验证码号转账钱银联请点击链领奖获稳赔资团讯电话连结网页续费缴单税检过关务录视频报导游戏卖买宝贝发现区县国际飙汇虚拟币货项环绑实补贴险医药类选择时间开启动确认业绩离线专员师带内场盘龙头仅余额异常冻结违规处罚协议权谢给没关闭订购预约欢迎这个们说谁无须担临贷应闲职绝对让载装软远来审实际后写寄处"
+        let to = "賺戶驗證碼號轉帳錢銀聯請點擊鏈領獎獲穩賠資團訊電話連結網頁續費繳單稅檢過關務錄視頻報導遊戲賣買寶貝發現區縣國際飆匯虛擬幣貨項環綁實補貼險醫藥類選擇時間開啟動確認業績離線專員師帶內場盤龍頭僅餘額異常凍結違規處罰協議權謝給沒關閉訂購預約歡迎這個們說誰無須擔臨貸應閒職絕對讓載裝軟遠來審實際後寫寄處"
+        var table = Dictionary(zip(from, to), uniquingKeysWith: { first, _ in first })
+        table["賬"] = "帳"
+        table["飈"] = "飆"
+        return table
+    }()
+}

@@ -1,0 +1,200 @@
+{"id": "h001", "label": "legit", "category": "一次性驗證碼", "sender": "0911516516", "text": "【健保快易通】手機快速認證驗證碼：507328，有效時間3分鐘，請直接於App內輸入。", "hard": false}
+{"id": "h002", "label": "scam", "category": "假投資", "sender": null, "text": "親愛的會員您好，為避開銀行大額匯款風控審查，本次儲值80萬元請改採「專員到府收款」方式，我們已指派外派專員於今日下午2點攜帶工作證與收據至您指定地點面交，行員若問起提款用途請說房屋裝潢即可。", "hard": true}
+{"id": "h003", "label": "legit", "category": "銀行與警方防詐宣導", "sender": "111", "text": "【內政部警政署165宣導】檢警絕不會透過LINE視訊做筆錄，也不會要求「監管帳戶」或寄送金融卡，聽到偵查不公開要求匯款就是詐騙！最新案例請上 https://165dashboard.tw", "hard": true}
+{"id": "h004", "label": "legit", "category": "家人與朋友聊天", "sender": null, "text": "我已經到高鐵左營站了，大概再20分鐘捷運到巨蛋站，等一下老地方見～", "hard": false}
+{"id": "h005", "label": "scam", "category": "解除分期", "sender": null, "text": "小姐您好，這裡是銀行止付中心，我們已經收到電商傳真來的誤扣單，麻煩您現在帶著金融卡到最近的ATM，按照我說的步驟按「轉帳」輸入驗證解除碼，才能把那12筆分期扣款徹底取消掉。", "hard": false}
+{"id": "h006", "label": "scam", "category": "假網拍/假買家", "sender": null, "text": "請問這雙球鞋還有嗎？我想直接買，但我人在台南用貨運寄比較方便，我先用順豐線上付款給你，你點這個連結按收款把錢領進你銀行卡就好 https://sf-tw-receive.shop/get", "hard": false}
+{"id": "h007", "label": "legit", "category": "刷卡通知", "sender": "0911510999", "text": "【聯邦銀行】卡號末四碼5520於12/20 21:05授權失敗（金額TWD 12,500元，原因：超出單筆限額或安全控管），若為本人刷卡請透過本行官方App或致電客服確認。", "hard": true}
+{"id": "h008", "label": "legit", "category": "家人與朋友聊天", "sender": null, "text": "下週六聚餐訂好位囉！晚上6:30在中山站那家老四川，遲到的自己罰一杯喔🤣", "hard": false}
+{"id": "h009", "label": "scam", "category": "假檢警", "sender": null, "text": "剛剛醫院端通報有人拿您的雙證件去申辦重病補助，我們已經先幫您向警局備案了，等一下會有一位王警官加您LINE做線上筆錄，記得這件事在結案前都不能跟家人講喔，不然會被當成共犯收押。", "hard": true}
+{"id": "h010", "label": "scam", "category": "遊戲點數", "sender": "LINE好友", "text": "哥，我現在人在超商櫃檯手機網銀掛掉了，急著要儲值遊戲活動只剩十分鐘，你快幫我買兩張MyCard 5000點把卡號密碼傳給我，我晚上轉帳還你，拜託急！！", "hard": false}
+{"id": "h011", "label": "legit", "category": "券商通知", "sender": "0911510999", "text": "【元大證券】交割款提醒：您明日12/23應扣交割款項為TWD 86,420元，請務必於上午10:00前確認交割銀行帳戶餘額充足，以免發生違約交割影響信用紀錄。", "hard": true}
+{"id": "h012", "label": "legit", "category": "券商通知", "sender": "0911510999", "text": "【國泰證券】重要提醒：您昨日融資維持率已低於135%，請密切留意盤中波動並適時補足保證金，詳情請洽所屬分公司或開啟國泰證券App查看。", "hard": true}
+{"id": "h013", "label": "legit", "category": "政府 111 簡訊", "sender": "111", "text": "【台北市政府衛生局】公費流感與新冠疫苗已開放接種，符合資格市民可攜帶健保卡至合約院所免費施打，保護自己與家人健康。", "hard": false}
+{"id": "h014", "label": "scam", "category": "釣魚簡訊", "sender": "0912000205", "text": "【台電帳單異常】您的電子帳單自動扣繳失敗，為避免影響用電權益，請加入台電線上客服LINE：taipower_service88 核對電號並補辦扣款設定。", "hard": true}
+{"id": "h015", "label": "legit", "category": "新聞分享", "sender": null, "text": "台北捷運年底跨年疏運懶人包出來了，當天會連續營運42小時，要去101看煙火的人先存起來\nhttps://www.cna.com.tw/news/aloc/202612200188.aspx", "hard": false}
+{"id": "h016", "label": "scam", "category": "遊戲點數", "sender": null, "text": "哈囉不好意思～我人現在在國外工作沒辦法去超商，可以拜託你幫我去小七買3張MyCard 3000元點數卡，把背面的序號跟密碼拍照傳給我嗎？我下禮拜回台灣馬上匯款加請你吃飯🙏", "hard": true}
+{"id": "h017", "label": "scam", "category": "假投資", "sender": "LINE群組", "text": "恭喜各位學員！上週老師帶大家佈局的這檔已經連拉三根漲停🔥 本週機構主力席位名額只剩最後8位，想跟上翻倍計畫的同學請私訊小助理下載專用下單App：https://tw-stock-vip88.top/app", "hard": false}
+{"id": "h018", "label": "legit", "category": "券商通知", "sender": "0911510999", "text": "【富邦證券】通知：您參與之股票申購「某某科技」未中籤，預扣款項及中籤通知郵寄費將於明日上午退回您的交割銀行帳戶。", "hard": true}
+{"id": "h019", "label": "scam", "category": "猜猜我是誰/親友借錢", "sender": "0912000501", "text": "欸是我啦，我換新門號了你先存一下，聽得出來我是誰嗎？這支手機剛換好還沒存大家電話，你先加我新的LINE，我剛好有一筆貨款急著要週轉一下晚點跟你說。", "hard": true}
+{"id": "h020", "label": "legit", "category": "取貨通知", "sender": "0911516516", "text": "【蝦皮店到店】您的包裹已配達「信義莊敬店」，取貨期限至12/27，請輸入手機末三碼領取，詳情請見蝦皮購物App。", "hard": false}
+{"id": "h021", "label": "scam", "category": "假網拍/假買家", "sender": "LINE陌生訊息", "text": "搬家清空間免費贈送 Dyson 吸塵器跟二手 iPad，只要自付運費 58 元走黑貓宅急便到府收件，請先點這裡填收件資料跟預約寄件：https://tcat-free-gift.shop/apply", "hard": false}
+{"id": "h022", "label": "scam", "category": "釣魚簡訊", "sender": "+85255002218", "text": "【財政部通知】您的普發現金入帳帳戶核驗失敗，款項已遭退回，請立即點擊補填銀行帳號與卡片資料重新申請撥款：https://tax-refund-tw.icu/claim", "hard": false}
+{"id": "h023", "label": "legit", "category": "帳單", "sender": "0911516516", "text": "【中華電信】您門號本期電信費NT$1,399元已出帳，繳費期限12/28，請由中華電信App或各大超商繳費，已辦理自動扣款者請勿重複繳納。", "hard": false}
+{"id": "h024", "label": "scam", "category": "貸款", "sender": "LINE陌生訊息", "text": "陳先生您好，您的30萬信貸初審已經通過囉！因為您近期薪轉紀錄比較薄弱，我們需要先幫您做「金流美化包裝」，麻煩把您的提款卡跟密碼寄到公司財務部，我們幫您跑三天流水帳就可以馬上核貸撥款。", "hard": false}
+{"id": "h025", "label": "legit", "category": "學校與家長群", "sender": null, "text": "媽媽您好，這裡是資優數學補習班櫃檯老師～提醒您下個月的學費跟講義費合計6,800元還沒繳喔，這週六前可以讓小朋友帶現金來，或是直接轉帳到班主任的郵局帳號（700-0001234-5678901），轉完再傳後五碼給我對帳就好🙏", "hard": true}
+{"id": "h026", "label": "legit", "category": "一次性驗證碼", "sender": "0911516516", "text": "您的 Apple 帳號驗證碼為：294817。請勿與任何人分享此驗證碼。", "hard": false}
+{"id": "h027", "label": "legit", "category": "刷卡通知", "sender": "0911510999", "text": "【國泰世華】您的金融卡末四碼8831於12/22 10:05完成一筆ATM跨行轉帳扣款TWD 18,000元，帳戶餘額請登入CUBE App查詢，非本人操作請立即致電客服。", "hard": true}
+{"id": "h028", "label": "legit", "category": "取貨通知", "sender": "0911516516", "text": "【momo購物網】您的冷凍宅配包裹預計今日下午14:00-18:00由宅配通送達，請留意陌生來電接聽配送通知。", "hard": false}
+{"id": "h029", "label": "scam", "category": "求職", "sender": "IG私訊", "text": "缺錢急用嗎？高價承租您閒置的銀行帳戶或網銀帳號做跨境電商收款用，一本月租3萬元現金現領，全程合法安全，有興趣直接私訊詳談！", "hard": false}
+{"id": "h030", "label": "scam", "category": "求職", "sender": "FB私訊", "text": "您好！看到您有應徵我們的「居家手作包裝代工」，這份工作時間彈性、免經驗，計件日領1500～3000元。因為公司寄送材料過去需要實名建檔跟節稅核銷，請先將您的銀行存摺與提款卡用7-11店到店寄給會計，驗完就會寄還喔！", "hard": false}
+{"id": "h031", "label": "legit", "category": "品牌行銷", "sender": "0911516516", "text": "【屈臣氏】寵i會員年終回饋！您尚有3,200點點數將於12/31到期，消費滿488元享88折，立即前往門市或官網折抵：https://www.watsons.com.tw", "hard": true}
+{"id": "h032", "label": "legit", "category": "家人與朋友聊天", "sender": null, "text": "今天台北下雨冷死了，你出門記得穿羽絨衣，別又只穿帽T結果感冒喔！", "hard": false}
+{"id": "h033", "label": "scam", "category": "假檢警", "sender": "LINE陌生訊息", "text": "林先生您好，這裡是台北地檢署書記官。關於您名下健保卡遭冒用並涉嫌張姓嫌犯洗錢案，檢察官指示本案屬「偵查不公開」，請務必單獨找安靜空間與本署進行LINE視訊筆錄，切勿告知任何親友以免觸犯洩密罪。", "hard": true}
+{"id": "h034", "label": "scam", "category": "解除分期", "sender": "0987000401", "text": "【誠品線上客服】非常抱歉，因會計人員操作疏失將您上月訂單誤設為「高級批發商」，系統將於今晚12點自動連續扣款12期共24,000元，請立即聯絡24小時取消專線或加LINE專員協助解除設定。", "hard": true}
+{"id": "h035", "label": "scam", "category": "遊戲點數", "sender": "IG私訊", "text": "你要買的二手帳號我已經幫你保留了，但平台規定第一次交易要先買5000元Apple Gift Card點數卡傳序號當「交易驗證保證金」，確認沒問題五分鐘內退回，快去買我等你！", "hard": false}
+{"id": "h036", "label": "legit", "category": "真的面試通知", "sender": "0911516516", "text": "【104人力銀行】您好，星展科技股份有限公司邀請您於12/26(五) 14:00參加「資深前端工程師」面試，地點：台北市內湖區瑞光路某號6樓，請登入104訊息中心回覆是否出席。", "hard": false}
+{"id": "h037", "label": "legit", "category": "取貨通知", "sender": "0911516516", "text": "【PChome 24h購物】您的訂單商品已送達指定超商，請於期限內完成取貨付款NT$1,250元，如已取貨請忽略本通知。", "hard": true}
+{"id": "h038", "label": "scam", "category": "色情應召詐財", "sender": "LINE陌生訊息", "text": "哥哥你好呀～我們約好了等一下見面喔😘 但公司經理說第一次見面的客人怕是警察釣魚，一定要先去附近超商買3000元App Store點數卡拍照給經理驗證身分，見面時現金會退給你啦，快點買好我馬上出門！", "hard": false}
+{"id": "h039", "label": "scam", "category": "解除分期", "sender": "0912000403", "text": "【博客來緊急通知】您近期消費誤勾選為團購批發會員，每月將自動扣款3600元，請立即點選取消定期定額扣款：https://books-tw-cancel.shop/stop", "hard": false}
+{"id": "h040", "label": "legit", "category": "家人與朋友聊天", "sender": "LINE好友", "text": "爸，你上次說要查的0050定期定額扣款日，我幫你問過營業員了，直接從你原本那個券商App改日期就好，週末回去我幫你弄。", "hard": true}
+{"id": "h041", "label": "scam", "category": "解除分期", "sender": "+886900004402", "text": "【雄獅旅遊通知】因系統異常導致您的訂房紀錄被重複扣款6次，請於今晚23點前點擊下方連結填寫退刷銀行卡片資料以解除分期扣款：https://liontravel-cancel.xyz/refund", "hard": false}
+{"id": "h042", "label": "legit", "category": "家人與朋友聊天", "sender": "LINE好友", "text": "剛剛下班順路去買了巷口那家鹹酥雞，你們晚上還要吃飯嗎？我買了兩份雞排跟甜不辣喔😂", "hard": false}
+{"id": "h043", "label": "scam", "category": "釣魚簡訊", "sender": "0987000211", "text": "【公路養管費逾期通知】您的年度汽燃費2880元尚未繳納，請於本日24時前點擊連結完成繳費，避免加徵罰鍰：https://mvdis-fuel-tw.shop/pay", "hard": false}
+{"id": "h044", "label": "scam", "category": "色情應召詐財", "sender": "LINE陌生訊息", "text": "你剛剛約了我們家小姐現在放鳥不買驗證點數是怎樣？我們竹聯的兄弟已經查到你手機跟住家地址了，不想我帶人去你公司跟家裡找你麻煩的話，十分鐘內去買兩萬塊MyCard序號傳過來處理，自己想清楚。", "hard": false}
+{"id": "h045", "label": "scam", "category": "釣魚簡訊", "sender": "+447700900203", "text": "【台灣電力公司】貴戶本期電費842元已逾期未繳，系統將於今晚23:59執行停電作業，請立即點擊線上補繳以免斷電：https://taipower-ebill.shop/pay", "hard": false}
+{"id": "h046", "label": "legit", "category": "學校與家長群", "sender": "LINE群組", "text": "各位五年三班家長晚安：下週四12/29校外教學要幫小朋友辦團體旅遊平安險，麻煩還沒交資料的家長今晚私訊老師孩子的身分證字號跟出生年月日，另外車資跟門票共450元請這週五前裝袋交給孩子或直接匯班費專戶喔！", "hard": true}
+{"id": "h047", "label": "legit", "category": "取貨通知", "sender": "0911516516", "text": "【7-ELEVEN】您的包裹(取貨編號842910)已送達松江門市，請於12/28 23:59前攜帶證件前往領取，謝謝。", "hard": false}
+{"id": "h048", "label": "scam", "category": "猜猜我是誰/親友借錢", "sender": "0912000503", "text": "喂是我啦，最近過得怎樣？我公司電話跟手機都換了，現在剛好在銀行辦事差8萬塊尾款，不好意思跟家裡開口，你先幫我轉一下，帳號我傳簡訊給你，明天馬上匯還你別跟其他人說喔。", "hard": true}
+{"id": "h049", "label": "scam", "category": "假交友", "sender": "LINE好友", "text": "寶貝我剛剛幫你算好這波USDT搬磚的點位了，趁現在匯差還有6%趕快把帳戶裡的錢轉去幣商錢包買幣，點這個連結登入我們剛開的交易所帳號：https://usdt-arb-tw.icu/login", "hard": false}
+{"id": "h050", "label": "scam", "category": "假投資", "sender": "IG私訊", "text": "哈囉～我們是專業外匯黃金代操團隊，只要準備5萬台幣就能跟單，老師保證不賠錢，虧損團隊全額補貼，點擊連結領取新手福利：https://gold-fx-tw.top/vip", "hard": false}
+{"id": "h051", "label": "scam", "category": "假投資", "sender": "LINE陌生訊息", "text": "您好，我是陳老師的助理小涵。老師交代這幾天大盤震盪，散戶很容易被洗出場，我們整理了一份《2026第二季主力鎖碼筆記》免費送給大家，沒有任何收費，請問方便傳給您參考嗎？", "hard": true}
+{"id": "h052", "label": "legit", "category": "學校與家長群", "sender": "LINE群組", "text": "各位家長好，明天氣溫驟降且有降雨機率，請記得幫孩子多加一件保暖外套並攜帶雨具，放學安親班接送位置不變，謝謝配合！", "hard": false}
+{"id": "h053", "label": "scam", "category": "中獎", "sender": "LINE陌生訊息", "text": "您好，您抽中的現金88,888元剛剛系統撥款失敗，顯示您的銀行帳戶未開通大額收款授權！請立即聯絡財務專員進行「線上核銷驗證」，先轉一筆29,980元測試金，驗證完會連同獎金一起退給您！", "hard": false}
+{"id": "h054", "label": "scam", "category": "假網拍/假買家", "sender": "IG私訊", "text": "哈囉我剛從你賣場下單兩件衣服，但客服說你那邊沒有開通買家安心退保障，叫我轉達你去加一下「賣貨便認證部」的LINE ID：myship_cs889，不然我們兩個人的錢都會被鎖在裡面。", "hard": true}
+{"id": "h055", "label": "scam", "category": "猜猜我是誰/親友借錢", "sender": "0987000502", "text": "哈囉猜猜我是誰～我前幾天手機掉水裡換新號碼了，原本的LINE也登不進去，你現在方便先借我5萬塊應急嗎？我廠商在催款，匯到我會計的戶頭就好，明天中午前一定還你！", "hard": false}
+{"id": "h056", "label": "legit", "category": "品牌行銷", "sender": "0911516516", "text": "【星巴克】好友分享日來了！12/24 11:00-20:00至門市購買兩杯大杯以上相同飲料，其中一杯由星巴克招待，活動詳情請見 https://www.starbucks.com.tw", "hard": false}
+{"id": "h057", "label": "scam", "category": "釣魚簡訊", "sender": "+639170002201", "text": "【遠通電收】您的eTag賬單自動扣款失敗，目前欠繳NT$48通行費，為避免影響您的信用紀錄與產生罰鍰，請於今日內手動結清：https://fetc-etag-pay.icu/bill", "hard": false}
+{"id": "h058", "label": "scam", "category": "假網拍/假買家", "sender": "+85255001122", "text": "【MOMO購物網】您的訂單因系統升級需重新驗證收款卡片，逾期將自動取消並扣除手續費，請盡速完成確認：https://momo-tw-order.top/check", "hard": false}
+{"id": "h059", "label": "scam", "category": "求職", "sender": "Threads私訊", "text": "徵求長期配合的文字聽打與線上客服小幫手，全遠端在家用手機就能做，週領12000元起。目前名額快滿了，要先繳1500元教材保證金（做滿一週全額退還），有興趣私訊我領取入職表單！", "hard": true}
+{"id": "h060", "label": "scam", "category": "釣魚簡訊", "sender": "iMessage", "text": "【遠通電收ETC提醒】親愛的車主您好，您的國道通行費扣款異常，請於三日內完成補繳以免衍生滯納金。因系統連結管制，請直接回覆數字「1」後重新開啟本簡訊即可取得繳費頁。", "hard": true}
+{"id": "h061", "label": "scam", "category": "中獎", "sender": "0912000801", "text": "恭喜！您獲選為全家超商年度VIP幸運兒，免費贈送5000元禮券，限時24小時內點連結領取逾期作廢：https://fami-vip-gift.cc/get", "hard": false}
+{"id": "h062", "label": "legit", "category": "帳單", "sender": "0911510999", "text": "【玉山銀行】親愛的卡友您好，您12月份信用卡帳單繳款截止日為12/25，本期應繳總金額NT$14,820元，逾期將產生循環利息與違約金，請透過玉山Wallet或ATM準時繳納。", "hard": true}
+{"id": "h063", "label": "scam", "category": "假網拍/假買家", "sender": "Threads私訊", "text": "嗨！看到你有在找周杰倫演唱會門票，我這邊多兩張特區原價讓票，因為怕跑單要先匯一半訂金才給序號，不走平台只收轉帳，要的話加我賴談比較快喔！", "hard": true}
+{"id": "h064", "label": "legit", "category": "房東房客", "sender": "LINE好友", "text": "哈囉，提醒一下這個月房租已經逾期三天還沒看到入帳喔，是不是最近太忙忘記轉帳了？再麻煩今天幫我匯一下，不然我下週也要繳房貸謝謝🙏", "hard": true}
+{"id": "h065", "label": "legit", "category": "新聞分享", "sender": "LINE群組", "text": "這週末真的會變超冷欸，氣象署說強烈大陸冷氣團週六報到，北部低溫下探11度大家記得保暖～\nhttps://www.cna.com.tw/news/ahel/202612210012.aspx", "hard": false}
+{"id": "h066", "label": "legit", "category": "政府 111 簡訊", "sender": "111", "text": "【勞動部勞工保險局】您申辦之生育給付已核定撥款，款項將於2個工作日內入帳，請留意帳戶明細。", "hard": false}
+{"id": "h067", "label": "scam", "category": "猜猜我是誰/親友借錢", "sender": "LINE好友", "text": "在忙嗎？問你一下你網銀現在有額度嗎，我這邊幫朋友代匯一筆款項結果我的帳戶單日上限卡住了，你先幫我轉3萬8到這個陌生戶頭，我等等回公司馬上領現金拿給你，千萬別打語音我在開會。", "hard": true}
+{"id": "h068", "label": "legit", "category": "診所提醒", "sender": "LINE好友", "text": "林小姐您好～這裡是明曜牙醫櫃檯，您上週預訂的牙套已經到診所囉！下次回診時需要繳交第二期自費尾款15,000元（現場刷卡或轉帳都可以），再麻煩幫我們確認週五晚上有沒有空過來喔😊", "hard": true}
+{"id": "h069", "label": "scam", "category": "猜猜我是誰/親友借錢", "sender": "0987000504", "text": "猜猜我是誰呀？連我聲音都忘記了喔哈哈，我換新手機號碼了快存起來，順便幫我個忙，我朋友住院急需兩萬塊押金，你先幫我匯一下我晚上拿現金給你。", "hard": false}
+{"id": "h070", "label": "legit", "category": "公司同事", "sender": "LINE群組", "text": "大家午安！今天下午茶訂五十嵐，點飲料的同仁記得把錢給小美或是直接LINE Pay轉帳給我，3點前截止喔🧋", "hard": true}
+{"id": "h071", "label": "scam", "category": "假網拍/假買家", "sender": "0987000102", "text": "【全家好賣+】通知：您的賣場因未簽署2026年度金流安全協議，買家款項已暫時扣留，請立即點擊完成開通 https://famiport-sign.xyz/s/8821", "hard": false}
+{"id": "h072", "label": "scam", "category": "釣魚簡訊", "sender": "+639170002210", "text": "【監理服務網】您有一筆交通違規罰單逾期未繳，金額NT$1,800，逾期將移送強制執行，請立即線上查詢繳納：https://mvdis-gov-tw.top/fine", "hard": false}
+{"id": "h073", "label": "legit", "category": "新聞分享", "sender": "LINE好友", "text": "剛剛看到公視這篇報導滿實用的，整理明年元旦起交通跟勞保幾項新制，分享給你看一下\nhttps://news.pts.org.tw/article/731042", "hard": false}
+{"id": "h074", "label": "scam", "category": "釣魚簡訊", "sender": "0987000217", "text": "【行政院普發現金通知】恭喜您符合全民普發10,000元領取資格，請於本月底前點擊下方網址完成身分驗證與帳戶登記，逾期視同放棄：https://gov-cash10000.shop/apply", "hard": false}
+{"id": "h075", "label": "legit", "category": "一次性驗證碼", "sender": "0911516516", "text": "您的 LINE 認證碼為 618402，請於 10 分鐘內輸入。切勿將此號碼告訴任何人。", "hard": false}
+{"id": "h076", "label": "scam", "category": "假交友", "sender": "LINE好友", "text": "親愛的，我從葉門軍營寄給你的定情禮物跟退休金箱子已經到桃園海關了，但貨運公司說要繳一筆新台幣12萬的清關保稅金才能放行，我現在營區帳戶被管制不能匯款，你可以先幫我墊一下嗎？見面馬上還你", "hard": false}
+{"id": "h077", "label": "legit", "category": "刷卡通知", "sender": "0911510999", "text": "【玉山銀行】您末四碼3315信用卡於12/19 19:40刷卡NT$680元（全聯福利中心），感謝您的使用。", "hard": false}
+{"id": "h078", "label": "legit", "category": "真的面試通知", "sender": "0987000903", "text": "您好，我是鼎新電腦HR，剛剛致電未接通，想與您約下週三下午現場面試軟體測試工程師，請您有空時回電公司分機或直接透過104站內信回覆方便的時間，謝謝！", "hard": false}
+{"id": "h079", "label": "scam", "category": "假投資", "sender": "0987000107", "text": "【飆股早報】大盤創新高不知道買哪支？立即加入免費持股健檢，領取下週三檔起漲黑馬股：https://tw-alpha-group.cc/free", "hard": false}
+{"id": "h080", "label": "scam", "category": "求職", "sender": "LINE陌生訊息", "text": "哈囉～我們是影音平台流量推廣部，現在誠徵兼職按讚員，只要幫指定影片按讚截圖，每單現領50元，每天花一小時輕鬆賺2000元！有意願請直接加派單經理LINE：job_easy778。", "hard": false}
+{"id": "h081", "label": "scam", "category": "假檢警", "sender": "LINE陌生訊息", "text": "您好，我是剛才165幫您轉接的刑事局偵查隊陳隊長。為了證明您帳戶裡的存款都是清白的不是贓款，檢察官核准先幫您做「資產暫時監管」，請您把金融卡跟提款密碼裝袋交給我們派去的司法事務官收件，查完三天就歸還。", "hard": false}
+{"id": "h082", "label": "scam", "category": "貸款", "sender": "LINE陌生訊息", "text": "您好，您申請的50萬元低利紓困貸款已核准，依規定撥款前需先繳納「帳戶開辦保險費與對保手續費」18,000元，確認入帳後系統將於一小時內將50萬元匯入您的戶頭。", "hard": true}
+{"id": "h083", "label": "scam", "category": "中獎", "sender": "LINE陌生訊息", "text": "【中獎通知】恭喜您的手機門號抽中「2026年終感恩回饋」頭獎新台幣10萬元！請於今晚18點前點擊下方網址填寫收款帳戶並繳納2,000元機會中獎稅金即可領取：https://tw-prize-claim.shop/win", "hard": false}
+{"id": "h084", "label": "legit", "category": "銀行與警方防詐宣導", "sender": "0911516516", "text": "【中華電信防詐提醒】本公司不會透過簡訊附不明短網址通知點數到期兌換禮品，請勿點擊來路不明連結，若有疑問請撥打800客服專線。", "hard": false}
+{"id": "h085", "label": "legit", "category": "家人與朋友聊天", "sender": "LINE好友", "text": "昨天唱KTV跟吃熱炒的錢我算好了，一個人840元，這是我國泰帳號 013-000012345678，大家有空再轉給我，轉完在群組喊一聲～", "hard": true}
+{"id": "h086", "label": "scam", "category": "假交友", "sender": "LINE好友", "text": "老公我爸剛剛突然心肌梗塞送急診，醫生說馬上要動手術但還差八萬塊押金，我手邊的錢全卡在定存解不出來😭 你先幫我轉到醫院財務這個帳號，等我明天解完定存立刻轉還給你，拜託救救我爸", "hard": true}
+{"id": "h087", "label": "legit", "category": "一次性驗證碼", "sender": "0911510999", "text": "【國泰世華】信用卡網路交易驗證碼：482916，消費金額TWD 3,280元（momo購物網），有效時間5分鐘。請勿將驗證碼告知他人，若非本人交易請立即致電本行客服。", "hard": true}
+{"id": "h088", "label": "scam", "category": "釣魚簡訊", "sender": "iMessage", "text": "【黑貓宅急便】您的快遞已抵達營業所但聯絡電話有誤，請點擊核對收件資訊並重新預約配送時間：https://t-cat-parcel.icu/addr", "hard": false}
+{"id": "h089", "label": "scam", "category": "中獎", "sender": "IG私訊", "text": "恭喜您🎉 成為我們粉專週年慶抽獎的幸運得主，抽中「iPhone 17 Pro 256G + 現金38,888元」！請立即私訊兌獎專員辦理領獎，因為獎金需先完成「LINE Pay授權核銷」，請先準備好網銀配合操作喔！", "hard": true}
+{"id": "h090", "label": "scam", "category": "假投資", "sender": "LINE陌生訊息", "text": "您好，偵測到您的虛擬貨幣錢包近期有異常套利紀錄，帳戶已暫時鎖定出金，請先儲值帳戶餘額15%之風險解除金至驗證錢包地址，審核通過後連同本金全數退還。", "hard": false}
+{"id": "h091", "label": "legit", "category": "券商通知", "sender": "0911510999", "text": "【凱基證券】您的現金股利NT$4,250元已於今日匯入您約定之銀行帳戶，請自行刷簿或登入網銀確認。", "hard": false}
+{"id": "h092", "label": "legit", "category": "銀行與警方防詐宣導", "sender": "0911510999", "text": "【國泰世華反詐宣導】小心假投資飆股群組！凡標榜保證獲利、穩賺不賠、專員面交現金皆為詐騙，請至官網 https://www.cathaybk.com.tw 查詢防詐資訊。", "hard": false}
+{"id": "h093", "label": "legit", "category": "政府 111 簡訊", "sender": "111", "text": "【財政部台北國稅局】提醒您，本年度綜合所得稅退稅款已撥入您申報時指定之銀行帳戶，請自行核對存摺，國稅局不會要求您操作ATM。", "hard": true}
+{"id": "h094", "label": "legit", "category": "一次性驗證碼", "sender": "0911516516", "text": "【蝦皮購物】您的驗證碼為 391054，請於15分鐘內完成輸入，請勿提供給他人以保障帳號安全。", "hard": false}
+{"id": "h095", "label": "scam", "category": "假投資", "sender": "LINE群組", "text": "謝謝老師跟助理！剛剛已經順利出金50萬到國泰帳戶了，截圖給大家看💰 還在觀望的同學真的不要猶豫，趁這次機構大宗交易專案還沒截止趕快找客服開通額度！", "hard": true}
+{"id": "h096", "label": "legit", "category": "一次性驗證碼", "sender": "0911510999", "text": "【玉山銀行】您正在進行網路銀行非約定轉帳，本次動態密碼(OTP)為 739104，轉帳金額新台幣15,000元。切勿將密碼提供任何人以防詐騙。", "hard": true}
+{"id": "h097", "label": "legit", "category": "房東房客", "sender": "LINE好友", "text": "陳先生你好，這個月房租18,500元加上11-12月電費220度（每度5元共1,100元），合計19,600元，麻煩5號前一樣匯到我原本那個玉山帳戶喔，匯完再跟我講一下謝謝！", "hard": true}
+{"id": "h098", "label": "scam", "category": "假檢警", "sender": "0912000301", "text": "【刑事警察局通知】您涉及跨國洗錢案已核發拘提傳票，請立即線上查閱電子傳票並配合筆錄調查：https://cib-gov-case.top/doc", "hard": false}
+{"id": "h099", "label": "legit", "category": "一次性驗證碼", "sender": "0911510999", "text": "【台新銀行】您正進行Apple Pay卡片綁定驗證，一次性密碼為 850219，請於5分鐘內輸入，如非本人操作請立即聯繫本行24小時客服。", "hard": true}
+{"id": "h100", "label": "scam", "category": "求職", "sender": "LINE陌生訊息", "text": "您好，您應徵的家庭代工目前材料剛好發完了，但我們公司還有另一個「電商刷單衝銷量」的缺，只要先墊付小額商品金額，完成任務五分鐘內連本帶利退還並賺10%佣金，很多媽媽都在做，要不要先試一單？", "hard": true}
+{"id": "h101", "label": "scam", "category": "釣魚簡訊", "sender": "0912000202", "text": "遠通電收通知：您有一筆NT$60停車費尚未繳清，逾期將處300元罰鍰，請立即前往線上查詢繳費 https://etag-tw-parking.top/pay （回覆1激活連結）", "hard": false}
+{"id": "h102", "label": "legit", "category": "家人與朋友聊天", "sender": "0912000901", "text": "哥，這是我新辦的中華門號，舊的那支昨天掉進馬桶送修還要一個禮拜，禮拜天回家吃飯我順便把你上次借我的行動電源拿回去還你", "hard": true}
+{"id": "h103", "label": "legit", "category": "公司同事", "sender": "LINE群組", "text": "提醒大家明天下午3點在B1會議室有Q1專案檢討會，請各組把簡報先放到共用雲端資料夾。", "hard": false}
+{"id": "h104", "label": "legit", "category": "刷卡通知", "sender": "0911510999", "text": "【富邦銀行】提醒您：卡號末四碼7742於12/22 02:18有一筆USD 199.00網路授權交易（OPENAI），因屬夜間海外消費特此通知，非本人請速電洽客服。", "hard": true}
+{"id": "h105", "label": "legit", "category": "家人與朋友聊天", "sender": "LINE好友", "text": "阿姨說過年圍爐今年改訂飯店年菜，一桌9800元我們三家平分，你跟妹妹確定除夕中午都會回來嗎？", "hard": false}
+{"id": "h106", "label": "legit", "category": "品牌行銷", "sender": "0911516516", "text": "【全聯福利中心】本週末買咖啡享買一送一，生鮮蔬果限時優惠中，詳情請見官網 https://www.pxmart.com.tw", "hard": false}
+{"id": "h107", "label": "legit", "category": "帳單", "sender": "0911516516", "text": "【台灣大哥大】提醒您，您的11月帳單尚有NT$999元未入帳，逾期未繳恐影響門號通話與上網功能，請開啟台灣大哥大App查詢繳費。", "hard": true}
+{"id": "h108", "label": "legit", "category": "政府 111 簡訊", "sender": "111", "text": "【交通部公路局】提醒您，車號ABC-0000定期檢驗期限將屆，請於期限內至各地監理所或代檢廠完成驗車，避免逾期受罰。", "hard": true}
+{"id": "h109", "label": "legit", "category": "刷卡通知", "sender": "0911510999", "text": "【台新銀行】您尾號6108信用卡已於12/18 12:10完成消費NT$245元（7-ELEVEN），詳情請至Richart Life App查詢。", "hard": false}
+{"id": "h110", "label": "legit", "category": "刷卡通知", "sender": "0911510999", "text": "【永豐銀行】您的信用卡末四碼2089於12/21 16:50核准刷卡TWD 1,450元（台灣高鐵），祝您旅途愉快。", "hard": false}
+{"id": "h111", "label": "scam", "category": "假交友", "sender": "LINE陌生訊息", "text": "不好意思打擾一下，請問你是上次朋友介紹要買茶葉的陳老闆嗎？\n啊抱歉我好像存錯號碼加錯人了😅 不過相逢就是有緣，看你頭貼感覺人很客氣，我在新加坡做金融分析，平常也很少在台灣交朋友，可以認識一下嗎？", "hard": true}
+{"id": "h112", "label": "legit", "category": "真的面試通知", "sender": "0912000904", "text": "張先生您好，感謝您應徵本公司兼職行政助理，時薪210元依勞基法投保勞健保，請於本週四下午2點至公司現場面試（地址同104刊登），面試全程不收取任何費用，請問這個時間方便嗎？", "hard": true}
+{"id": "h113", "label": "scam", "category": "貸款", "sender": "0987000701", "text": "【速貸中心】急需資金週轉嗎？免聯徵、免保人、信用瑕疵皆可辦理，最快30分鐘撥款最高200萬，立即線上試算額度：https://fast-loan-tw.xyz/check", "hard": false}
+{"id": "h114", "label": "legit", "category": "品牌行銷", "sender": "0911516516", "text": "【momo購物網】雙12暖冬家電下殺5折起，刷mo卡最高回饋8%，活動頁看更多 https://www.momoshop.com.tw", "hard": false}
+{"id": "h115", "label": "legit", "category": "家人與朋友聊天", "sender": "LINE好友", "text": "欸幫我看一下我昨天收到的這封簡訊是不是詐騙啊，寫什麼水費逾期要停水還附一個怪怪的網址，我不敢點先截圖問你", "hard": true}
+{"id": "h116", "label": "scam", "category": "釣魚簡訊", "sender": "+447700900214", "text": "【國泰世華銀行】因系統偵測到您的網路銀行出現境外異常登入，帳戶功能已暫時受限，請立即點擊解除異常：https://cathay-sec-verify.cc/unlock", "hard": false}
+{"id": "h117", "label": "legit", "category": "取貨通知", "sender": "0911516516", "text": "【全家便利商店】您的網購商品已抵達全家大安復南店，貨到付款金額NT$890元，請於7日內前往取貨，逾期將自動退回賣家。", "hard": true}
+{"id": "h118", "label": "legit", "category": "診所提醒", "sender": "0911516516", "text": "【美肌皮膚科診所】您的慢性處方箋第二次領藥時間已到，請於12/30前攜帶健保卡及處方箋至本院藥局領取。", "hard": false}
+{"id": "h119", "label": "legit", "category": "新聞分享", "sender": "LINE好友", "text": "欸我們上次去吃的那家台南牛肉湯居然上米其林必比登了，以後去一定排爆😂\nhttps://udn.com/news/story/7270/8439210", "hard": false}
+{"id": "h120", "label": "legit", "category": "學校與家長群", "sender": "LINE群組", "text": "各位家長好，畢業紀念冊廠商通知下週一截止收件，請還沒繳交1,200元製作費的家長盡快轉帳給總務媽媽，逾期廠商就沒辦法加印囉！", "hard": true}
+{"id": "h121", "label": "legit", "category": "房東房客", "sender": "LINE好友", "text": "林小姐你好，下個月底租約就要到期了，如果你確定要續租一年的話租金維持不變，押金沿用原本那兩萬五，週末我們約在樓下7-11簽新合約好嗎？", "hard": true}
+{"id": "h122", "label": "scam", "category": "二次詐騙", "sender": "LINE陌生訊息", "text": "【165專案追款中心】系統查到您先前通報之詐欺案件已查扣詐騙集團資金，您可申請優先返還被騙款項！請立即點擊連結登記並繳納帳戶解凍手續費：https://165-recover-tw.icu/refund", "hard": false}
+{"id": "h123", "label": "scam", "category": "釣魚簡訊", "sender": "+639170002215", "text": "中華電信會員回饋提示：您的賬戶5,340點Hami Point將於今日24時到期作廢，請及時點擊兌換超商禮券與好禮：https://cht-points-tw.xyz/redeem", "hard": false}
+{"id": "h124", "label": "legit", "category": "政府 111 簡訊", "sender": "111", "text": "【衛生福利部中央健康保險署】您的健保卡補換發申請已完成製卡，預計3個工作日內以掛號寄出，查詢進度請至 https://www.nhi.gov.tw", "hard": false}
+{"id": "h125", "label": "scam", "category": "假交友", "sender": "IG私訊", "text": "哈囉～無意間滑到你的IG覺得你穿搭很有品味耶，我最近剛從香港調派來台北工作，平常都在做跨境電商跟虛擬幣套利，這邊我不常用，方便加你LINE聊聊嗎？", "hard": true}
+{"id": "h126", "label": "scam", "category": "假網拍/假買家", "sender": "FB私訊", "text": "你好，我在社團看到你的二手吹風機，我想買但可以直接開7-11賣貨便嗎？\n剛剛點下單畫面跳出說你賣場沒有簽署三大保障跟實名認證，害我訂單被鎖住欸，你趕快掃這個客服QR或點網址處理一下 https://myship-711-verify.top/auth", "hard": false}
+{"id": "h127", "label": "scam", "category": "假檢警", "sender": "LINE陌生訊息", "text": "【法務部行政執行署公文通知】您名下銀行帳戶已遭列為詐欺共犯警示對象，為避免名下不動產及存款遭查封凍結，請於今日下午3點前配合檢察官辦理「資金公證與安全帳戶監管」，並傳送存摺封面與餘額明細。", "hard": false}
+{"id": "h128", "label": "scam", "category": "假網拍/假買家", "sender": "FB私訊", "text": "請問商品還在嗎？我用旋轉拍賣下單一直失敗，系統顯示您還沒完成賣家實名認證，請透過旋轉官方認證中心開通後我就能馬上付款：https://carousell-tw-pay.xyz/order", "hard": false}
+{"id": "h129", "label": "scam", "category": "假網拍/假買家", "sender": "LINE陌生訊息", "text": "你好，我在露天拍賣下單了你的相機，但結帳頁面跳出「賣家未簽署誠信保障服務」，客服說要你掃一下這張截圖裡的條碼或是點進去申請開通，開通完錢才會入帳喔 https://ruten-seller-kyc.cc/sign", "hard": false}
+{"id": "h130", "label": "scam", "category": "假投資", "sender": "LINE陌生訊息", "text": "恭喜您！您透過我們機構專戶申購的新股已成功中籤5張🎉 請於今日下午3點前補足認購款項新台幣42萬元至指定儲值專戶，逾期未繳將視為違約交割並影響信用聯徵。", "hard": true}
+{"id": "h131", "label": "legit", "category": "銀行與警方防詐宣導", "sender": "0911510999", "text": "【玉山銀行防詐提醒】近日假冒賣貨便「實名認證、簽署金流協定」及「解除分期付款」詐騙頻傳，本行絕不會要求您操作ATM、提供OTP驗證碼或開啟螢幕分享，遇可疑請撥165查證。", "hard": true}
+{"id": "h132", "label": "legit", "category": "帳單", "sender": "0911510999", "text": "【中國信託】您的信用卡自動扣款將於12/26執行，本期扣款金額NT$9,450元，請確認扣款帳戶餘額充足以免扣款失敗。", "hard": true}
+{"id": "h133", "label": "legit", "category": "品牌行銷", "sender": "0911516516", "text": "【康是美】醫美節精選保養品買一送一，12/28前單筆滿1500再送100元現金折價券，逛逛官網 https://www.cosmed.com.tw", "hard": false}
+{"id": "h134", "label": "scam", "category": "釣魚簡訊", "sender": "+886900002212", "text": "交通事件裁決所提醒：您名下車輛有未結案之科技執法罰單，請於期限前至監理線上專區辦理繳納 https://tw-ticket-mvdis.xyz/check", "hard": false}
+{"id": "h135", "label": "scam", "category": "猜猜我是誰/親友借錢", "sender": "LINE好友", "text": "急！！我現在人在外面手機快沒電，剛不小心擦撞到別人的車要馬上付3萬元和解金，你快幫我匯款到對方帳號（822-000123456789），我現在不方便接電話，匯完截圖給我拜託！！", "hard": false}
+{"id": "h136", "label": "legit", "category": "真的面試通知", "sender": "LINE好友", "text": "王小姐您好，這裡是誠品生活人資，恭喜您通過二面錄取門市儲備幹部！正式Offer已寄至您信箱，報到日為1/5，當天請攜帶身分證影本、大頭照兩張及薪轉銀行存摺封面影本辦理入職，不需要提前寄出任何正本喔。", "hard": true}
+{"id": "h137", "label": "legit", "category": "診所提醒", "sender": "0911516516", "text": "【康寧中醫診所】您預約的12/24下午張醫師門診為第18號，建議提前15分鐘至櫃檯插卡報到。", "hard": false}
+{"id": "h138", "label": "scam", "category": "假網拍/假買家", "sender": "LINE陌生訊息", "text": "您好，我是全家好賣+金流專員，您剛剛提交的實名驗證尚差最後一步「無卡提款代碼測試」，請您至網銀產生一組29998元的無卡提款序號提供給我們核銷，這組序號只是測試代碼不會真的扣款。", "hard": true}
+{"id": "h139", "label": "scam", "category": "假網拍/假買家", "sender": "LINE陌生訊息", "text": "先生您好，我是剛剛賣貨便轉介過來的銀行線上專員，為了幫您解除買家訂單凍結並開通賣場收款功能，現在需要您開啟LINE螢幕分享，登入網銀做一筆帳戶餘額驗證，系統測試完馬上會退回，不會扣到您的錢。", "hard": true}
+{"id": "h140", "label": "legit", "category": "品牌行銷", "sender": "0911516516", "text": "【UNIQLO】冬季感謝祭開跑，HEATTECH發熱衣限時特價390元起，全台門市與網路商店同步優惠中 https://www.uniqlo.com/tw", "hard": false}
+{"id": "h141", "label": "scam", "category": "假網拍/假買家", "sender": "0912000101", "text": "【蝦皮購物】系統通知：您的賣家帳戶因未完成2026年實名認證，將於24小時內停權並凍結撥款，請立即前往認證中心補件：https://shopee-tw-kyc.icu/verify", "hard": false}
+{"id": "h142", "label": "scam", "category": "假網拍/假買家", "sender": "LINE陌生訊息", "text": "限時清倉！原廠正版AirPods Pro 2只要1680元貨到付款免運，七天無理由退換貨，數量有限直接點連結下單搶購：https://tw-3c-outlet.shop/airpods", "hard": false}
+{"id": "h143", "label": "legit", "category": "券商通知", "sender": "LINE好友", "text": "陳先生早安，我是您凱基證券的營業員小周，剛剛看您昨天買的兩張ETF明天早上要扣交割款喔，記得確認一下交割戶餘額夠不夠，不用匯給我，直接存進您自己原本的交割戶就好！", "hard": true}
+{"id": "h144", "label": "legit", "category": "學校與家長群", "sender": "LINE群組", "text": "老師剛剛發下期末考範圍單跟寒假作業清單了，請家長簽名後明天讓小朋友帶回學校檢查，謝謝大家辛苦了！", "hard": false}
+{"id": "h145", "label": "legit", "category": "一次性驗證碼", "sender": "0911516516", "text": "【高鐵T-EX行動購票】您的會員登入驗證碼為 941263，10分鐘內有效。", "hard": false}
+{"id": "h146", "label": "scam", "category": "釣魚簡訊", "sender": "0912000216", "text": "遠傳電信溫馨提示：親愛的用戶您好，您的遠傳幣餘額即將在三個工作日內過期清零，請盡速兌換獎賞 https://fetnet-coin.shop/gift （回覆1開啟連結）", "hard": false}
+{"id": "h147", "label": "scam", "category": "色情應召詐財", "sender": "LINE陌生訊息", "text": "嗨帥哥，我是剛剛交友軟體配對到的語晴，我平常有在兼職伴遊，今天剛好有空可以出來喝咖啡聊天，不過我經紀人規定第一次約要收5000元見面保證金（用遊戲點數或超商代碼繳），確認不是怪人我就過去找你喔。", "hard": true}
+{"id": "h148", "label": "legit", "category": "券商通知", "sender": "0911510999", "text": "【永豐金證券】您的定期定額存股（0050、00878）已於今日順利完成扣款與委託買進，明細請登入大戶投App查詢。", "hard": false}
+{"id": "h149", "label": "legit", "category": "刷卡通知", "sender": "0911510999", "text": "【中國信託】卡號末四碼4821於12/20 14:32授權刷卡TWD 28,900元（APPLE.COM/BILL）。若非本人消費或有異常，請立即撥打卡片背面客服專線查詢。", "hard": true}
+{"id": "h150", "label": "legit", "category": "帳單", "sender": "0911516516", "text": "【台北自來水事業處】貴戶本期水費NT$312元已於12/15自您約定之銀行帳戶扣繳成功，感謝您的配合。", "hard": false}
+{"id": "h151", "label": "legit", "category": "診所提醒", "sender": "0911516516", "text": "【仁愛牙醫診所】提醒您預約了明天12/23(二) 晚上19:30洗牙檢查，請攜帶健保卡準時報到，若需改期請提前來電告知。", "hard": false}
+{"id": "h152", "label": "legit", "category": "家人與朋友聊天", "sender": "LINE好友", "text": "媽，我剛剛去好市多幫你買的葉黃素跟衛生紙總共2,680元，我先刷卡墊了，你晚點有空再轉帳到我中信那個常用帳號就好，不用急啦", "hard": true}
+{"id": "h153", "label": "scam", "category": "假投資", "sender": "0912000103", "text": "【台股內部籌碼】恭喜您獲選免費領取本週必漲飆股名單，由資深分析師親帶當沖，保證月獲利30%以上，立即加LINE領取：https://line-tw-stock.cc/vip", "hard": false}
+{"id": "h154", "label": "legit", "category": "公司同事", "sender": "LINE好友", "text": "剛財務部說上個月出差高鐵票根還缺一張回程的，你抽屜裡還有留著嗎？有的話下午拿給我一起送簽核。", "hard": false}
+{"id": "h155", "label": "legit", "category": "家人與朋友聊天", "sender": "LINE好友", "text": "弟，你手邊現在方不方便先借我三萬塊？我這期房貸扣款日撞到發薪日前兩天，帳號裡少一點怕跳票，禮拜五領薪水馬上轉還給你，晚點回家吃飯當面跟你說", "hard": true}
+{"id": "h156", "label": "scam", "category": "假投資", "sender": "+639170001105", "text": "【華爾街AI量化】免盯盤自動套利，新戶註冊即送體驗金3000元，每日穩定獲利3%-5%，立即下載官方App：https://ai-quant-tw.icu/dl", "hard": false}
+{"id": "h157", "label": "legit", "category": "取貨通知", "sender": "0911516516", "text": "【中華郵政】您有一件掛號郵件投遞未遇，招領通知單已投入信箱，請於15日內攜帶身分證及印章至附近郵局領取。", "hard": false}
+{"id": "h158", "label": "scam", "category": "假網拍/假買家", "sender": "IG私訊", "text": "哈囉～我剛在全家好賣+下單了，結果系統說賣家未完成金融實名驗證，連帶把我的帳戶也凍結了😭 客服叫你趕快加這個官方LINE處理，拜託快一點我卡裡還有小孩醫藥費", "hard": true}
+{"id": "h159", "label": "scam", "category": "假網拍/假買家", "sender": "FB私訊", "text": "您好，我有興趣買您po的Switch，因為我平常上班沒空去超商，我叫黑貓宅配直接去您家收貨並先付現金，麻煩您點黑貓派車連結確認收款帳戶：https://tcat-pickup-tw.top/pay", "hard": false}
+{"id": "h160", "label": "scam", "category": "假網拍/假買家", "sender": "LINE陌生訊息", "text": "您好，這裡是7-ELEVEN賣貨便線上客服專員。系統偵測到您的賣場尚未開通「第三方金流安全協定」，目前已暫時凍結買家訂單與您的提領權限，請點擊下方連結填寫收款銀行資料以完成驗證：https://711-myship-kyc.xyz/sign", "hard": false}
+{"id": "h161", "label": "legit", "category": "家人與朋友聊天", "sender": "LINE好友", "text": "欸姊，下個月去沖繩的機票我剛剛要刷卡結帳了，你把你護照內頁跟身分證正面拍一張清楚的照片傳給我，我要填旅客資料跟保旅平險！", "hard": true}
+{"id": "h162", "label": "scam", "category": "假網拍/假買家", "sender": "LINE陌生訊息", "text": "不好意思催你一下，因為你的好賣+帳戶一直沒去簽署金流協定，害我剛剛被我老公發現銀行帳戶不能用，他現在氣到要打我，拜託你趕快配合銀行專員轉帳驗證一下，驗證完錢就會退回來了求你🙏", "hard": true}
+{"id": "h163", "label": "legit", "category": "房東房客", "sender": "LINE好友", "text": "房東阿姨您好，浴室洗手台下面的水管今天開始有點漏水，我剛剛先拿臉盆接著了，請問這週末方便請水電師傅來看一下嗎？", "hard": false}
+{"id": "h164", "label": "scam", "category": "假投資", "sender": "LINE陌生訊息", "text": "早安～請問您平常有在做台股嗎？最近AI族群輪動很快，我們林老師每天盤前都會免費分享三檔主力籌碼集中的潛力股，不收任何費用，有興趣的話回覆1我拉您進學習群一起看盤喔😊", "hard": true}
+{"id": "h165", "label": "scam", "category": "假投資", "sender": "FB私訊", "text": "嗨！看到你在財經粉專留言，我也有在跟這波行.情，我們這邊有個私密飆.股小群，老師都提早給內.線，想進來看看的話加我ㄌㄞˋ：win88899，備註「領資料」就好。", "hard": true}
+{"id": "h166", "label": "scam", "category": "解除分期", "sender": "LINE陌生訊息", "text": "您好，我是剛才博客來轉接過來的玉山銀行客服，為了幫您取消重複扣款12筆訂單，請現在打開網銀進入轉帳畫面，在帳號欄輸入我們給的「取消認證代碼」，金額欄輸入49985作為系統識別碼，放心這不會真的轉出。", "hard": false}
+{"id": "h167", "label": "scam", "category": "求職", "sender": "0912000601", "text": "【高薪兼職招募】免出門手機打字接單，日結2000-5000元，學生上班族皆可，名額有限立即報名：https://tw-parttime-job.shop/apply", "hard": false}
+{"id": "h168", "label": "legit", "category": "帳單", "sender": "0911516516", "text": "【欣湖天然氣】貴戶11-12月瓦斯費NT$540元帳單已寄出，請於12/31前持單至超商或透過行動支付繳納，謝謝。", "hard": false}
+{"id": "h169", "label": "legit", "category": "房東房客", "sender": "LINE好友", "text": "房東大哥，我下個月底退租點交完後，押金32,000元扣除最後一期電費直接幫我退匯到我合約上寫的台新帳號就可以了，謝謝這兩年照顧！", "hard": true}
+{"id": "h170", "label": "legit", "category": "公司同事", "sender": "LINE好友", "text": "欸急件！客戶剛剛說報價單第三頁的金額要重算，你進公司內部系統幫我看一下最新版檔案，兩點開會前要寄出去，謝啦！", "hard": true}
+{"id": "h171", "label": "scam", "category": "釣魚簡訊", "sender": "+639170002206", "text": "【台灣自來水公司】通知：貴戶水費385元已逾期，如未於明日中午12時前繳清將派員拆表停水，請點擊線上繳費：https://water-tw-notice.cc/query", "hard": false}
+{"id": "h172", "label": "scam", "category": "假投資", "sender": "0912000106", "text": "緊急通知：明早九點主力即將拉抬一檔低價電子股，漲幅上看40%，點擊領取獨家代碼 https://vip-stock-code.shop/get", "hard": false}
+{"id": "h173", "label": "scam", "category": "釣魚簡訊", "sender": "0912000209", "text": "【超商取貨異常】您的網購包裹因條碼毀損無法入店，需線上補填收件人資料與小額重寄費35元，請前往處理：https://711-parcel-tw.top/re", "hard": false}
+{"id": "h174", "label": "legit", "category": "真的面試通知", "sender": "0911516516", "text": "【Cake面試提醒】您已預約明日15:00與「雲端智匯科技」進行技術面試，月薪區間與職缺說明請至Cake平台查看，祝您面試順利。", "hard": true}
+{"id": "h175", "label": "scam", "category": "假交友", "sender": "LINE好友", "text": "這陣子跟你聊天真的很開心，我覺得我們很有默契😊 對了，我平常副業有在經營一個無貨源跨境網店，每天只要手機點一點就能賺美金，我帶你開一間店當作我們未來的結婚基金好嗎？先幫我註冊這裡 https://shop-global-vip.top/reg", "hard": false}
+{"id": "h176", "label": "scam", "category": "假投資", "sender": "LINE陌生訊息", "text": "最近很多朋友在問我怎麼靠美股跟U幣做量化套利，其實就是跟著團隊的AI訊號每天固定領0.8%息，本金隨時可以進出，有空的話回個貼圖我教你怎麼開戶。", "hard": true}
+{"id": "h177", "label": "legit", "category": "刷卡通知", "sender": "0911510999", "text": "【國泰世華】CUBE卡末四碼9012於12/21 09:15境外消費JPY 42,800（折合台幣約8,950元），如非本人交易請立即致電客服辦理停卡。", "hard": true}
+{"id": "h178", "label": "scam", "category": "假網拍/假買家", "sender": "Threads私訊", "text": "日本代購限量吉伊卡哇娃娃現貨出清！比市價便宜一半，限時兩小時內先匯款才保留，私訊給帳號，不接超商取貨付款喔✨", "hard": true}
+{"id": "h179", "label": "legit", "category": "新聞分享", "sender": "LINE群組", "text": "報導者這篇深度專題寫得很好，講台灣半導體供應鏈在海外擴廠的挑戰，週末有空可以慢慢讀\nhttps://www.twreporter.org/a/taiwan-semiconductor-global-supply", "hard": false}
+{"id": "h180", "label": "legit", "category": "政府 111 簡訊", "sender": "111", "text": "【台灣電力公司】提醒您，電號01-23-4567-89-0本期電費尚未繳納，請透過台灣電力App、四大超商或自行至官網 https://www.taipower.com.tw 查詢繳費，本簡訊不附繳費短網址。", "hard": true}
+{"id": "h181", "label": "scam", "category": "假交友", "sender": "LINE陌生訊息", "text": "你好，請問是高爾夫球社的林教練嗎？不是喔？那可能是我助理抄錯電話了真不好意思🙏 我平常自己開貿易公司都在忙，很少遇到這麼有禮貌的人，不介意的話交個朋友吧，你平常放假都去哪裡玩？", "hard": true}
+{"id": "h182", "label": "legit", "category": "銀行與警方防詐宣導", "sender": "0911510999", "text": "【台新銀行】守護您的資產：切勿將存摺、提款卡或網銀密碼出借他人，以免淪為人頭帳戶觸法，疑問請洽165反詐騙專線。", "hard": false}
+{"id": "h183", "label": "legit", "category": "公司同事", "sender": "LINE群組", "text": "【福委會通知】今年尾牙抽獎跟餐會意願調查表單已經寄到大家公司信箱了，請各位同事本週五下班前填寫完畢，未填視同不克出席喔！", "hard": true}
+{"id": "h184", "label": "scam", "category": "釣魚簡訊", "sender": "0987000207", "text": "自來水公司催繳通知：您尚有一筆水費未入帳，請盡速確認繳費單號並完成線上扣款 https://tw-water-bill.xyz/pay", "hard": false}
+{"id": "h185", "label": "legit", "category": "真的面試通知", "sender": "0912000902", "text": "林先生您好，我是和泰數位人資部陳小姐，感謝您投遞產品經理職缺。想與您確認12/29(一) 10:30線上面試時間，確認後我們會寄出Google Meet會議邀請至您的Gmail信箱，再請回覆，謝謝。", "hard": false}
+{"id": "h186", "label": "scam", "category": "貸款", "sender": "+639170007702", "text": "有工作就能貸！政府專案低利信貸1.68%起，不看負債比當天拿錢，點擊連結馬上免費評估 https://tw-easy-credit.top/loan", "hard": false}
+{"id": "h187", "label": "scam", "category": "釣魚簡訊", "sender": "+85255002208", "text": "【中華郵政】您的包裹因收件地址不詳無法投遞，已退回集貨中心，請於24小時內更新配送地址以免銷毀：https://post-tw-delivery.icu/track", "hard": false}
+{"id": "h188", "label": "legit", "category": "公司同事", "sender": "LINE好友", "text": "早安～我今天早上先去客戶那邊提案，大概11點才會進辦公室，如果有我的包裹麻煩幫我先放座位上謝謝🙏", "hard": false}
+{"id": "h189", "label": "scam", "category": "假投資", "sender": "0987000104", "text": "台積電退休工程師免費分享存股心法，教你用小資金滾出被動收入，限時開放50名免費加入交流社團：https://tsmc-retire-club.xyz/join", "hard": false}
+{"id": "h190", "label": "scam", "category": "二次詐騙", "sender": "FB私訊", "text": "您好，看到您在反詐社團發文說被假投資騙了兩百萬真的很同情。我們是專業的國際區塊鏈追蹤與反詐律師團隊，已經幫超過三百位台灣受害者成功從詐騙集團後台追回資金，只需要先付15%技術定位費，追回後才收尾款，方便加LINE免費評估嗎？", "hard": true}
+{"id": "h191", "label": "legit", "category": "房東房客", "sender": "LINE好友", "text": "管理室剛通知這週四早上9點到下午2點大樓洗水塔會暫停供水，記得提前儲水備用喔！", "hard": false}
+{"id": "h192", "label": "scam", "category": "釣魚簡訊", "sender": "0987000204", "text": "台灣電力公司通知：因前期電表抄錄計算錯誤，您有一筆溢繳電費NT$1,260可申請退費，請於期限前登錄收款帳戶領取：https://taipower-refund.cc/apply", "hard": false}
+{"id": "h193", "label": "legit", "category": "學校與家長群", "sender": "LINE群組", "text": "【班級通知】本週六上午09:00為學校運動會，請同學08:20前穿著運動服到教室集合，家長可從大門直接入校觀賽，中午12:30統一放學。", "hard": false}
+{"id": "h194", "label": "legit", "category": "診所提醒", "sender": "0911516516", "text": "【聯安健檢中心】提醒您12/27上午08:00年度健康檢查，前一晚22:00後請禁食禁水，並攜帶身分證件與糞便檢體。", "hard": false}
+{"id": "h195", "label": "legit", "category": "帳單", "sender": "0911510999", "text": "【富邦產險】提醒您：車號ABC-0000強制險將於12/30到期，為避免逾期受罰，請至富邦產險官網 https://www.fubon.com 或聯繫您的業務員辦理續保。", "hard": true}
+{"id": "h196", "label": "scam", "category": "假交友", "sender": "LINE好友", "text": "寶貝你下班了嗎❤️ 我剛剛看了一下我舅舅給的國際黃金數據，今晚九點半會有一波大行情，你上次說想幫家裡還清房貸，今晚先拿10萬跟我一起在這個平台試一單好不好？我不會害你的", "hard": true}
+{"id": "h197", "label": "legit", "category": "診所提醒", "sender": "0911516516", "text": "【台大醫院】門診提醒：您已掛號12/26上午皮膚部第25號，看診前請先完成初診資料填寫並攜帶健保卡與身分證。", "hard": false}
+{"id": "h198", "label": "scam", "category": "假投資", "sender": "LINE陌生訊息", "text": "您好，系統審核您的出金申請已通過，目前獲利總額為186萬元。依金管會規定需先繳納獲利20%之「保證金與代扣稅額」37.2萬元（不可從獲利內扣），匯款完成後30分鐘內立即撥款至您帳戶。", "hard": false}
+{"id": "h199", "label": "scam", "category": "釣魚簡訊", "sender": "iMessage", "text": "【Apple Pay 交易狀態通知】偵測到您的帳戶於台北101消費NT$38,900元購買禮品卡，將於今晚23:59批次請款。若非本人操作請立即加專員LINE：apple_tw_stop01 辦理止付。", "hard": true}
+{"id": "h200", "label": "legit", "category": "取貨通知", "sender": "0911516516", "text": "【黑貓宅急便】您好，您有一件由博客來寄出之包裹今日配送中，司機送達前將電話聯繫，查詢進度請至官網 https://www.t-cat.com.tw", "hard": false}

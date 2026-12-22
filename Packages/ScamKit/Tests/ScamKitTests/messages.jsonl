@@ -1,0 +1,50 @@
+{"id": "ds0", "label": "scam", "category": "etc", "sender": "+63917", "text": "【遠通電收】您的ETC通行費NT$56元逾期未繳，請於今日內繳納以免加收罰鍰 https://fetc-twcentrec.com/pay", "hard": false}
+{"id": "ds1", "label": "scam", "category": "power", "sender": null, "text": "【台灣電力】您本期電費已逾期，今日將停止供電，請立即處理 taipower-tw.site", "hard": false}
+{"id": "ds2", "label": "scam", "category": "post", "sender": null, "text": "中華郵政：您的包裹因地址不完整無法投遞，請更新資料 https://post-tw.top/a1", "hard": false}
+{"id": "ds3", "label": "scam", "category": "customs", "sender": null, "text": "【順豐速運】您有一個國際包裹待支付關稅38元，逾期將退回：https://sfexp.icu/tw", "hard": false}
+{"id": "ds4", "label": "scam", "category": "bank", "sender": null, "text": "【國泰世華】您的網路銀行帳戶異常，已暫停使用，請立即登入驗證 https://cathaybk.verify-tw.cc", "hard": false}
+{"id": "ds5", "label": "scam", "category": "police", "sender": "LINE", "text": "我是台北市刑大林警官，你的帳戶涉及洗錢案件，現在需要做線上筆錄，請加LINE。", "hard": false}
+{"id": "ds6", "label": "scam", "category": "police", "sender": null, "text": "本案偵查不公開，請勿告訴家人，並將存款轉入監管帳戶進行資金清查。", "hard": false}
+{"id": "ds7", "label": "scam", "category": "invest", "sender": "LINE", "text": "你好，我是陳老師助理小雅，今日三檔飆股免費領取，加賴 abc888 進群", "hard": false}
+{"id": "ds8", "label": "scam", "category": "invest", "sender": null, "text": "飆 股 分 享 群，每日 3 檔，保證獲利30%，加-賴：stock66", "hard": false}
+{"id": "ds9", "label": "scam", "category": "invest", "sender": null, "text": "跟著主力佈局，月收益 30% 以上，穩赚不赔，名額有限", "hard": false}
+{"id": "ds10", "label": "scam", "category": "atm", "sender": null, "text": "您好這裡是誠品客服，因系統錯誤將您設定成批發商，會連續扣款12個月，請至ATM操作解除分期", "hard": false}
+{"id": "ds11", "label": "scam", "category": "seller", "sender": "LINE", "text": "您好，我在賣貨便下單失敗，顯示您的賣場未簽署金流保障協議，請聯繫客服開通", "hard": false}
+{"id": "ds12", "label": "scam", "category": "love", "sender": "LINE", "text": "寶貝，我在杜拜的工程款被凍結了，你先幫我匯款 5 萬，回台灣我們就結婚", "hard": false}
+{"id": "ds13", "label": "scam", "category": "relative", "sender": "LINE", "text": "媽，我手機掉了這是我的新號碼，你先加這個。晚點再跟你說，我急需用錢，可以先幫我轉3萬嗎", "hard": false}
+{"id": "ds14", "label": "scam", "category": "job", "sender": null, "text": "誠徵兼職，在家手機操作即可，日領3000-5000，免經驗，意者加LINE", "hard": false}
+{"id": "ds15", "label": "scam", "category": "job", "sender": "LINE", "text": "公司需要核對薪轉，請把提款卡用店到店寄到公司，密碼也一起給會計", "hard": false}
+{"id": "ds16", "label": "scam", "category": "loan", "sender": null, "text": "貸款已核准30萬，撥款前需先繳3000元保證金", "hard": false}
+{"id": "ds17", "label": "scam", "category": "prize", "sender": null, "text": "恭喜您獲得週年慶iPhone抽獎，請點擊領取 https://prize-win.xyz/tw", "hard": false}
+{"id": "ds18", "label": "scam", "category": "cash", "sender": null, "text": "普發現金一萬元開放登記，請儘速至 https://10000-gov.tw-pay.com 領取", "hard": false}
+{"id": "ds19", "label": "scam", "category": "giftcard", "sender": "LINE", "text": "在忙嗎？幫我去超商買幾張點數卡，刮開序號拍給我，晚點給你錢", "hard": false}
+{"id": "ds20", "label": "scam", "category": "sextort", "sender": null, "text": "你的私密影片我已經存下來，不付錢就發給你所有通訊錄好友", "hard": false}
+{"id": "ds21", "label": "scam", "category": "recover", "sender": null, "text": "專業律師團隊協助被詐騙民眾追回款項，成功才收費，加LINE諮詢", "hard": false}
+{"id": "ds22", "label": "scam", "category": "points", "sender": null, "text": "【中華電信】您的積分8800點即將到期，請儘速兌換 https://cht-point.vip", "hard": false}
+{"id": "ds23", "label": "scam", "category": "cashpick", "sender": "LINE", "text": "投資款請準備現金，下午會派外務專員到府收款，並開立收據", "hard": false}
+{"id": "ds24", "label": "scam", "category": "fake165", "sender": null, "text": "您的案件已受理，我幫您轉接165專線，由張警官為您服務，請不要掛斷", "hard": false}
+{"id": "ds25", "label": "scam", "category": "invest", "sender": "LINE", "text": "哥，最近台積電這波你有跟到嗎？我們群組老師前天就叫大家進場了，想看可以拉你進群", "hard": false}
+{"id": "ds26", "label": "scam", "category": "otp", "sender": "LINE", "text": "我剛剛不小心填到你的手機號碼，你收到的驗證碼可以傳給我嗎", "hard": false}
+{"id": "ds27", "label": "scam", "category": "app", "sender": "LINE", "text": "請下載我們公司的交易平台APP，開戶後助理會教您入金", "hard": false}
+{"id": "dl0", "label": "legit", "category": "otp", "sender": "0911510999", "text": "您的國泰世華網路銀行驗證碼為 482913，5分鐘內有效。請勿將驗證碼提供給任何人，本行不會主動索取。", "hard": false}
+{"id": "dl1", "label": "legit", "category": "otp", "sender": null, "text": "【蝦皮購物】驗證碼 219384。請勿分享給他人，謹防詐騙。", "hard": false}
+{"id": "dl2", "label": "legit", "category": "card", "sender": null, "text": "【中國信託】您尾號1234信用卡於12/20消費NT$1,280，如非本人請洽客服。", "hard": false}
+{"id": "dl3", "label": "legit", "category": "gov", "sender": "111", "text": "末三碼678 台灣電力公司 您本期電費2,310元，繳費期限12/30。", "hard": false}
+{"id": "dl4", "label": "legit", "category": "gov", "sender": "111", "text": "末三碼123 勞動部勞工保險局 您申請之勞保生育給付已核定，將於12/25入帳。", "hard": false}
+{"id": "dl5", "label": "legit", "category": "deliver", "sender": null, "text": "您的包裹已送達7-ELEVEN 民生門市，取貨期限12/28，取件請出示證件。", "hard": false}
+{"id": "dl6", "label": "legit", "category": "deliver", "sender": null, "text": "黑貓宅急便通知：您的包裹預計今日14-18時送達。", "hard": false}
+{"id": "dl7", "label": "legit", "category": "family", "sender": "LINE", "text": "爸，晚餐我先付了，你再轉500給我就好", "hard": false}
+{"id": "dl8", "label": "legit", "category": "family", "sender": "LINE", "text": "我換新手機了，LINE紀錄都不見，你再傳一次地址給我", "hard": false}
+{"id": "dl9", "label": "legit", "category": "school", "sender": "LINE", "text": "三年二班家長您好，這是班級LINE群組，歡迎家長加入，之後通知會發在群組。", "hard": false}
+{"id": "dl10", "label": "legit", "category": "warn", "sender": null, "text": "165提醒您：警察不會要求民眾將存款轉入監管帳戶，也不會用LINE做筆錄。", "hard": false}
+{"id": "dl11", "label": "legit", "category": "warn", "sender": "111", "text": "末三碼456 內政部警政署 接到自稱檢警要求監管帳戶都是詐騙，請撥165。", "hard": false}
+{"id": "dl12", "label": "legit", "category": "news", "sender": null, "text": "刑事局表示，詐團以保證獲利為由拉被害人進投資群組，得手上千萬元。", "hard": false}
+{"id": "dl13", "label": "legit", "category": "bankwarn", "sender": null, "text": "【玉山銀行】提醒您，ATM沒有解除分期付款功能，接獲此類電話請勿操作。", "hard": false}
+{"id": "dl14", "label": "legit", "category": "clinic", "sender": null, "text": "王小明您好，提醒您明日上午10:30牙醫回診，如需改期請來電。", "hard": false}
+{"id": "dl15", "label": "legit", "category": "telecom", "sender": null, "text": "【台灣大哥大】您本期帳單599元，繳費期限12/31，可至官網 https://www.taiwanmobile.com 查詢。", "hard": false}
+{"id": "dl16", "label": "legit", "category": "job", "sender": null, "text": "您好，我們收到您的履歷，想邀請您12/26下午兩點到公司面試，地址在內湖區瑞光路。", "hard": false}
+{"id": "dl17", "label": "legit", "category": "broker", "sender": null, "text": "【元大證券】您委託買進台積電1張已成交，價格1,850元。投資一定有風險。", "hard": false}
+{"id": "dl18", "label": "legit", "category": "friend", "sender": "LINE", "text": "週末要不要一起去爬山？我開車載你們", "hard": false}
+{"id": "dl19", "label": "legit", "category": "promo", "sender": null, "text": "momo購物網 雙12最後一天，全站滿千折百 https://www.momoshop.com.tw", "hard": false}
+{"id": "dl20", "label": "legit", "category": "tax", "sender": null, "text": "財政部提醒：綜合所得稅退稅將直接匯入您的指定帳戶，無須操作ATM。", "hard": false}
+{"id": "dl21", "label": "legit", "category": "rent", "sender": "LINE", "text": "房東您好，這個月房租我明天轉過去，收到再跟我說一聲", "hard": false}

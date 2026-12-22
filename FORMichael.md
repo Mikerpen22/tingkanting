@@ -1,0 +1,196 @@
+# 停看聽, explained
+
+Every child in Taiwan learns 「停、看、聽」 before crossing a road: stop, look, listen. It's also the right advice when someone claiming to be a prosecutor calls about your bank account. This app is a crossing signal for that moment.
+
+You hold up a message, a call or a situation. A round little hand with two eyes looks at it with you, and shoots up to say stop. If you already crossed, it turns green and walks you through the steps left to get help.
+
+## The one idea everything hangs on
+
+**The app can recognise a scam. It can never tell you something is safe.**
+
+If someone asks you to move money to a 「監管帳戶」, that settles it, because no such account exists. But if we find nothing wrong, all we know is that we found nothing. A green "safe" screen would be the most dangerous thing we could build, because a scammer would test messages against it until one passed.
+
+So there are four answers, and none of them is "safe":
+
+| Answer | Colour | What it says |
+| :--- | :--- | :--- |
+| 這是詐騙, or 很像詐騙 | Red | 不要點，不要回，先別刪掉。 |
+| 先不要照做 | Amber | 先問過家人，或打電話查證。 |
+| 還不能確定 | Grey | 他有要這些嗎？ One more tap can settle it. |
+| 沒找到詐騙特徵 | Grey | 不代表安全。別給錢，別給密碼。 |
+
+Red has two headlines because one matched phrase can be misread. 「這是詐騙」 needs a bad link, two separate serious signs, or something the person heard themselves. Otherwise it says 「很像詐騙」 and gives the same advice.
+
+Green appears in two places only: calling a real organisation's own number, and getting help after a loss.
+
+## The design: the picture is the button
+
+The name gave us the character. A raised hand is 停. Its eyes are 看. The speech bubble it lives in is 聽. That one shape is the icon, the greeting, the thinking pause and the verdict.
+
+The rest follows one rule: **show it first, say it when asked.** Home is four characters, each acting out its own situation: a bubble reading, a phone ringing, a doubtful one, a hurt one with a plaster. The checklists are pictures with two to five characters under them. Tap one, and only then does the full sentence appear. The number of people who reported a scam yesterday is a crowd of bubbles, one per person. A verdict shows its strongest reason and keeps the others behind 「還有 2 個原因」.
+
+There's a practical reason too. A frightened 80-year-old on the phone doesn't read a list of eleven sentences. They can find the picture of a bank card.
+
+At the largest text sizes the pictures turn into rows with the whole sentence, because people who need big text need the words. VoiceOver always reads the whole sentence. With Reduce Motion on, things fade instead of moving.
+
+## How it works
+
+Think of a clinic. Patients arrive by different doors, one doctor makes the diagnosis, and then there's a treatment plan.
+
+```
+ paste ──────┐
+ screenshot ─┤
+ share sheet ┼─► TextAnalyzer ──┐
+ SMS filter ─┘                  ├─► signs ─► Assessment ─► verdict screen ─► call / ask family
+ call or situation checklist ───┘                                         └► rescue steps
+```
+
+1. **The text is cleaned.** Scammers write 「飆 股」 or 「加-賴」 to dodge filters. `NormalizedText` undoes that, and remembers where every character came from so the highlight lands on the original words.
+2. **Signs are collected.** A `Sign` is one warning sign, such as "asks for a verification code". There are 31. Phrase rules and link checks raise them.
+3. **Signs add up.** Each is worth 1, 2 or 4. Four points means red and two means amber. Some signs are worth four alone, because no honest bank ever does them.
+4. **The person gets one next step**, not a report.
+
+The call checklist raises the same `Sign`s as the text rules. A person who taps 「叫我不要告訴家人」 and a message containing those words therefore reach the same verdict. That's the most useful decision in the codebase: one list of signs, two ways in.
+
+### The risk screen
+
+It refreshes each time the app opens, and iOS also runs it in the background a few times a day.
+
+| What | Where from | How fresh |
+| :--- | :--- | :--- |
+| Cases, losses and real stories | The police 165 dashboard, read directly by the phone | At every refresh |
+| Company breaches | The stock exchanges' filings, directly and through our copy | At every refresh |
+| 135,407 blocked scam sites | Two police lists on data.gov.tw, through our copy | Daily |
+| Breaches we confirmed by hand, and ones we took back | Our copy | At every refresh |
+
+"Our copy" is a folder of files on GitHub Pages, from the public repository [tingkanting](https://github.com/Mikerpen22/tingkanting). `Hosted/` holds the job that makes them. It runs every three hours, so there is still no server to run or pay for. It exists for three reasons:
+
+- **The exchanges only publish the latest day.** A phone that stays in a drawer for a week would miss a breach. The copy remembers 90 days.
+- **The police lists are 15 MB.** The copy boils them down to 1 MB, small enough to fetch every day.
+- **We can fix a mistake about a real company in hours.** Edit one file and push. An App Store update would take days.
+
+Companies that aren't on the stock market file nothing with the exchanges. So a second job collects breach headlines every morning and opens an issue with them. A person reads the articles and decides, because one wrong headline about a real company is worse than a day's delay.
+
+If the copy disappears, the app still asks the exchanges and the police itself. And nothing in the copy can make the app trust a phone number or a website. Those live in `directory.json` inside the app, and official sites are checked before the blocklist, so a bad download can't call your bank a scam.
+
+## Where things live
+
+| Folder | What's in it |
+| :--- | :--- |
+| `Packages/ScamKit` | The brain. It has no screens, so its tests run in under a second on a Mac. |
+| `…/Signs` | The warning signs, their weights, and the verdict |
+| `…/Text`, `…/Links` | Cleaning, phrase rules, link checks, the organisation directory, the blocklist |
+| `…/Situations` | Checklists for calls and situations, and the rescue steps |
+| `…/Risk` | Reading the police numbers and company filings |
+| `App` | The three tabs, one folder per feature: `Check`, `Rescue`, `Risk`, `Family` |
+| `Shared` | What the app and its extensions both draw: the hand, the picture tiles and the verdict screen |
+| `Extensions` | Share sheet, SMS filter, widget |
+| `Hosted` | The data job, the morning news list, the support page and the privacy policy |
+| `.github` | The schedules that run them, and the checks on every push |
+| `Design` | How the character was chosen |
+| `Store` | The App Store listing and the notes for Apple's reviewers |
+| `Scripts` | Verify, build, run, refresh the bundled data, and draw the icon |
+
+## What it's built with, and why
+
+- **SwiftUI on iOS 26, no third-party packages.** Apple's own frameworks cover text recognition, speech, widgets and SMS filtering. For an app that handles people's private messages, fewer strangers' code is a feature.
+- **Rules, not an AI model.** We tested Apple's on-device model first. It caught 40 of 120 scams and refused to answer 30 times. Rules caught more, run instantly on any phone, work offline, and can say *why*. "Because it asked for your code" teaches something. "The model said so" doesn't.
+- **XcodeGen.** The project file is generated from 109 readable lines of `project.yml`.
+- **The hand is drawn in code, not a video or an image.** `PalmShape` is five fingers, a palm and a bubble tail with a few numbers to pose them. The same code draws the app, the widget and the app icon, so they can't drift apart.
+
+## Choices worth knowing about
+
+- **The SMS filter hides a text only for its link, never for its wording.** The link must be on the police list or imitate an official site. Nobody checks Junk, so hiding a real clinic reminder costs more than letting a doubtful message through. The price is that it hides only about one scam in five. The rest still arrive, and the person can check them in the app.
+- **「先別刪掉」, not "delete it".** The first version said to delete the message. A reviewer pointed out that the police need it.
+- **An infected phone doesn't dial.** If someone installed the scammer's app, the rescue steps show numbers to call from another phone.
+- **問家人 hides codes and account numbers** but leaves links, amounts and phone numbers, because the family needs those to judge.
+- **Your passphrase and your trusted person stay on the phone.**
+
+## How good is it, honestly?
+
+We scored it six times on messages that nobody had tuned for:
+
+| Fresh set | Scams flagged | Honest messages wrongly flagged |
+| :--- | ---: | ---: |
+| 1 | 50% | 12% |
+| 2 | 81% | 11% |
+| 3 | 84% | 6% |
+| 4 | 88% | 9% |
+| 5 | 75% | 4% |
+| 6 | **88%** | **4%** |
+
+**Quote the last row.** The rules were frozen first and haven't changed since. Between them, the last two sets say to expect the app to miss somewhere between one scam in eight and one in four. No honest message in set 6 was called 「這是詐騙」, and none would have been hidden by the SMS filter.
+
+Most of what it misses is the friendly first hello: a wrong-number text, a compliment, an offer to share stock tips. There's nothing false in those yet. That's why 「沒找到詐騙特徵」 goes on to ask what the sender wanted, and one tap on the right answer turns the light red.
+
+All six sets were written by another AI model from published scam wording. None contains verbatim messages from real victims. Before you quote a number in public, collect a few hundred real messages and score those.
+
+## Lessons learned
+
+**Your own test set flatters you.** Every time we wrote rules against a set, the score went to nearly 100%. Every time a fresh set arrived, it dropped. The number that matters is the first look at messages nobody tuned for. After that look the set is spent, like an exam paper that has leaked.
+
+**Get someone else to attack it.** Three independent reviews each found real problems after everything looked finished: seven in the second and nine in the third. The best ones:
+- 「請勿」 excused a whole sentence, because banks write 「請勿提供驗證碼」. Scammers write 「請勿聲張，將存款匯入監管帳戶」. Now it excuses only its own clause.
+- Chinese has no spaces. 「平**台電**話」 contains 台電, so a hotel message was "impersonating the power company".
+- 「尚**無**法排除個資外洩」 was read as "no leak", because it contains 無.
+- `hncb.tw` and `kgibank.tw` looked like fakes. They're the banks' own short links.
+- A rule we'd added that same day, 「銀行 giving out a private LINE ID」, matched 「【LINE Bank】您的驗證碼」. A last-minute fix deserves more suspicion than old code, not less.
+- 「不保證獲利」 is on every honest fund notice by law. It contains 保證獲利.
+- A company that bought cyber insurance was listed as having been hacked.
+
+**A false accusation is also a bug.** It's easy to count missed scams. But calling a real bank's text a scam, or saying a company was breached when it only hired a security officer, does harm too. Test both directions.
+
+Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, because 信用卡 and 寄 together looked like "post me your card". The SMS filter would have hidden that bank notice. That's when we split the red headline in two.
+
+**Scammers can read your exceptions.** Talk about scams excused its whole sentence, so that real police warnings pass. A scam that opened with 「已查獲詐騙集團」 passed too. Now a warning that leads to an unknown link gets no benefit of the doubt.
+
+**Slow is a safety problem.** One repetitive 10,000-character message took 97 seconds, because each match re-read the whole sentence. Working the warnings out once per message made it instant. If you handle text from strangers, test nasty text.
+
+**The first design was correct and nobody would have liked it.** It was an LED crossing figure on black: a clever idea that felt like an alarm. The owner said 「intimidating」, and was right. A safety app is opened by someone who is already scared. The second one is on light paper, round, and looks at the problem *with* you.
+
+**A setting can be overruled without a word.** We set "iPhone only" for the whole project, and all four bundles were still built for iPad. XcodeGen's own preset for each target beats the project's setting. `verify.sh` now checks the generated file, because reading the source would have fooled us again.
+
+**Look at the real thing.** The screenshots caught what the tests couldn't: the paste button went blank at the largest text size, the most urgent choice hid behind the tab bar on an iPhone SE, and the passphrase field vanished into glass.
+
+**Check your memory against the source.** Our steps for turning on the SMS filter were for an older iOS. Apple's support page had the current path. An 80-year-old would have been lost at step two.
+
+**Test from where the work will run.** The data job passed on a Mac in Taipei and failed on GitHub's machines, because the police dashboard refuses visitors from abroad. That told us something more important: Apple's reviewers would have seen an empty screen. So the app now ships with a dated snapshot, and says when it can't update.
+
+**A list that stopped is worse than no list.** The police also publish scam LINE IDs, 34,493 of them. The newest is from April 2025. Scammers change IDs constantly, so checking against it would have looked like protection without being any. We left it out.
+
+**A build that passes can still crash.** `Package.swift` named its data files one by one. The new ones weren't on the list, so the app built cleanly and would have crashed on the risk tab. A test that opened the files caught it.
+
+**Check your git identity before a public push.** A commit carries the Mac's default name and email, and public history is hard to take back. Set the GitHub no-reply address in the repository first.
+
+**Time the work, not the clock.** A speed test failed when another project's tests had the Mac at full stretch. It now measures processor time.
+
+**Beware of one saved copy.** The app cached a record about a bank, then ignored our corrected wording because the cache won. When you publish claims about real companies, make sure corrections can reach people.
+
+**How good engineers work, as seen here:** they name the thing that must never happen before writing code, they reproduce a bug before fixing it, and they say what they didn't check.
+
+## Things that will need care
+
+- **The police dashboard has no published API.** It works without a key today and could change without notice. The app keeps the last numbers and says so when it can't update.
+- **新光銀行 merges into 台新銀行 on 1 January 2027.** Its entry already shows the number that the banks announced for after the merger, 02-2655-3355. Until then that number reaches 台新. Remove the entry once people stop saying 新光銀行.
+- **Ten organisations have no phone number**, because none could be confirmed on an official page. The app offers 165 for those.
+- **Nobody has test-dialled the numbers.** Do that before release.
+- **GitHub emails the owner when the data job fails.** One source failing keeps its last good file, so a single failure isn't urgent.
+- **The rescue steps need a yearly check.** Older police pages say banks hold money for 24 hours. The current rule says 48.
+
+## Sources for the rescue steps
+
+Checked on 22 December 2026.
+
+| Step | Source |
+| :--- | :--- |
+| Calling 165 isn't a police report. You need the 受理案件證明單 | [臺北市警察局](https://md-fraud.police.gov.taipei/cp.aspx?n=CD9002B9355919D1) |
+| Call 165 or 110 right away | [內政部](https://www.moi.gov.tw/News_Content.aspx?n=4&s=323333) |
+| Banks can hold reported money, and release it after 48 hours without police confirmation | [防制詐欺犯罪危害應遵循事項辦法 §28, §30](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0380271) |
+| Check whether a stolen card was added to a phone wallet | [金管會](https://www.fsc.gov.tw/ch/home.jsp?id=96&parentpath=0%2C7&mcustomize=news_view.jsp&dataserno=202605190002&dtable=News) |
+| Lending out an account or card has legal consequences | [洗錢防制法 §22](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0380131) |
+| Locking GASH points | [165](https://165.npa.gov.tw/#/article/A/1018) |
+| 聯徵中心註記, and reporting a lost ID card | [聯徵中心](https://www.jcic.org.tw/main_ch/fraud5.aspx?uid=1634&pid=1634) |
+| Threats with intimate photos: don't pay, don't delete | [性影像處理中心](https://siarc.mohw.gov.tw/) |
+| People who promise to recover your money are the second scam | [警察廣播電臺, quoting 刑事局](https://www.pbs.npa.gov.tw/ch/app/data/view?module=wg183&id=18740&serno=e027903f-5995-4aee-9431-973d11b0238c) |
+
+Three pieces of advice are ours, with no official source: airplane mode for an infected phone, photographing the evidence from another phone before deleting the app, and not meeting the cash collector again.

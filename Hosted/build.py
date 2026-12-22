@@ -5,6 +5,7 @@ A source that fails or looks wrong leaves its last good file in place, and the r
 """
 import csv
 import datetime
+import http.client
 import io
 import json
 import pathlib
@@ -22,6 +23,10 @@ DOMAINS = {
 }
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 FILING_DAYS = 90
+# What a source can throw when it's down, cut short or serving something else.
+UNREADABLE = (OSError, ValueError, KeyError, csv.Error, http.client.HTTPException)
+EXPOSURES = {"name", "phone", "address", "email", "nationalID", "card", "password", "order", "photo"}
+BREACH_FIELDS = {"id", "company", "organisationID", "date", "summary", "exposed", "deniesLeak", "source"}
 # Wider than the app's own rule, which makes the final call.
 SECURITY = re.compile("駭客|攻擊|勒索|資安|資通安全|資訊安全|個資|個人資料|客戶資料|外洩")
 # Hosting and social services that many honest sites share. Listing one would flag all of them.
@@ -51,7 +56,7 @@ def filings(out):
     for url in FILINGS:
         try:
             known += [row for row in csv.DictReader(io.StringIO(fetch(url))) if SECURITY.search(row["主旨"])]
-        except (OSError, ValueError, KeyError) as error:
+        except UNREADABLE as error:
             failed.append(f"{url}: {error}")
     unique = {(row["公司代號"], row["發言日期"], row["發言時間"]): row for row in known}
     write_json(path, sorted((row for row in unique.values() if row["發言日期"] >= limit), key=lambda row: row["發言日期"], reverse=True))
@@ -83,17 +88,24 @@ def blocklist(out):
 
 
 def curated(out):
-    for source in sorted((pathlib.Path(__file__).parent / "curated").glob("*.json")):
-        write_json(out / source.name, json.loads(source.read_text(encoding="utf-8")))
+    here = pathlib.Path(__file__).parent / "curated"
+    breaches = json.loads((here / "breaches.json").read_text(encoding="utf-8"))
+    # The app drops the whole list over one bad entry, and with it every correction.
+    for breach in breaches:
+        if breach.keys() != BREACH_FIELDS or not EXPOSURES.issuperset(breach["exposed"]):
+            raise ValueError(f"{breach.get('id')}: wrong fields or exposures")
+        datetime.datetime.fromisoformat(breach["date"])
+    write_json(out / "breaches.json", breaches)
+    write_json(out / "withdrawn.json", json.loads((here / "withdrawn.json").read_text(encoding="utf-8")))
 
 
 def main(out):
     out.mkdir(parents=True, exist_ok=True)
     failures = []
-    for build in [filings, blocklist, curated]:
+    for build in [curated, filings, blocklist]:
         try:
             build(out)
-        except (OSError, ValueError, KeyError) as error:
+        except UNREADABLE as error:
             failures.append(f"{build.__name__}: {error}")
     print("\n".join(f"{path.name} {path.stat().st_size:,} bytes" for path in sorted(out.iterdir())))
     sys.exit("\n".join(failures) or None)

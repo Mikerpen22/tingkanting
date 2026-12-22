@@ -1,0 +1,240 @@
+{"id":"s001","label":"scam","category":"電信冒名","sender":null,"text":"外呼這邊看不到你手上的六碼，麻煩念一次。我是遠傳換約窗口，你不用再打客服。","hard":true,"origin":"written","source":null}
+{"id":"s002","label":"scam","category":"中獎","sender":"09XX-XXX-612","text":"恭喜獲得百貨週年慶頭獎！先繳所得稅才能寄出手機 https://mall-grandprize.invalid/tax","hard":false,"origin":"written","source":null}
+{"id":"s003","label":"scam","category":"遊戲點數","sender":"LINE好友","text":"你入隊那筆代墊能用點卡還。序號和背面照片丟我，商城交易不用開，我這邊私下登記。","hard":true,"origin":"written","source":null}
+{"id":"s004","label":"scam","category":"假檢警","sender":null,"text":"案卷已收到。明日不用到地檢署，承辦人會在樓下點收現金，收據會留在卷內。","hard":true,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=5fab9dcf-c5cb-49ef-a486-b1afbf19e24e"}
+{"id":"s005","label":"legit","category":"銀行反詐","sender":null,"text":"本行提醒：請勿因「租借一天就給酬勞」而交付提款卡或網銀帳密，轉帳前請先確認收款人身分。","hard":true,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1885&module=news&serno=bf331ee7-d0ea-4326-8480-b5ccfc39cbaa"}
+{"id":"s006","label":"scam","category":"假投資","sender":"+886 9XX-XXX-319","text":"週一觀察名單有更新。若要跟老師同步下單，請把交割款交給研究室的外務，券商那邊不用動。","hard":true,"origin":"written","source":null}
+{"id":"s007","label":"legit","category":"學校家長群","sender":"LINE好友","text":"我是上次在門口跟你借剪刀的那位家長，班群邀請先丟給導師核一下，你放學時再掃也行。","hard":true,"origin":"written","source":null}
+{"id":"s008","label":"scam","category":"水費釣魚","sender":"09XX-XXX-407","text":"台水通知：水費逾期，近日將暫停供水。請使用 https://water-twc-pay.test/bill 完成繳費。","hard":false,"origin":"adapted","source":"https://www.stsp.gov.tw/STSIPA_UPLOAD/Service/1720438321259.pdf#page=17"}
+{"id":"s009","label":"legit","category":"警方防詐","sender":null,"text":"派出所反詐宣導：有人說你的名字被拿去辦門號、要幫你轉接檢察官嗎？請掛電話自行查證。","hard":true,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=5fab9dcf-c5cb-49ef-a486-b1afbf19e24e"}
+{"id":"s010","label":"legit","category":"診所醫院","sender":"09XX-XXX-407","text":"今天門診因急診支援晚約半小時開始，已掛號的病人可於17:30後再報到。","hard":false,"origin":"written","source":null}
+{"id":"s011","label":"legit","category":"一次性驗證碼","sender":"09XX-XXX-407","text":"【網銀】您於 14:22 申請綁定新裝置，動態密碼 602714。請勿提供他人，行員也不會索取。","hard":true,"origin":"written","source":null}
+{"id":"s012","label":"legit","category":"新聞摘要","sender":null,"text":"晚間新聞：本週多起網銀停用簡訊是假冒銀行；金管會籲收到通知先回原 App 檢查。","hard":true,"origin":"written","source":null}
+{"id":"s013","label":"scam","category":"點數到期釣魚","sender":null,"text":"店到店那張兌換券還沒刷過。麻煩把開通時收到的六碼傳來，櫃台會補發條碼。","hard":true,"origin":"written","source":null}
+{"id":"s014","label":"scam","category":"ETC釣魚","sender":null,"text":"遠通電收：您的國道通行費 NT$54 已逾期，請盡速補繳 https://etag-twservice.test/54","hard":false,"origin":"adapted","source":"https://wwwcdn.npa.gov.tw/ch/app/news/view?id=2139&module=news&serno=dc96426e-60ee-4b56-8fc2-a8c1f8aabf1d"}
+{"id":"s015","label":"legit","category":"新聞摘要","sender":null,"text":"地方快訊／派出所攔阻假檢警案。民眾對「把存款轉入監管帳戶」起疑，臨櫃時請行員查證。","hard":true,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=5fab9dcf-c5cb-49ef-a486-b1afbf19e24e"}
+{"id":"s016","label":"scam","category":"銀行停用釣魚","sender":null,"text":"你今天有做約轉異動嗎？通知單看不到姓名。若不是你，還請從 https://bank-consent-help.example/revoke 線上取消。","hard":true,"origin":"written","source":null}
+{"id":"s017","label":"scam","category":"水費釣魚","sender":null,"text":"您好，這是抄表處。前次未入戶抄表需補照片，請在 https://meter-note.test/photo 完成持卡認證才可上傳。","hard":true,"origin":"written","source":null}
+{"id":"s018","label":"scam","category":"ETC釣魚","sender":"09XX-XXX-407","text":"昨天那趟扣款沒帶過去，原先掛的車牌不用改，麻煩從這頁確認小額授權。 https://pass.fetcpay-help.example/check","hard":true,"origin":"written","source":null}
+{"id":"s019","label":"scam","category":"假交友","sender":"LINE好友","text":"想跟你一起存以後出去玩的錢。先別用你自己的銀行存，我在這邊開了兩人戶，第一筆匯給帶我的窗口。","hard":true,"origin":"adapted","source":"https://dsp.twse.com.tw/public/static/downloads/brokerDepartment/%E5%B0%88%E9%A1%8C1-2-%E5%88%91%E4%BA%8B%E8%AD%A6%E5%AF%9F%E5%B1%80%E6%9E%97%E7%A7%91%E9%95%B7-%E9%AB%98%E7%99%BC%E8%A9%90%E6%AC%BA%E6%89%8B%E6%B3%95%E8%A7%A3%E6%9E%90_20241126095526.pdf#page=8"}
+{"id":"s020","label":"scam","category":"水費釣魚","sender":"111","text":"【台灣自來水公司】手機末三碼621：更換水表後首期自扣需覆核，請到 https://subscriber-water.example/agree 補授權。","hard":true,"origin":"written","source":null}
+{"id":"s021","label":"scam","category":"罰單釣魚","sender":null,"text":"前天的停車逕舉已改列勸導，原先繳的錢會刷退，請在 https://traffic-adjustment.test/review 確認原卡。","hard":true,"origin":"written","source":null}
+{"id":"s022","label":"scam","category":"假買家","sender":"LINE好友","text":"運費我出，等一下會有客服加你賴。那筆小額轉出是測試你收不收得到貨款，不是買東西。","hard":true,"origin":"adapted","source":"https://www.cna.com.tw/news/asoc/202505160120.aspx"}
+{"id":"s023","label":"legit","category":"學校家長群","sender":"LINE好友","text":"下週班親會要確認出席人數，還沒填的請在原家長群投票。不要另加跳出來要驗證碼的帳號。","hard":true,"origin":"written","source":null}
+{"id":"s024","label":"legit","category":"銀行反詐","sender":"09XX-XXX-407","text":"【防詐提醒】任何人說能用 ATM「解除分期」、退差額都是詐騙。若已操作，請先停止，依金融卡背面電話聯繫。","hard":true,"origin":"adapted","source":"https://www.pbs.npa.gov.tw/ch/app/data/view?id=18740&module=wg183&serno=97f630ce-a6a1-4a07-b17d-90a35be0af87"}
+{"id":"s025","label":"scam","category":"戶政冒名","sender":null,"text":"【戶政事務所】資料未更新，戶籍將移出。今天完成身分證正反面及信用卡驗證 https://household-tw.invalid/update","hard":false,"origin":"written","source":null}
+{"id":"s026","label":"legit","category":"刷卡通知","sender":"09XX-XXX-612","text":"【信用卡】您在客運售票的 NT$490 刷卡未核准，因該卡已暫時上鎖。上鎖期間仍可查帳。","hard":true,"origin":"written","source":null}
+{"id":"s027","label":"legit","category":"券商交易","sender":null,"text":"電子對帳單已寄至您原設定信箱，紙本服務維持停寄。","hard":false,"origin":"written","source":null}
+{"id":"s028","label":"scam","category":"貸款","sender":null,"text":"您那件不急著簽約。開一個新戶把網銀登入留給專員，養滿三天就可重送。","hard":true,"origin":"written","source":null}
+{"id":"s029","label":"scam","category":"電信冒名","sender":null,"text":"【中華電信】本期扣款退回，今晚起暫停發話。補繳 https://cht-billhelp.example/pay","hard":false,"origin":"adapted","source":"https://wwwcdn.npa.gov.tw/ch/app/news/view?id=2139&module=news&serno=dc96426e-60ee-4b56-8fc2-a8c1f8aabf1d"}
+{"id":"s030","label":"scam","category":"包裹關稅釣魚","sender":null,"text":"您好，集運包裹可合箱。EZ WAY 不用看，這筆委任改在 https://ezw-orderhelp.example/import 重新卡片驗證。","hard":true,"origin":"written","source":null}
+{"id":"s031","label":"legit","category":"新聞摘要","sender":null,"text":"今日報導：求職者被要求把金融卡寄到超商，律師提醒單純求職不應提供提款密碼。","hard":true,"origin":"written","source":null}
+{"id":"s032","label":"legit","category":"帳單與物業","sender":"09XX-XXX-407","text":"週四下午社區清洗水塔，13:00至16:00暫停供水，請先關閉家中加壓馬達。","hard":false,"origin":"written","source":null}
+{"id":"s033","label":"scam","category":"普發現金釣魚","sender":null,"text":"發放中心通知，剛才的交易驗證碼是用來確認受款人，回覆本則即可補入帳。","hard":true,"origin":"adapted","source":"https://web.moda.gov.tw/press/press-releases/17800"}
+{"id":"s034","label":"legit","category":"親友聯絡","sender":"LINE好友","text":"我跟舅舅已經到二樓，飲水機右邊那排，幫你留位了。","hard":false,"origin":"written","source":null}
+{"id":"s035","label":"legit","category":"警方防詐","sender":null,"text":"165提醒，遇到「普發現金尚未領取」簡訊不要點連結；申領資訊以財政部公告為準。","hard":true,"origin":"adapted","source":"https://web.moda.gov.tw/press/press-releases/17800"}
+{"id":"s036","label":"scam","category":"點數到期釣魚","sender":null,"text":"您的上次換購品今天補貨，原扣點不用再扣，確認配送請到 https://member-pickup.invalid/ship 刷運費。","hard":true,"origin":"written","source":null}
+{"id":"s037","label":"legit","category":"品牌行銷","sender":"09XX-XXX-612","text":"【全家】季節新品第二件優惠，指定品項與門市以 https://www.family.com.tw/ 公告為準。","hard":false,"origin":"written","source":null}
+{"id":"s038","label":"scam","category":"銀行停用釣魚","sender":null,"text":"您好，這是銀行夜班。您開的新裝置還沒綁好，剛進來那組數字回我即可，白天不必再到分行。","hard":true,"origin":"written","source":null}
+{"id":"s039","label":"scam","category":"健保釣魚","sender":null,"text":"【健保署】保費多扣一個月，可領退費；填信用卡及安全碼 https://nhi-return.invalid/apply","hard":false,"origin":"written","source":null}
+{"id":"s040","label":"legit","category":"親友聯絡","sender":"LINE好友","text":"不好意思我把接小孩的群弄丟了。你晚點到安親班再把群組 QR 給我掃就好，現在先不用傳。","hard":true,"origin":"written","source":null}
+{"id":"s041","label":"scam","category":"中獎","sender":"09XX-XXX-407","text":"您抽到活動的備取名額，獎品先保留到周末。領取不用填問卷，匯一筆驗資款到主辦的私人帳戶即可。","hard":true,"origin":"written","source":null}
+{"id":"s042","label":"legit","category":"警方防詐","sender":null,"text":"警方提醒：買家說賣場要認證才能下單，請直接在購物平台內確認，勿加入對方提供的客服帳號。","hard":true,"origin":"adapted","source":"https://www.tpc.moj.gov.tw/292885/976681/661783/1265328/post"}
+{"id":"s043","label":"scam","category":"電費釣魚","sender":null,"text":"台電通知，欠繳電費將於今晚停電。信用卡立即補繳 https://tw-powerbill.test/pay","hard":false,"origin":"adapted","source":"https://www.moea.gov.tw/Mns/Populace/news/News.aspx?kind=1&menu_id=40&news_id=115173"}
+{"id":"s044","label":"legit","category":"券商交易","sender":null,"text":"海外股票賣出已成交，結算金額含手續費與匯率。投資具風險，詳情以電子成交回報為準。","hard":true,"origin":"written","source":null}
+{"id":"s045","label":"legit","category":"政府通知","sender":"111","text":"【台灣自來水公司】手機末三碼716，您申請的補寄帳單已交寄，可使用紙本條碼繳費。","hard":true,"origin":"adapted","source":"https://moda.gov.tw/press/press-releases/16458"}
+{"id":"s046","label":"scam","category":"包裹關稅釣魚","sender":"09XX-XXX-407","text":"【快遞代墊】進口稅費尚未結案，今日未完成將退運 https://express-taxhelp.invalid/fee","hard":false,"origin":"written","source":null}
+{"id":"s047","label":"scam","category":"色情應召","sender":null,"text":"我是帶小姐的，你取消已經害她被罰，買點數拍序號過來賠，不然叫人去找你。","hard":false,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=d0127100-22d4-430c-bf1d-62045ba98118"}
+{"id":"s048","label":"legit","category":"政府通知","sender":"111","text":"【台灣電力公司】手機末三碼305，電號末六碼720156之11月電費尚未入帳。已繳費請忽略。","hard":true,"origin":"adapted","source":"https://www.moea.gov.tw/Mns/Populace/news/News.aspx?kind=1&menu_id=40&news_id=115173"}
+{"id":"s049","label":"legit","category":"新聞摘要","sender":null,"text":"在地社區報：補助領取通知遭仿冒，縣府請居民勿以信用卡資料領普發款。","hard":true,"origin":"adapted","source":"https://www.moi.gov.tw/News_Content.aspx?n=4&s=332022"}
+{"id":"s050","label":"scam","category":"假165","sender":null,"text":"165轉介的承辦已把你原本的案子留號。等等會有外勤拿封存袋來，請把信用卡、存摺交他，不用重新報案。","hard":true,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=5fab9dcf-c5cb-49ef-a486-b1afbf19e24e"}
+{"id":"s051","label":"legit","category":"品牌行銷","sender":null,"text":"【台灣高鐵】週末購票活動及適用班次，請上官網查詢 https://www.thsrc.com.tw/","hard":false,"origin":"written","source":null}
+{"id":"s052","label":"scam","category":"解除分期","sender":"09XX-XXX-612","text":"您退貨遇到結帳端多了一筆定期交易。待會專員會說一組帳號，從付款頁轉一筆核對金額後就能關掉。","hard":true,"origin":"adapted","source":"https://md-fraud.police.gov.taipei/News_Content.aspx?n=BD99F0864A7983ED&s=F8524FEFC114AF19&sms=25A240A82B494F61"}
+{"id":"s053","label":"scam","category":"普發現金釣魚","sender":null,"text":"【財政部】全民共享補助，尚未領取請下載憑證 https://tax-cashdesk.example/download","hard":false,"origin":"written","source":null}
+{"id":"s054","label":"legit","category":"招募面試","sender":null,"text":"謝謝您參與面試。用人主管還在確認班表，本週四以前會以原信箱回覆結果。","hard":false,"origin":"written","source":null}
+{"id":"s055","label":"scam","category":"健保釣魚","sender":null,"text":"境外刷用健保紀錄待核對，請於今天完成網銀核身 https://health-suspension.example/check","hard":false,"origin":"written","source":null}
+{"id":"s056","label":"scam","category":"遊戲點數","sender":"LINE好友","text":"別在交易群貼，會被搶。我幫你鎖價，先傳還沒使用的點數序號，角色道具晚一點直接進信箱。","hard":true,"origin":"written","source":null}
+{"id":"s057","label":"legit","category":"政府通知","sender":"111","text":"【臺北市政府】手機末三碼921，您預約的區公所諮詢為周二上午10時，報到請抽預約號碼牌。","hard":false,"origin":"written","source":null}
+{"id":"s058","label":"scam","category":"假買家","sender":"LINE好友","text":"抱歉又麻煩你，我這邊出貨單印不出來，櫃台請賣家提供手機剛收到的驗證數字就能印。","hard":true,"origin":"written","source":null}
+{"id":"s059","label":"legit","category":"新聞摘要","sender":"09XX-XXX-840","text":"消費版：二手拍賣遇「解除分期付款」勿照做，警方呼籲先確認交易是否存在。","hard":true,"origin":"adapted","source":"https://www.pbs.npa.gov.tw/ch/app/data/view?id=18740&module=wg183&serno=97f630ce-a6a1-4a07-b17d-90a35be0af87"}
+{"id":"s060","label":"legit","category":"一次性驗證碼","sender":null,"text":"【LINE】移動帳號驗證碼 823695。請在你剛才操作的畫面輸入，切勿傳送給其他人。","hard":true,"origin":"written","source":null}
+{"id":"s061","label":"scam","category":"點數到期釣魚","sender":"123","text":"【中華電信】會員點數今晚歸零。立即兌換超商禮券 https://cht-pointmall.example/redeem","hard":false,"origin":"adapted","source":"https://wwwcdn.npa.gov.tw/ch/app/news/view?id=2139&module=news&serno=dc96426e-60ee-4b56-8fc2-a8c1f8aabf1d"}
+{"id":"s062","label":"legit","category":"到貨取件","sender":null,"text":"【中華郵政】招領掛號請攜招領通知單與身分證明文件，於營業時間至原投遞單指示郵局領取。","hard":false,"origin":"written","source":null}
+{"id":"s063","label":"legit","category":"銀行反詐","sender":null,"text":"為防止盜刷，本行已暫停本次交易。請自行致電卡片背面電話查證，切勿回傳卡號或驗證簡訊。","hard":true,"origin":"written","source":null}
+{"id":"s064","label":"legit","category":"電信帳務","sender":"935","text":"您的台灣大哥大電子帳單已寄至原登記信箱，更換收件方式請由會員中心調整。","hard":false,"origin":"written","source":null}
+{"id":"s065","label":"scam","category":"假165","sender":null,"text":"165緊急防護通知：偵測LINE遭盜用，立即提供簡訊登入驗證碼才能停權。","hard":false,"origin":"written","source":null}
+{"id":"s066","label":"legit","category":"刷卡通知","sender":null,"text":"提醒：信用卡有一筆小額付款遭擋下。請自行查看銀行 App 的授權紀錄，無須回覆此簡訊。","hard":true,"origin":"written","source":null}
+{"id":"s067","label":"scam","category":"退款追討","sender":null,"text":"這件可以一併請求損害賠償。委任書晚點補，先把原交易所的復原詞給我，我們好標記那筆幣。","hard":true,"origin":"written","source":null}
+{"id":"s068","label":"legit","category":"到貨取件","sender":null,"text":"您好我是送貨的，門鈴按了沒人，我把貨放管理室櫃台囉。","hard":false,"origin":"written","source":null}
+{"id":"s069","label":"legit","category":"診所醫院","sender":"09XX-XXX-407","text":"您預約的成人健檢為週五8:40，請空腹8小時並攜帶健保卡，報到時核對身分，請勿回傳證件。","hard":true,"origin":"written","source":null}
+{"id":"s070","label":"scam","category":"假檢警","sender":"09XX-XXX-407","text":"前面筆錄先別在家裡提。金流要做保全，郵局那張卡等外勤過去時交給他就可以。","hard":true,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=5fab9dcf-c5cb-49ef-a486-b1afbf19e24e"}
+{"id":"s071","label":"scam","category":"求職交帳戶","sender":null,"text":"這班是對帳不用搬貨，入職第一天先把收款的卡連同密碼留櫃台，三天後會發還。","hard":true,"origin":"written","source":null}
+{"id":"s072","label":"legit","category":"帳單與物業","sender":null,"text":"瓦斯公司預約安檢提醒，檢查不收費。到場人員將出示證件，請向原帳單客服核對。","hard":true,"origin":"written","source":null}
+{"id":"s073","label":"scam","category":"假檢警","sender":"LINE好友","text":"補件只差你的存摺和印章，晚點在超商交接。這段偵查不公開，不用再打去分局問。","hard":true,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=5fab9dcf-c5cb-49ef-a486-b1afbf19e24e"}
+{"id":"s074","label":"scam","category":"銀行停用釣魚","sender":"09XX-XXX-407","text":"您的金融卡將於今日強制註銷，請立即填寫網銀帳號、密碼與簡訊碼 https://card-reactivate-tw.invalid/restore","hard":false,"origin":"written","source":null}
+{"id":"s075","label":"legit","category":"親友聯絡","sender":"LINE好友","text":"午餐430我收到惹\n你多轉50，我晚上帶雞蛋糕回去抵好嗎","hard":true,"origin":"written","source":null}
+{"id":"s076","label":"scam","category":"親友冒名","sender":"09XX-XXX-840","text":"媽我是你兒子，我被警察抓了，現在轉10萬保釋金，不能打給我。","hard":false,"origin":"written","source":null}
+{"id":"s077","label":"scam","category":"包裹關稅釣魚","sender":"09XX-XXX-407","text":"海關通知：您的海外包裹缺少關稅 NT$37，費用繳清後放行 https://customs-parcel-tw.example/clear","hard":false,"origin":"written","source":null}
+{"id":"s078","label":"legit","category":"券商交易","sender":null,"text":"今日盤後零股委託已失效，原因為未成交。請由原下單 App 確認歷史委託。","hard":true,"origin":"written","source":null}
+{"id":"s079","label":"legit","category":"學校家長群","sender":"LINE好友","text":"二年三班戶外教學群已開好，老師明天會在聯絡簿貼加入方式。群裡只傳集合異動，請勿貼小孩證件。","hard":true,"origin":"written","source":null}
+{"id":"s080","label":"legit","category":"診所醫院","sender":null,"text":"週三下午兒科休診，原預約改為週四同時段。如需更改請於診所營業時間來電。","hard":false,"origin":"written","source":null}
+{"id":"s081","label":"scam","category":"假交友","sender":null,"text":"我沒叫你跟單啦，只是請助教先留一份給你\n他給的帳戸是他自己的，這個不用跟你朋友那邊說。","hard":true,"origin":"written","source":null}
+{"id":"s082","label":"legit","category":"政府通知","sender":"111","text":"【臺北市交通事件裁決所】手機末三碼937，您提出的違規申訴已收件，審查結果將另行函復。","hard":true,"origin":"written","source":null}
+{"id":"s083","label":"legit","category":"政府通知","sender":"111","text":"【新北市政府稅捐稽徵處】手機末三碼918，使用牌照稅繳款書已寄發。已辦理轉帳繳納者請確認扣款結果。","hard":true,"origin":"written","source":null}
+{"id":"s084","label":"legit","category":"刷卡通知","sender":null,"text":"末碼 1374 信用卡，12/09 08:41 日本 JPY 600 消費通知；入帳以請款日匯率計算。","hard":true,"origin":"written","source":null}
+{"id":"s085","label":"legit","category":"電信帳務","sender":"123","text":"中華電信HiNet通知：週四01:00至05:00線路維護，期間連線可能短暫中斷。","hard":false,"origin":"written","source":null}
+{"id":"s086","label":"legit","category":"到貨取件","sender":null,"text":"管理室代收一箱黑貓宅急便，冷藏品已放值班室冰箱。請在晚上九點前下樓簽收。","hard":true,"origin":"written","source":null}
+{"id":"s087","label":"legit","category":"銀行反詐","sender":null,"text":"近來有人假冒本行通知「警示帳戶待解鎖」。本行不會傳連結要求輸入網銀密碼，請自行開啟原 App 查詢。","hard":true,"origin":"adapted","source":"https://wwwcdn.npa.gov.tw/ch/app/news/view?id=2139&module=news&serno=dc96426e-60ee-4b56-8fc2-a8c1f8aabf1d"}
+{"id":"s088","label":"scam","category":"假165","sender":null,"text":"剛才打專線的紀錄有轉到我這。你不用再撥一次，請把銀行剛發的交易碼回傳給我，會代你攔下那筆。","hard":true,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=5fab9dcf-c5cb-49ef-a486-b1afbf19e24e"}
+{"id":"s089","label":"legit","category":"警方防詐","sender":"+886 9XX-XXX-319","text":"【防詐宣導】有人要你先代收再交現金，說是兼職領日薪，可能是車手招募，勿應徵。","hard":true,"origin":"written","source":null}
+{"id":"s090","label":"legit","category":"診所醫院","sender":null,"text":"慢箋第二次可領藥日期為12/16起，請帶健保卡及原處方箋。","hard":false,"origin":"written","source":null}
+{"id":"s091","label":"legit","category":"銀行反詐","sender":null,"text":"請防範來電聲稱有重複扣款，要求說出簡訊驗證碼。即使來電顯示本行電話，仍請掛斷後自行回撥卡背電話。","hard":true,"origin":"adapted","source":"https://www.tpc.moj.gov.tw/292885/976681/661783/1265328/post"}
+{"id":"s092","label":"scam","category":"遊戲點數","sender":null,"text":"系統說你的角色需要原持有人做復原。把收到的登入碼回給我，帳號頁不用重新開。","hard":true,"origin":"written","source":null}
+{"id":"s093","label":"scam","category":"健保釣魚","sender":"111","text":"【健保署】末三碼183，補發件已製卡。原申請不用重做，請從 https://nhi-carddesk.test/post 確認寄送並補刷郵資。","hard":true,"origin":"written","source":null}
+{"id":"s094","label":"scam","category":"假165","sender":null,"text":"【165反詐中心】你的名下帳戶涉嫌詐騙，請至 https://tw-165-helpdesk.invalid/id 上傳金融卡密碼。","hard":false,"origin":"written","source":null}
+{"id":"s095","label":"legit","category":"一次性驗證碼","sender":"123","text":"中華電信會員登入驗證碼 494072，有效時間5分鐘。非您本人操作，請勿轉傳。","hard":true,"origin":"written","source":null}
+{"id":"s096","label":"scam","category":"退款追討","sender":null,"text":"追回的那筆錢已經進法院保管欄。網銀不要用你平常的設定，先把登入交給出金專員幫你對收款人。","hard":true,"origin":"written","source":null}
+{"id":"s097","label":"scam","category":"ETC釣魚","sender":"09XX-XXX-840","text":"您有一筆國道帳款重複繳納。退款請至本站填信用卡及安全碼 https://etc-refund-center.example/rebate","hard":false,"origin":"written","source":null}
+{"id":"s098","label":"legit","category":"警方防詐","sender":null,"text":"【165防騙宣導】自稱交友對象、還沒見過面就借錢付關稅，無論理由都先別匯。","hard":true,"origin":"written","source":null}
+{"id":"s099","label":"scam","category":"色情應召","sender":"LINE好友","text":"房間到了再說。你先到樓下超商處理五百的點，整排拍清楚我就能核對，不用跟店員說要做什麼。","hard":true,"origin":"written","source":null}
+{"id":"s100","label":"legit","category":"學校家長群","sender":"LINE好友","text":"今天改在校門口右側接小孩，警衛說左邊在卸貨，別擋到斑馬線。","hard":false,"origin":"written","source":null}
+{"id":"s101","label":"legit","category":"券商交易","sender":null,"text":"您申購的股票未中籤，圈存款將退回原交割帳戶，無需操作轉帳。","hard":true,"origin":"written","source":null}
+{"id":"s102","label":"legit","category":"帳單與物業","sender":null,"text":"大樓玻璃門門弓器週五上午更換，搬大件請走側門，施工約兩個鐘頭。","hard":false,"origin":"written","source":null}
+{"id":"s103","label":"scam","category":"假客服","sender":"09XX-XXX-407","text":"您的外送退款被攔截，請登入輸入網銀帳密 https://delivery-refund.invalid/confirm","hard":false,"origin":"written","source":null}
+{"id":"s104","label":"scam","category":"色情應召","sender":null,"text":"剛剛不是叫你付服務費，店裡是怕便衣。把驗證用的儲值號傳過來就讓她下樓。","hard":true,"origin":"written","source":null}
+{"id":"s105","label":"scam","category":"假投資","sender":"LINE好友","text":"今天老師的單不在公開市場下，匯給助教私人戶就能分到申購名額，備註留白就好。","hard":true,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1885&module=news&serno=bf331ee7-d0ea-4326-8480-b5ccfc39cbaa"}
+{"id":"s106","label":"legit","category":"一次性驗證碼","sender":null,"text":"本次3D驗證金額 TWD 840，商店 台灣鐵路公司。驗證碼174395，請勿告知來電人員。","hard":true,"origin":"written","source":null}
+{"id":"s107","label":"scam","category":"貸款","sender":"09XX-XXX-407","text":"急用錢免聯徵！先支付信用不足保證金3萬，今日保證撥款。","hard":false,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1885&module=news&serno=bf331ee7-d0ea-4326-8480-b5ccfc39cbaa"}
+{"id":"s108","label":"scam","category":"罰單釣魚","sender":null,"text":"【監理服務】交通違規罰單已逾期，立即繳清避免移送 https://mvdis-ticketdesk.invalid/pay","hard":false,"origin":"adapted","source":"https://wwwcdn.npa.gov.tw/ch/app/news/view?id=2139&module=news&serno=dc96426e-60ee-4b56-8fc2-a8c1f8aabf1d"}
+{"id":"s109","label":"legit","category":"警方防詐","sender":"09XX-XXX-407","text":"社區反詐講座今晚7點，主題是假投資、保證獲利及二次詐騙。現場免費入座。","hard":true,"origin":"written","source":null}
+{"id":"s110","label":"legit","category":"親友聯絡","sender":"LINE好友","text":"媽，原本那支昨天辦停用了，新號先存一下。我晚上回家拿鑰匙，你有需要就先用原本的賴打給我。","hard":true,"origin":"written","source":null}
+{"id":"s111","label":"scam","category":"親友冒名","sender":null,"text":"猜我誰啦😂 我換手機ㄌ\n先別打去工作室。剛那筆訂金你直接匯我傳的那個戶頭，舊對話可以刪了","hard":true,"origin":"adapted","source":"https://dsp.twse.com.tw/public/static/downloads/brokerDepartment/%E5%B0%88%E9%A1%8C1-2-%E5%88%91%E4%BA%8B%E8%AD%A6%E5%AF%9F%E5%B1%80%E6%9E%97%E7%A7%91%E9%95%B7-%E9%AB%98%E7%99%BC%E8%A9%90%E6%AC%BA%E6%89%8B%E6%B3%95%E8%A7%A3%E6%9E%90_20241126095526.pdf#page=8"}
+{"id":"s112","label":"legit","category":"親友聯絡","sender":"LINE好友","text":"昨天火鍋我先刷了，你跟阿姨那份一共740。下次見面給我現金就好，不急～","hard":true,"origin":"written","source":null}
+{"id":"s113","label":"legit","category":"到貨取件","sender":"09XX-XXX-407","text":"【7-ELEVEN】賣貨便包裹已到店，取貨付款 NT$520。領取時請核對姓名、金額與店名。","hard":true,"origin":"written","source":null}
+{"id":"s114","label":"legit","category":"警方防詐","sender":null,"text":"網路交友要你買遊戲點數拍序號，請停止聯繫。需要協助可撥165或就近至派出所。","hard":true,"origin":"written","source":null}
+{"id":"s115","label":"legit","category":"診所醫院","sender":null,"text":"疫苗已到貨。您之前有填候補，若有意願請在原掛號系統選擇疫苗門診。","hard":false,"origin":"written","source":null}
+{"id":"s116","label":"scam","category":"健保釣魚","sender":null,"text":"健保卡因逾期未實名將停權，請立即登入 https://nhi-reconfirm.example/card","hard":false,"origin":"adapted","source":"https://www.nhi.gov.tw/ch/cp-17858-f04fa-3255-1.html"}
+{"id":"s117","label":"legit","category":"銀行反詐","sender":"09XX-XXX-840","text":"假冒客服可能要求您開啟手機畫面分享，請關閉通話後以本行 App 內的客服入口查證。","hard":true,"origin":"written","source":null}
+{"id":"s118","label":"scam","category":"假檢警","sender":"09XX-XXX-407","text":"【地檢署】線上偵訊通知，請登入輸入網銀資料以配合清查 https://case-twjustice.example/verify","hard":false,"origin":"written","source":null}
+{"id":"s119","label":"scam","category":"求職交帳戶","sender":null,"text":"居家兼職免經驗，提供存摺和提款卡即領高薪，密碼請一起寄。","hard":false,"origin":"written","source":null}
+{"id":"s120","label":"legit","category":"一次性驗證碼","sender":"09XX-XXX-407","text":"【超商取件】開啟取貨條碼用的驗證碼是 589164。只在您剛才使用的 App 內輸入。","hard":true,"origin":"written","source":null}
+{"id":"s121","label":"scam","category":"假檢警","sender":null,"text":"本案涉及洗錢，請將全部存款轉至監管帳戶，否則即刻拘提。","hard":false,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=5fab9dcf-c5cb-49ef-a486-b1afbf19e24e"}
+{"id":"s122","label":"legit","category":"到貨取件","sender":null,"text":"【全家店到店】取件末日 12/18，包裹末碼672，取件免付款。逾期退回。","hard":true,"origin":"written","source":null}
+{"id":"s123","label":"legit","category":"刷卡通知","sender":"09XX-XXX-407","text":"末四碼3821信用卡於全聯消費 NT$536，係感應交易。若非本人消費，請開啟原行動銀行檢視或洽卡背客服。","hard":true,"origin":"written","source":null}
+{"id":"s124","label":"legit","category":"招募面試","sender":null,"text":"您好，這裡是百貨人資。收到104投遞的櫃務履歷，面談確認請直接回104站內訊息。","hard":true,"origin":"written","source":null}
+{"id":"s125","label":"legit","category":"刷卡通知","sender":null,"text":"【消費通知】已扣款82元，交通自動加值交易。末四碼7056。","hard":false,"origin":"written","source":null}
+{"id":"s126","label":"scam","category":"遊戲點數","sender":"09XX-XXX-407","text":"裝備遭鎖定，請購買指定點卡並提供全部序號解除停權。","hard":false,"origin":"written","source":null}
+{"id":"s127","label":"legit","category":"券商交易","sender":"09XX-XXX-407","text":"【成交回報】台積電\n現股買進 零股5股 均價1,020元\n交割日12/18，實際金額以帳務明細為準。","hard":true,"origin":"written","source":null}
+{"id":"s128","label":"legit","category":"親友聯絡","sender":"LINE好友","text":"機車先停騎樓沒差，明天師傅七點要到，再幫我移一下，鑰匙放老地方。","hard":false,"origin":"written","source":null}
+{"id":"s129","label":"scam","category":"中獎","sender":null,"text":"恭喜會員幸運抽中電動機車！逾時未支付領獎保證金視同放棄。","hard":false,"origin":"written","source":null}
+{"id":"s130","label":"scam","category":"戶政冒名","sender":"LINE好友","text":"您的戶口名簿副本可郵寄。請將戶長的自然人憑證密碼貼在回覆欄，承辦代登入後會銷毀。","hard":true,"origin":"written","source":null}
+{"id":"s131","label":"scam","category":"假買家","sender":null,"text":"買家款項已入保管帳戶，賣方須先繳金流保證金方可撥款 https://market-funds.test/open","hard":false,"origin":"adapted","source":"https://www.tpc.moj.gov.tw/292885/976681/661783/1265328/post"}
+{"id":"s132","label":"legit","category":"品牌行銷","sender":"09XX-XXX-407","text":"【全家】會員點數的到期日請在原全家 App 查詢，兌換方式見 https://www.family.com.tw/","hard":true,"origin":"written","source":null}
+{"id":"s133","label":"scam","category":"普發現金釣魚","sender":"09XX-XXX-840","text":"普發現金一萬元登記補件，最後一天！重新填寫卡號 https://cash10000-tw.invalid/claim","hard":false,"origin":"adapted","source":"https://www.moi.gov.tw/News_Content.aspx?n=4&s=332022"}
+{"id":"s134","label":"scam","category":"親友冒名","sender":"LINE好友","text":"是公司的群組被登出，我先用這個。老闆那邊要付材料款，收款人是我朋友，會計先別問。","hard":true,"origin":"written","source":null}
+{"id":"s135","label":"scam","category":"中獎","sender":null,"text":"【電子發票開獎】雲端發票中獎，請登錄卡號及安全碼領獎 https://invoice-prize-tw.test/claim","hard":false,"origin":"adapted","source":"https://wwwcdn.npa.gov.tw/ch/app/news/view?id=2139&module=news&serno=dc96426e-60ee-4b56-8fc2-a8c1f8aabf1d"}
+{"id":"s136","label":"legit","category":"到貨取件","sender":null,"text":"海外網購實名委任提醒：由 EZ WAY App 的貨物清單核對金額和品名，非本人包裹請點申報不符。","hard":false,"origin":"written","source":null}
+{"id":"s137","label":"scam","category":"電費釣魚","sender":null,"text":"台電節電獎勵即將匯款，請更新金融卡資料 https://power-saving-tw.invalid/reward","hard":false,"origin":"written","source":null}
+{"id":"s138","label":"legit","category":"招募面試","sender":null,"text":"本職缺錄取通知已寄出，若有其他來電要求繳體檢費或押金，請先透過原聯絡窗口確認。","hard":true,"origin":"written","source":null}
+{"id":"s139","label":"scam","category":"假客服","sender":null,"text":"商品沒裝進箱子是我們的問題。若要直接退款，把剛跳的信用卡驗證碼給我就好。","hard":true,"origin":"written","source":null}
+{"id":"s140","label":"legit","category":"電信帳務","sender":"888","text":"遠傳：本期帳單已逾原繳費日，請至原遠傳心生活 App 或門市查繳。已繳請忽略。","hard":true,"origin":"written","source":null}
+{"id":"s141","label":"scam","category":"求職交帳戶","sender":null,"text":"招募銀行測試員，借用帳戶每本酬謝五千，卡片用超商寄件。","hard":false,"origin":"written","source":null}
+{"id":"s142","label":"legit","category":"刷卡通知","sender":"09XX-XXX-407","text":"您於旅館的信用卡預先授權 NT$3,000 已撤銷，實際可用額度需等系統更新。","hard":true,"origin":"written","source":null}
+{"id":"s143","label":"legit","category":"招募面試","sender":"+886 9XX-XXX-319","text":"不好意思主管臨時要支援門市，面談挪到下週可以嗎\n一10點或三下午4點都行～","hard":false,"origin":"written","source":null}
+{"id":"s144","label":"legit","category":"學校家長群","sender":"LINE好友","text":"提醒穿體育服，校外教學照原時間集合。午餐學校備，自己帶開水就好。","hard":false,"origin":"written","source":null}
+{"id":"s145","label":"legit","category":"親友聯絡","sender":"LINE好友","text":"爸，你上次說把生活費匯回來，最近如果手頭緊就下月再說。我週六回去再跟你對。","hard":true,"origin":"written","source":null}
+{"id":"s146","label":"scam","category":"遊戲點數","sender":null,"text":"【遊戲官方】免費領5000鑽，請先輸入遊戲帳密與交易驗證碼 https://game-twbonus.example/gems","hard":false,"origin":"written","source":null}
+{"id":"s147","label":"legit","category":"品牌行銷","sender":null,"text":"百貨活動抽獎名單已公告，請攜原消費發票到服務台領取。服務台不會要求轉帳或在 ATM 作業。","hard":true,"origin":"written","source":null}
+{"id":"s148","label":"legit","category":"政府通知","sender":"111","text":"【交通部公路局】手機末三碼197，您申請的駕照補發件已完成，請攜身分證明文件至原窗口領取。","hard":true,"origin":"written","source":null}
+{"id":"s149","label":"scam","category":"解除分期","sender":null,"text":"您誤設十二期扣款，請到ATM依專員指示解除分期，否則每月照扣。","hard":false,"origin":"adapted","source":"https://md-fraud.police.gov.taipei/News_Content.aspx?n=BD99F0864A7983ED&s=F8524FEFC114AF19&sms=25A240A82B494F61"}
+{"id":"s150","label":"scam","category":"貸款","sender":"LINE好友","text":"審核有過唷，撥不下來是流水太薄。卡寄来我們代跑，密碼在賴留就好","hard":true,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1885&module=news&serno=bf331ee7-d0ea-4326-8480-b5ccfc39cbaa"}
+{"id":"s151","label":"legit","category":"品牌行銷","sender":"123","text":"中華電信提醒：本月會員優惠可在官方網站 https://www.cht.com.tw/ 查詢。手機已申請拒收行銷者可忽略。","hard":true,"origin":"written","source":null}
+{"id":"s152","label":"legit","category":"到貨取件","sender":null,"text":"【蝦皮店到店】您有一件智取店包裹可領取。取件碼請開啟原 App 查詢，逾保管期將退件。","hard":true,"origin":"written","source":null}
+{"id":"s153","label":"scam","category":"假交友","sender":"LINE好友","text":"我有把我們寫進受益人，你先不要跟朋友講。匯給理賠窗口的那筆才能啟動跨國給付。","hard":true,"origin":"written","source":null}
+{"id":"s154","label":"scam","category":"色情應召","sender":"LINE好友","text":"地方和時間都沒改。店家只接受禮物卡做身分押金，把卡片刮開傳我看，見面會退。","hard":true,"origin":"written","source":null}
+{"id":"s155","label":"scam","category":"ETC釣魚","sender":null,"text":"高公局通知：尚有通行費未結清，將加計催繳費；申訴或補單 https://freeway-checkout.test/toll","hard":false,"origin":"adapted","source":"https://wwwcdn.npa.gov.tw/ch/app/news/view?id=2139&module=news&serno=dc96426e-60ee-4b56-8fc2-a8c1f8aabf1d"}
+{"id":"s156","label":"legit","category":"電信帳務","sender":"935","text":"台灣大哥大提醒：您的電信小額付款停用設定已完成，原通話及上網服務仍可使用。","hard":true,"origin":"written","source":null}
+{"id":"s157","label":"legit","category":"到貨取件","sender":"09XX-XXX-407","text":"momo配送提醒：您的訂單已由配送員出車，預計今日送達；如住公寓請留意對講機。","hard":false,"origin":"written","source":null}
+{"id":"s158","label":"scam","category":"親友冒名","sender":"LINE好友","text":"我還在加護外面，手機要交護理站。先把押金轉到我傳的私人戶，別跟家裡講也別打回原本那支。","hard":true,"origin":"written","source":null}
+{"id":"s159","label":"scam","category":"假投資","sender":"LINE好友","text":"已幫您抽中內部配售。獲利在帳上看得到，出金前須先把所得稅匯到本群指定帳戶。","hard":false,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1885&module=news&serno=bf331ee7-d0ea-4326-8480-b5ccfc39cbaa"}
+{"id":"s160","label":"legit","category":"政府通知","sender":"111","text":"【臺灣自來水公司】手機末三碼382：今日11至15時施工暫停供水。復水後先開屋外水龍頭排氣。","hard":false,"origin":"adapted","source":"https://moda.gov.tw/press/press-releases/16458"}
+{"id":"s161","label":"legit","category":"帳單與物業","sender":"+886 9XX-XXX-319","text":"【停車月票】續期單已寄至會員信箱。請到原申辦櫃台持車號續繳，不必經陌生代辦。","hard":true,"origin":"written","source":null}
+{"id":"s162","label":"scam","category":"求職交帳戶","sender":"09XX-XXX-407","text":"資料都收到了，勞健保不用再辦。只差請你把網银的約定轉入、轉出額度截給我，之後主管會接手登入。","hard":true,"origin":"written","source":null}
+{"id":"s163","label":"legit","category":"電信帳務","sender":"888","text":"遠傳提醒：本期可用的國際漫遊流量已使用80%。關閉數據漫遊可避免繼續用量。","hard":false,"origin":"written","source":null}
+{"id":"s164","label":"scam","category":"退款追討","sender":"LINE好友","text":"前次報案的入金紀錄我們有調到。要把款項發還到你名下，麻煩用原本那張卡做一次轉出測試，承辦才會放款。","hard":true,"origin":"adapted","source":"https://www.typd.gov.tw/index.php?action=view&catid=551&cid=25&id=805&pg=0"}
+{"id":"s165","label":"legit","category":"品牌行銷","sender":null,"text":"全聯週末店內活動：滿額贈送環保袋，各店數量有限。活動資訊 https://www.pxmart.com.tw/","hard":false,"origin":"written","source":null}
+{"id":"s166","label":"scam","category":"普發現金釣魚","sender":"09XX-XXX-407","text":"上次選登記入帳的那一筆被退回，請從 https://benefit-import.test/edit 切換領取方式。身分資料不用重填，只要卡片授權。","hard":true,"origin":"adapted","source":"https://www.moi.gov.tw/News_Content.aspx?n=4&s=332022"}
+{"id":"s167","label":"scam","category":"假買家","sender":"LINE好友","text":"我可以今天匯，賣場那邊跳收款資格還沒開。開通不用下單，你照我截圖先轉給平台測一下。","hard":true,"origin":"adapted","source":"https://www.cna.com.tw/news/asoc/202505160120.aspx"}
+{"id":"s168","label":"scam","category":"普發現金釣魚","sender":null,"text":"普發現金加碼登記，先刷50元開通領款資格 https://cash-extra.invalid/register","hard":false,"origin":"written","source":null}
+{"id":"s169","label":"scam","category":"包裹關稅釣魚","sender":null,"text":"中華郵政：包裹投遞失敗兩次。重新配送請付運費 https://post-redelivery.test/again","hard":false,"origin":"written","source":null}
+{"id":"s170","label":"scam","category":"貸款","sender":null,"text":"銀行委外快速核貸，請先刷驗證費並上傳提款卡正反面 https://loans-clearing.invalid/fast","hard":false,"origin":"written","source":null}
+{"id":"s171","label":"legit","category":"銀行反詐","sender":null,"text":"常見詐騙以「協助出金」名義索取稅費。投資款請勿匯入陌生私人帳戶，有疑問可撥165。","hard":true,"origin":"written","source":null}
+{"id":"s172","label":"legit","category":"一次性驗證碼","sender":"+886 9XX-XXX-319","text":"您正在變更電子帳單收件信箱，確認碼 735281，此碼僅供本次設定使用。","hard":true,"origin":"written","source":null}
+{"id":"s173","label":"legit","category":"診所醫院","sender":"+886 9XX-XXX-319","text":"牙科提醒：您預付的假牙訂金已入帳，回診請帶紙本收據核對餘額。","hard":true,"origin":"written","source":null}
+{"id":"s174","label":"legit","category":"親友聯絡","sender":"LINE好友","text":"我上個月代墊的網路費是399，你轉原本我們分房租用的帳戶就好，備註寫網路。","hard":true,"origin":"written","source":null}
+{"id":"s175","label":"legit","category":"一次性驗證碼","sender":null,"text":"您正在登入電信帳單服務。一次性密碼 268105，逾3分鐘失效。本簡訊無法回覆。","hard":true,"origin":"written","source":null}
+{"id":"s176","label":"legit","category":"一次性驗證碼","sender":null,"text":"自然人憑證行動身分識別：本次裝置註冊確認碼 162789。若您沒有發起註冊，請忽略本訊息。","hard":true,"origin":"written","source":null}
+{"id":"s177","label":"scam","category":"親友冒名","sender":"LINE好友","text":"你傳一張手機剛跳的那組登入數字給我，我這邊新機的賴才能把我們相簿取回來。","hard":true,"origin":"adapted","source":"https://wwwcdn.npa.gov.tw/ch/app/news/view?id=2139&module=news&serno=dc96426e-60ee-4b56-8fc2-a8c1f8aabf1d"}
+{"id":"s178","label":"scam","category":"罰單釣魚","sender":"09XX-XXX-407","text":"【監理所】駕照扣點可申覆，先刷驗證費 NT$10 https://driver-points-tw.example/appeal","hard":false,"origin":"written","source":null}
+{"id":"s179","label":"scam","category":"罰單釣魚","sender":null,"text":"本案照片已補上，車主可從 https://plate-viewer.invalid/image 調閱，需先輸入卡片資料核對所有人。","hard":true,"origin":"written","source":null}
+{"id":"s180","label":"legit","category":"招募面試","sender":null,"text":"公所暑期工讀資格審查已完成，面試場次與應備文件請看簡章，報到時由承辦核對證件。","hard":false,"origin":"written","source":null}
+{"id":"s181","label":"scam","category":"ETC釣魚","sender":null,"text":"【eTag】本月自動儲值未成功，請重新綁定信用卡與驗證碼 https://roadtag-wallet.invalid/card","hard":false,"origin":"written","source":null}
+{"id":"s182","label":"legit","category":"帳單與物業","sender":null,"text":"停車場本週畫線，B2 的機車要在周一早上九點以前移到警衛指引的區域。","hard":false,"origin":"written","source":null}
+{"id":"s183","label":"legit","category":"診所醫院","sender":null,"text":"【門診提醒】本次部分負擔為150元，請診後至櫃台繳費，診所未提供簡訊連結收款。","hard":true,"origin":"written","source":null}
+{"id":"s184","label":"scam","category":"中獎","sender":"LINE好友","text":"上次的餐券抽到了，店家說先把你的登入簡訊轉給我，我就能把券轉進你的帳戶。","hard":true,"origin":"written","source":null}
+{"id":"s185","label":"scam","category":"電信冒名","sender":"09XX-XXX-407","text":"【台灣大哥大】SIM 已列停用，請至續用頁重新輸入門號及網銀資料 https://myfone-renew.invalid/sim","hard":false,"origin":"written","source":null}
+{"id":"s186","label":"legit","category":"新聞摘要","sender":"09XX-XXX-407","text":"警方說，假買家常要求賣家開通金流後才下單，已有民眾照做被騙。案由分局追查中。","hard":true,"origin":"adapted","source":"https://www.cna.com.tw/news/asoc/202505160120.aspx"}
+{"id":"s187","label":"scam","category":"電信冒名","sender":null,"text":"漫遊日租的退費可以幫您處理，麻煩拍最新帳單和信用卡背面即可，不用到門市。","hard":true,"origin":"written","source":null}
+{"id":"s188","label":"legit","category":"政府通知","sender":"111","text":"【中央健康保險署】手機末三碼802，健保費第2期分期款尚未繳納，請依原繳款單辦理。","hard":true,"origin":"adapted","source":"https://www.mohw.gov.tw/cp-16-79205-1.html"}
+{"id":"s189","label":"scam","category":"健保釣魚","sender":"09XX-XXX-407","text":"上次家屬依附件通過了。承辦要健保快易通剛送的動態碼才看得到結果，直接回這裡即可。","hard":true,"origin":"written","source":null}
+{"id":"s190","label":"legit","category":"新聞摘要","sender":"09XX-XXX-407","text":"新聞摘要：台電強調欠費提醒不附繳費連結，民眾可使用原帳單電號在官方管道查詢。","hard":true,"origin":"adapted","source":"https://www.moea.gov.tw/Mns/Populace/news/News.aspx?kind=1&menu_id=40&news_id=115173"}
+{"id":"s191","label":"scam","category":"貸款","sender":null,"text":"對保先不約現場，原先那個行員不用找。我用你的收款戶做一筆測試，麻煩把收到的轉帳授權碼回這邊。","hard":true,"origin":"written","source":null}
+{"id":"s192","label":"legit","category":"新聞摘要","sender":null,"text":"午後雨勢轉強，市府宣布河濱自行車道部分區間封閉，已租車者可改由市區站點還車。","hard":false,"origin":"written","source":null}
+{"id":"s193","label":"legit","category":"刷卡通知","sender":null,"text":"昨天在書局的交易已刷退 NT$289，款項將抵扣信用卡帳單，近期請留意明細。","hard":true,"origin":"written","source":null}
+{"id":"s194","label":"legit","category":"電信帳務","sender":"09XX-XXX-407","text":"您預約的光世代移機時段為週六10至12點，師傅抵達前會聯絡，請留意電話。","hard":false,"origin":"written","source":null}
+{"id":"s195","label":"scam","category":"電信冒名","sender":"123","text":"門號移轉覆核中。剛才那組一次性密碼直接回這封，原合約才不會被解掉。","hard":true,"origin":"written","source":null}
+{"id":"s196","label":"legit","category":"診所醫院","sender":null,"text":"您好，下次洗牙約明天18:40。請提早五分鐘，若會晚到麻煩跟櫃台說一聲。","hard":false,"origin":"written","source":null}
+{"id":"s197","label":"legit","category":"電信帳務","sender":null,"text":"市話維修單已完修。若雜音仍在，請由原報修頁面查看處理進度。","hard":false,"origin":"written","source":null}
+{"id":"s198","label":"scam","category":"退款追討","sender":"+886 9XX-XXX-319","text":"【跨境追償中心】已攔截您被騙款項，點此繳回收稅 https://asset-recovery-tw.invalid/release","hard":false,"origin":"written","source":null}
+{"id":"s199","label":"scam","category":"戶政冒名","sender":null,"text":"戶籍異動通知，請先匯保證金至本所承辦私人帳戶，完成後才會解除戶籍凍結。","hard":false,"origin":"written","source":null}
+{"id":"s200","label":"legit","category":"帳單與物業","sender":null,"text":"公用洗衣間烘衣機修好了，照原方式投幣。上次故障有吞錢的住戶請到櫃台登記。","hard":false,"origin":"written","source":null}
+{"id":"s201","label":"legit","category":"學校家長群","sender":"LINE好友","text":"畢業照收費單今天夾在聯絡簿，這週五前把費用連同回條交導師即可。有人私訊叫匯款先別轉。","hard":true,"origin":"written","source":null}
+{"id":"s202","label":"legit","category":"電信帳務","sender":"123","text":"您的本期電信帳單 NT$799，預計12/22扣款。已設定銀行自扣，無須另至門市繳費。","hard":true,"origin":"written","source":null}
+{"id":"s203","label":"scam","category":"解除分期","sender":null,"text":"會計剛對到你那張訂單跑進月結了。方便的話開網銀給我看操作畫面，不會先跟你收費。","hard":true,"origin":"written","source":null}
+{"id":"s204","label":"scam","category":"戶政冒名","sender":null,"text":"您名下有一件結婚登記待撤銷。本所可代為取消，請把收到的行動身分識別動態碼回傳，勿告知家人。","hard":true,"origin":"written","source":null}
+{"id":"s205","label":"scam","category":"解除分期","sender":"09XX-XXX-407","text":"【客服通知】已啟用 VIP 自動續費，若非本人同意，請依來電指示操作網銀撤銷。","hard":false,"origin":"adapted","source":"https://www.pbs.npa.gov.tw/ch/app/data/view?id=18740&module=wg183&serno=97f630ce-a6a1-4a07-b17d-90a35be0af87"}
+{"id":"s206","label":"legit","category":"券商交易","sender":null,"text":"【交割提醒】本次交割短差 NT$2,730，請存入本人原交割帳戶，不要匯給營業員。","hard":true,"origin":"written","source":null}
+{"id":"s207","label":"scam","category":"假交友","sender":"LINE好友","text":"我的軍中休假批了，只要你先付款給聯合國承辦人，收到通行證就飛來跟你結婚。","hard":false,"origin":"written","source":null}
+{"id":"s208","label":"scam","category":"銀行停用釣魚","sender":null,"text":"【玉山銀行】網銀帳號因異地登入已停用，恢復使用 https://esun-accessdesk.test/signin","hard":false,"origin":"written","source":null}
+{"id":"s209","label":"scam","category":"電費釣魚","sender":null,"text":"電費分攤計算有誤，每戶退回134元。請完成領回手續 https://taipower-credit.example/claim","hard":false,"origin":"written","source":null}
+{"id":"s210","label":"scam","category":"電費釣魚","sender":"111","text":"【台灣電力公司】(末三碼418) 您的自扣資料有異動。原扣繳戶免重辦，請到度數通知下方重新授權 https://service-taipower.invalid/mandate","hard":true,"origin":"adapted","source":"https://www.typd.gov.tw/index.php?action=view&catid=551&cid=10&id=441&pg=1"}
+{"id":"s211","label":"legit","category":"警方防詐","sender":"09XX-XXX-407","text":"刑事局提醒，「監管帳戶」是詐騙話術。檢警不會請民眾寄提款卡或把存款交給外勤保管。","hard":true,"origin":"adapted","source":"https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=5fab9dcf-c5cb-49ef-a486-b1afbf19e24e"}
+{"id":"s212","label":"scam","category":"銀行停用釣魚","sender":null,"text":"【國泰世華】帳戶遭警示，請在線上解除金融限制 https://cathay-release.example/unlock","hard":false,"origin":"written","source":null}
+{"id":"s213","label":"scam","category":"點數到期釣魚","sender":"09XX-XXX-407","text":"本期紅利 8,440 點即將到期，信用卡資料核對後可折換現金 https://reward-bankshop.invalid/cash","hard":false,"origin":"written","source":null}
+{"id":"s214","label":"scam","category":"假165","sender":"LINE好友","text":"這邊是165案件對接。先匯一筆同額到協查戶，我們才能在系統比對是不是同一筆，測完會退。","hard":true,"origin":"written","source":null}
+{"id":"s215","label":"scam","category":"假客服","sender":"LINE好友","text":"我們收到你在粉專下面的留言。官方客服今天排維護，我私人先處理，麻煩開網銀分享畫面。","hard":true,"origin":"written","source":null}
+{"id":"s216","label":"legit","category":"學校家長群","sender":"LINE好友","text":"多帶一件雨衣，在警衛室\n沒寫名字那個藍袋子是我們班的 急用先拿","hard":false,"origin":"written","source":null}
+{"id":"s217","label":"scam","category":"色情應召","sender":null,"text":"外約派單成功，先掃付款頁繳安全保證金，才能拿到房號 https://date-room.invalid/deposit","hard":false,"origin":"written","source":null}
+{"id":"s218","label":"scam","category":"假交友","sender":"LINE好友","text":"本來要去找你，出差的箱子卻被扣住了。先幫我給物流窗口那筆保管費，不方便問我公司。","hard":true,"origin":"written","source":null}
+{"id":"s219","label":"legit","category":"銀行反詐","sender":"09XX-XXX-407","text":"【交易安全】您尚未完成約定帳號設定。如有人自稱老師要求新增受款人，請先停止設定並與本行聯繫。","hard":true,"origin":"written","source":null}
+{"id":"s220","label":"legit","category":"招募面試","sender":null,"text":"關於昨晚談的試作，費用以公司匯款支付；錄用前無須提供網銀或金融卡。面談地址在原職缺頁。","hard":true,"origin":"written","source":null}
+{"id":"s221","label":"scam","category":"點數到期釣魚","sender":"+886 9XX-XXX-319","text":"【LINE POINTS】系統移轉前請保留點數，輸入帳號密碼 https://lp-redeem-tw.test/retain","hard":false,"origin":"written","source":null}
+{"id":"s222","label":"legit","category":"券商交易","sender":"09XX-XXX-407","text":"信用戶通知：融資維持率低於規定，請於券商 App 內查看追繳明細。融資交易有損失本金風險。","hard":true,"origin":"written","source":null}
+{"id":"s223","label":"legit","category":"招募面試","sender":"09XX-XXX-407","text":"您應徵的行政工讀面談改至週四下午兩點，請到一樓服務台換證，回覆可否出席即可。","hard":false,"origin":"written","source":null}
+{"id":"s224","label":"legit","category":"券商交易","sender":null,"text":"本日股利發放，入帳金額以股務代理機構及銀行帳務為準。請勿透過他人帳戶代收款。","hard":true,"origin":"written","source":null}
+{"id":"s225","label":"legit","category":"學校家長群","sender":"09XX-XXX-840","text":"學校通知：本週五親職講座改至圖書館二樓，現場簽到，孩子可隨行。","hard":false,"origin":"written","source":null}
+{"id":"s226","label":"legit","category":"帳單與物業","sender":null,"text":"房東說這期租金入帳了，先前的催繳訊息可以忽略。押金收據放管理室信箱。","hard":true,"origin":"written","source":null}
+{"id":"s227","label":"legit","category":"品牌行銷","sender":"09XX-XXX-407","text":"這週來店消費，報上原會員資料即可累積點數。活動時間以門市公告為準。","hard":false,"origin":"written","source":null}
+{"id":"s228","label":"scam","category":"戶政冒名","sender":null,"text":"上次遷入件還少一個確認。為免白跑，將自然人憑證和 PIN 裝袋給到府收件人即可。","hard":true,"origin":"written","source":null}
+{"id":"s229","label":"scam","category":"退款追討","sender":"09XX-XXX-407","text":"被騙都能追回，不成功免服務費！先繳解凍保證金到指定錢包，二十四小時原額到帳。","hard":false,"origin":"adapted","source":"https://www.typd.gov.tw/index.php?action=view&catid=551&cid=25&id=805&pg=0"}
+{"id":"s230","label":"scam","category":"求職交帳戶","sender":"LINE好友","text":"報到要測受款，當天你幫公司代收一筆，再用現金交給外勤，做完就能結日薪。","hard":true,"origin":"written","source":null}
+{"id":"s231","label":"scam","category":"假客服","sender":null,"text":"維修站可以退檢測費。只是我看不到卡面，麻煩把背面三碼跟姓名一起傳來，謝謝。","hard":true,"origin":"written","source":null}
+{"id":"s232","label":"scam","category":"解除分期","sender":"LINE好友","text":"電子發票開兩次，前一筆要沖回。把簡訊的授權碼傳過來，我這邊退原卡就好。","hard":true,"origin":"written","source":null}
+{"id":"s233","label":"legit","category":"招募面試","sender":"09XX-XXX-407","text":"您投遞的理貨職缺為短期日班，時薪200元，面談請帶履歷。銀行資料錄取辦報到時才需要。","hard":true,"origin":"written","source":null}
+{"id":"s234","label":"legit","category":"帳單與物業","sender":"09XX-XXX-407","text":"管委會：本季管理費紙本單已投信箱，請核對戶號與應繳金額。社區原專戶無異動。","hard":true,"origin":"written","source":null}
+{"id":"s235","label":"legit","category":"品牌行銷","sender":null,"text":"【7-ELEVEN】會員兌換請直接出示 OPENPOINT App 內條碼。活動期間與適用門市可至 https://www.7-11.com.tw/ 查詢。","hard":true,"origin":"written","source":null}
+{"id":"s236","label":"legit","category":"刷卡通知","sender":null,"text":"Apple Pay 綁定完成，裝置為 Apple Watch，卡號末四碼 5290。若非本人操作，請自 App 內聯絡客服。","hard":true,"origin":"written","source":null}
+{"id":"s237","label":"scam","category":"包裹關稅釣魚","sender":null,"text":"昨天那箱在轉運站卡住，路名沒錯，是巷號被切掉。 https://tcat-routecare.invalid/address 補完要刷2元確認。","hard":true,"origin":"written","source":null}
+{"id":"s238","label":"scam","category":"假投資","sender":"LINE好友","text":"早盤那筆額度幫你留到10點\n先別從原本那家券商下，群裡有人會過去收交 割 款。","hard":true,"origin":"written","source":null}
+{"id":"s239","label":"scam","category":"假買家","sender":"09XX-XXX-407","text":"我下不了單，你的賣貨便沒做實名認證。聯絡這個線上客服 https://seller-locker.example/chat","hard":false,"origin":"adapted","source":"https://www.tpc.moj.gov.tw/292885/976681/661783/1265328/post"}
+{"id":"s240","label":"scam","category":"水費釣魚","sender":"+886 9XX-XXX-319","text":"您的水費溢繳款待退，請於今日登記信用卡資料 https://tapwater-refund.invalid/credit","hard":false,"origin":"written","source":null}

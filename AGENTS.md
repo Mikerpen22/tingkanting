@@ -1,0 +1,49 @@
+# 停看聽
+
+An iOS 26 app in Swift 6 and SwiftUI. It helps people in Taiwan, 阿公阿嬤 included, judge whether something is 詐騙. Read `FORMichael.md` for the design and its reasons.
+
+## Verify
+
+Run `Scripts/verify.sh` before you call a change done. It runs the detector's tests and builds the app and its extensions. It does not look at any screen, so open every screen you changed on a simulator too.
+
+`project.yml` is the source of truth. XcodeGen overwrites `TingKanTing.xcodeproj` and the `Info.plist` files.
+
+## Rules that protect people
+
+- **Never add a "safe" verdict.** The app can recognise a scam. It can't tell that a message is honest. 「沒找到詐騙特徵」 always comes with 「不代表安全」. 「還不能確定」 always asks what the sender wanted.
+- **One matched phrase is never enough for 「這是詐騙」.** `Assessment.isCertain` decides. Otherwise red says 「很像詐騙」.
+- **The SMS filter hides a text only for its link** (`Assessment.hasBadLink`), never for its wording.
+- **Green means a real official number, or a rescue under way.** Never use it for "this message is fine".
+- **Nothing the person pastes leaves the phone** unless they tap 問家人.
+- **Never tell people to delete a message.** The police need it.
+- **Claims about real companies must come from their filing or a named source.** A subsidiary's incident isn't its parent's. Show the denial when there is one.
+- **Phone numbers and domains in `directory.json` must come from the organisation's own site.** Put that page in `sourceURL`. Leave `phone` null when you can't confirm it.
+- **Data we host can never make the app trust something.** Official numbers and domains ship inside the app. `Hosted/` may add scam sites and correct what we say about companies.
+- **Pushing `Hosted/` publishes to real phones.** Get the owner's OK first.
+- **UI copy is Traditional Chinese as spoken in Taiwan**, short enough to read aloud.
+- **The picture is the control.** A choice is a `Tile` with a picture and two to five characters. The full sentence appears after a tap, at accessibility text sizes, and to VoiceOver. Don't add captions or explainer text to a screen. New signs, situations and losses need a `short` and a `picture` in `Pictures.swift`.
+- **iPhone only.** Set the device family on each target in `project.yml`. The project-wide setting loses to XcodeGen's preset.
+
+## Changing detection rules
+
+- A new warning sign goes in `Sign`. The text rules and the tap-what-they-said lists both read it from there.
+- After a rule change, score every set in `Packages/ScamKit/Evaluation`. All but set 6 have been used for tuning, so their scores show regressions, not real performance. The last honest score, on set 6 with the rules as they are now, was 88% of scams flagged and 4% of honest messages wrongly flagged. For an honest number, have someone else write a new set and score it once before you read it.
+
+## iOS simulator resources
+
+Local simulator runs use `Scripts/simslim/dev.json`. It keeps the services this app uses: widgets, speech, photos, contacts, messages and the share sheet. When the app gains a capability, check the profile against `simslim profiles --json` and `simslim doctor --list --json`.
+
+Run this before a batch of simulator checks. `SIMULATOR_UDID` must be a simulator you own, with no test or capture running on it.
+
+```sh
+set -e
+: "${SIMULATOR_UDID:?Set the task-owned simulator UDID}"
+simslim on "$SIMULATOR_UDID" --profile Scripts/simslim/dev.json
+simslim verify "$SIMULATOR_UDID" --profile Scripts/simslim/dev.json --json
+simslim doctor "$SIMULATOR_UDID" --requires game-center,widgets,photos,contacts,siri --json
+```
+
+- `on` can boot or reboot the simulator, so run it before a batch and not between checks. On iOS below 18.5, use `on --no-reboot` after each boot.
+- Never use bare `simslim on`, and never run `simslim watch` on a shared Mac.
+- Use stock services for release checks. If you suspect SimSlim caused a failure, keep the evidence, run `simslim off "$SIMULATOR_UDID"` and repeat the check.
+- Worker clones made by parallel testing are not covered by this preflight.

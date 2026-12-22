@@ -2,8 +2,10 @@ name: Refresh
 on:
   schedule: [{ cron: "17 */3 * * *" }]
   workflow_dispatch:
-  push: { branches: [main] }
-permissions: { contents: write }
+  push:
+    branches: [main]
+    paths: ["Hosted/**", ".github/workflows/refresh.yml"]
+permissions: { contents: write, actions: write }
 concurrency: { group: refresh }
 jobs:
   refresh:
@@ -13,10 +15,16 @@ jobs:
       - uses: actions/checkout@v4
       # The published branch holds one commit. The blocklist changes daily, and keeping every copy would add up.
       - run: |
-          git fetch origin gh-pages:gh-pages 2>/dev/null && git worktree add public gh-pages || git worktree add --orphan -b gh-pages public
-          cp -R site/. public/
+          # Starts over only when the branch really isn't there (2). A failed fetch must stop here, or it would wipe the saved filings.
+          found=0; git ls-remote --exit-code origin gh-pages >/dev/null || found=$?
+          case $found in
+            0) git fetch origin gh-pages:gh-pages; git worktree add public gh-pages ;;
+            2) git worktree add --orphan -b gh-pages public ;;
+            *) exit $found ;;
+          esac
+          cp -R Hosted/site/. public/
           failed=0
-          python3 build.py public/data || failed=1
+          python3 Hosted/build.py public/data || failed=1
           cd public
           touch .nojekyll
           git config user.name "github-actions[bot]"
@@ -24,3 +32,7 @@ jobs:
           tree=$(git add -A && git write-tree)
           git push --force origin "$(git commit-tree "$tree" -m 'data: refresh'):refs/heads/gh-pages"
           exit $failed
+      # GitHub switches a schedule off after 60 days without a commit. Enabling it again restarts that clock.
+      - if: always()
+        run: gh workflow enable refresh.yml && gh workflow enable news.yml
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }

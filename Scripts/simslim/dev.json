@@ -1,0 +1,6 @@
+{
+  "name": "dev",
+  "description": "停看聽 uses widgets, spoken results, the photo and contact pickers, the share sheet and an SMS filter. Store, iCloud, web links, health, family, apps, connectivity and telemetry are slimmed.",
+  "except": ["widgets", "siri", "search", "pim", "photos", "messaging", "other"],
+  "keep": []
+}

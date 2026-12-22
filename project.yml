@@ -1,0 +1,109 @@
+name: TingKanTing
+options:
+  bundleIdPrefix: com.mikerpen22
+  deploymentTarget: { iOS: "26.0" }
+  developmentLanguage: zh-Hant
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: NO
+packages:
+  ScamKit: { path: Packages/ScamKit }
+targets:
+  TingKanTing:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    dependencies:
+      - package: ScamKit
+      - target: CheckShare
+      - target: MessageFilter
+      - target: CheckWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mikerpen22.tingkanting
+        TARGETED_DEVICE_FAMILY: &iPhone "1"  # Per target: XcodeGen's own "1,2" beats a project-wide value.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: Action
+    info:
+      path: App/Info.plist
+      properties: &base
+        CFBundleDisplayName: 停看聽
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: zh-Hant
+        CFBundleLocalizations: [zh-Hant]
+        UILaunchScreen: { UIColorName: Paper }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.mikerpen22.tingkanting.refresh]
+        CFBundleURLTypes: [{ CFBundleURLSchemes: [tingkanting] }]
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: App/TingKanTing.entitlements
+      properties: &group
+        com.apple.security.application-groups: [group.com.mikerpen22.tingkanting]
+  CheckShare:
+    type: app-extension
+    platform: iOS
+    sources: [Extensions/Share, Shared]
+    dependencies: [{ package: ScamKit }]
+    settings: { base: { TARGETED_DEVICE_FAMILY: *iPhone, PRODUCT_BUNDLE_IDENTIFIER: com.mikerpen22.tingkanting.share, ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: Action } }
+    info:
+      path: Extensions/Share/Info.plist
+      properties:
+        CFBundleDisplayName: 查詐騙
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: zh-Hant
+        CFBundleLocalizations: [zh-Hant]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 1
+    entitlements:
+      path: Extensions/Share/CheckShare.entitlements
+      properties: *group
+  MessageFilter:
+    type: app-extension
+    platform: iOS
+    sources: [Extensions/MessageFilter, Shared/Support/AppGroup.swift, Shared/PrivacyInfo.xcprivacy]
+    dependencies: [{ package: ScamKit }]
+    settings: { base: { TARGETED_DEVICE_FAMILY: *iPhone, PRODUCT_BUNDLE_IDENTIFIER: com.mikerpen22.tingkanting.filter } }
+    info:
+      path: Extensions/MessageFilter/Info.plist
+      properties:
+        CFBundleDisplayName: 停看聽
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: zh-Hant
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.identitylookup.message-filter
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).MessageFilterExtension
+    entitlements:
+      path: Extensions/MessageFilter/MessageFilter.entitlements
+      properties: *group
+  CheckWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Extensions/Widget, Shared/Hand]
+    settings: { base: { TARGETED_DEVICE_FAMILY: *iPhone, PRODUCT_BUNDLE_IDENTIFIER: com.mikerpen22.tingkanting.widget } }
+    info:
+      path: Extensions/Widget/Info.plist
+      properties:
+        CFBundleDisplayName: 停看聽
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: zh-Hant
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+schemes:
+  TingKanTing:
+    build: { targets: { TingKanTing: all } }
+    run: { config: Debug }

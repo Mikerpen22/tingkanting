@@ -1,27 +1,47 @@
-# 停看聽 data and pages
+<p align="center"><img src="docs/icon.png" width="128" height="128" alt="停看聽"></p>
 
-This repository serves two things for the 停看聽 iPhone app at <https://mikerpen22.github.io/tingkanting/>:
+# 停看聽
 
-- the support page and the privacy policy, in `site/`
-- the public data the app reads, in `data/` on the `gh-pages` branch
+[中文說明](README.zh-TW.md)
 
-A workflow runs `build.py` every three hours. The app reads the police statistics straight from 165dashboard.tw, because that site refuses requests from GitHub's machines.
+An iPhone app that helps anyone in Taiwan, 阿公阿嬤 included, find out whether a message, a call or a situation is 詐騙, and what to do next. The name is the rule every child here learns at a road crossing: stop, look, listen. It is free, has no accounts and no ads, and checks everything on the phone.
 
-| File | Source |
-| --- | --- |
-| `filings.json` | Security-related 重大訊息 from TWSE and TPEx, kept for 90 days because the exchanges only publish the latest day |
-| `blocklist.bin` | Police lists of scam domains on data.gov.tw, as sorted 64-bit FNV-1a hashes |
-| `breaches.json` | Incidents we confirmed by hand, with a source |
-| `withdrawn.json` | IDs of incidents that turned out to be wrong. The app stops showing them |
+- **A message.** Paste it, pick a screenshot, or share it from any app. The app says what it looks like, points at the words that give it away, and offers the real number to call.
+- **A call.** Tap what they said. The app says when to hang up.
+- **Already paid.** One step at a time for each kind of loss, and it remembers where you stopped.
+- **The risk today.** How many people reported a scam, true stories, and which companies were breached. It's updated every day.
+- **SMS filter.** Texts with a known scam link go to Junk.
 
-## Correct something
+**It never says that something is safe.** It can recognise a scam. It can't tell that a message is honest. On a fresh set of 200 test messages it flagged 88% of the scams and wrongly flagged 4% of the honest ones. [FORMichael.md](FORMichael.md) explains how it works, how that was measured, and what went wrong along the way.
 
-Open an issue with a link to the company's statement. To fix it, edit `curated/breaches.json`, or add the incident's ID to `curated/withdrawn.json`. Pushing to `main` publishes the change, and phones pick it up at their next refresh.
+## Build it
 
-## Run it locally
+You need Xcode 27.3 or later, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`), and an iPhone simulator with iOS 26 or later. There are no third-party packages and no API keys.
 
-```sh
-python3 build.py /tmp/tingkanting-data
-```
+| To | Run |
+| :--- | :--- |
+| Build and install on a simulator | `Scripts/run.sh <UDID>` |
+| Check a change | `Scripts/verify.sh` |
+| Score the detector on labelled messages | `cd Packages/ScamKit && swift run -c release ScamEval Evaluation/set6-unseen.jsonl --show-errors` |
+| Refresh the data the app ships with, from Taiwan | `Scripts/bundle_data.sh` |
 
-It needs only Python 3. If a source is down, its last good file stays and the run ends with an error.
+`Scripts/simslim/dev.json` is optional. It turns off simulator services the app doesn't use, with [SimSlim](https://github.com/MobAI-App/simslim) 0.13.0. The steps are in [AGENTS.md](AGENTS.md), and `simslim off <UDID>` undoes it.
+
+To run it on your own phone, use your own bundle IDs, app group and team in `project.yml`. Calls, the SMS filter and background alerts only work on a real phone. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules that protect people.
+
+## Where the data comes from
+
+| Data | Source | How often |
+| :--- | :--- | :--- |
+| Reports, losses and true stories | [165 打詐儀錶板](https://165dashboard.tw/), 內政部警政署 | When the app opens |
+| Scam websites | Police lists on [data.gov.tw](https://data.gov.tw/) | Every day |
+| Company incidents | Filings at [TWSE](https://openapi.twse.com.tw/) and [TPEx](https://www.tpex.org.tw/) | Every 3 hours |
+| Other companies' incidents | News, checked by a person, with the source linked | A list to check arrives every morning |
+
+`Hosted/` builds the public copy on GitHub Pages. Pushing a change there publishes it to phones.
+
+停看聽 is not a government app and has no connection to the police or any bank. If you are being scammed right now, call 110 or 165.
+
+## License
+
+[MIT](LICENSE). The data belongs to its sources and follows their terms.

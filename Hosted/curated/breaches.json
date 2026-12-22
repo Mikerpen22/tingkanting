@@ -10,11 +10,21 @@
   "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
  },
  {
+  "id": "booking-20261216",
+  "company": "Booking.com",
+  "organisationID": null,
+  "date": "2026-12-16T00:00:00+08:00",
+  "summary": "幫它驗證身分的外部廠商遭入侵，客人上傳的證件資料和照片可能外洩。",
+  "exposed": [],
+  "deniesLeak": false,
+  "source": "https://www.malwarebytes.com/blog/news/2026/12/booking-com-data-breach-puts-customers-passports-and-ids-at-risk"
+ },
+ {
   "id": "taiwanlife-20261206",
   "company": "台灣人壽",
   "organisationID": "taiwanlife",
-  "date": "2026-12-06T00:00:00+08:00",
-  "summary": "投保建議書系統被人未經授權查詢。",
+  "date": "2026-12-04T00:00:00+08:00",
+  "summary": "投保建議書系統遭駭，約 54 萬筆個資外洩。",
   "exposed": [
    "name",
    "phone",
@@ -22,7 +32,17 @@
    "nationalID"
   ],
   "deniesLeak": false,
-  "source": "https://muskis.com.tw/taiwan-life-data-breach/"
+  "source": "https://www.cna.com.tw/news/afe/202612080295.aspx"
+ },
+ {
+  "id": "skl-20261129",
+  "company": "新光人壽",
+  "organisationID": "skl",
+  "date": "2026-11-29T00:00:00+08:00",
+  "summary": "五百多人的電子保單檔案被下載。檔案有加密。",
+  "exposed": [],
+  "deniesLeak": false,
+  "source": "https://www.cna.com.tw/news/afe/202612030256.aspx"
  },
  {
   "id": "roocash-20261125",
@@ -32,7 +52,7 @@
   "summary": "平台遭外部攻擊，部分使用者個資外洩。",
   "exposed": [],
   "deniesLeak": false,
-  "source": "https://muskis.com.tw/data-breach-cases-taiwan/"
+  "source": "https://www.ithome.com.tw/news/180841"
  },
  {
   "id": "boca-20261112",
