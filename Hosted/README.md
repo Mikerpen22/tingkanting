@@ -27,7 +27,7 @@ Every phone reads `feed.json`, so apps already installed must be able to read ea
 
 ## When it runs
 
-`refresh.yml` runs `build.py` about every 4 hours, and whenever a change here reaches `main`. A run publishes only if something changed. Then `check.py` fetches the files from both networks, as a phone would. If any of that fails, the job opens an issue called 資料更新失敗, at most one a day.
+`refresh.yml` runs `build.py` about every 4 hours, and whenever a change here reaches `main`. A run publishes only if something changed. Then `check.py` fetches the files from both networks, as a phone would. If any of that fails, the job assigns the owner an issue called 資料更新失敗, at most one a day.
 
 Each run books the next one. Its last job, `again`, sits in the `refresh-delay` environment, whose wait timer holds it for 240 minutes. The timer is a repository setting, so a copy of this repository needs it too:
 

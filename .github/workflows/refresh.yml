@@ -65,7 +65,7 @@ jobs:
           if [ -s headlines.md ]; then gh issue create --title "$title" --body-file headlines.md; fi
         env: { GH_TOKEN: "${{ github.token }}" }
 
-  # GitHub emails whoever started a run, and here that is a bot. An issue reaches the owner instead, once a day.
+  # GitHub emails whoever started a run, and here that is a bot. An issue assigned to the owner reaches them instead, once a day.
   alarm:
     needs: refresh
     if: "!cancelled() && needs.refresh.result != 'success'"
@@ -78,7 +78,7 @@ jobs:
           title="資料更新失敗 $(TZ=Asia/Taipei date +%F)"
           titles=$(gh issue list --state all --limit 100 --json title,author --jq '.[] | select(.author.login == "app/github-actions").title')
           if grep -qxF "$title" <<< "$titles"; then echo "Already reported today"; exit; fi
-          gh issue create --title "$title" --body "$RUN"
+          gh issue create --title "$title" --body "$RUN" --assignee "$GITHUB_REPOSITORY_OWNER"
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
