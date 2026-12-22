@@ -1,0 +1,26 @@
+name: Refresh
+on:
+  schedule: [{ cron: "17 */3 * * *" }]
+  workflow_dispatch:
+  push: { branches: [main] }
+permissions: { contents: write }
+concurrency: { group: refresh }
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # The published branch holds one commit. The blocklist changes daily, and keeping every copy would add up.
+      - run: |
+          git fetch origin gh-pages:gh-pages 2>/dev/null && git worktree add public gh-pages || git worktree add --orphan -b gh-pages public
+          cp -R site/. public/
+          failed=0
+          python3 build.py public/data || failed=1
+          cd public
+          touch .nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tree=$(git add -A && git write-tree)
+          git push --force origin "$(git commit-tree "$tree" -m 'data: refresh'):refs/heads/gh-pages"
+          exit $failed
