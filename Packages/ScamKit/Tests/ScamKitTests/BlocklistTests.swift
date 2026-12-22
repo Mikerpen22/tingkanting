@@ -28,16 +28,4 @@ struct BlocklistTests {
         let list = Blocklist.bundled.adding(Blocklist(domains: ["new.example.top"]))
         #expect(list.contains(host: "new.example.top") && list.contains(host: "taipower-tw.site"))
     }
-
-    @Test func readsMessyRowsFromThePoliceFiles() throws {
-        let blocked = "\u{FEFF}民國年月,網域,網站性質\r\n11412,?shopkings.top,x\r\n11412,HTTPS://A.top:80/x,x\r\n11412,netlify.app,x"
-        let investing = "\u{FEFF}網站名稱,網址,件數\n某投資,www.benorvasy.cc/h5,1"
-        let list = try Blocklist(policeFiles: [blocked, investing])
-        #expect(["shopkings.top", "a.top", "benorvasy.cc"].allSatisfy(list.contains))
-        #expect(!list.contains(host: "shop.netlify.app"))
-    }
-
-    @Test func rejectsAnErrorPage() {
-        #expect(throws: (any Error).self) { try Blocklist(policeFiles: ["<html>維護中</html>"]) }
-    }
 }

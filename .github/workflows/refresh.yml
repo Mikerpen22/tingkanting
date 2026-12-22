@@ -1,6 +1,7 @@
 name: Refresh
 on:
-  schedule: [{ cron: "17 */3 * * *" }]
+  # 05:37, 09:37 and 13:37 in Taiwan. The exchanges publish once a day at about 05:00, and a day we miss is gone, so it tries again twice.
+  schedule: [{ cron: "37 21,1,5 * * *" }]
   workflow_dispatch:
   push:
     branches: [main]
@@ -10,10 +11,11 @@ concurrency: { group: refresh }
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      # The published branch holds one commit. The blocklist changes daily, and keeping every copy would add up.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 Hosted/test_build.py
+      # The published branch holds one commit. Keeping every copy of the blocklist would add up.
       - run: |
           # Starts over only when the branch really isn't there (2). A failed fetch must stop here, or it would wipe the saved filings.
           found=0; git ls-remote --exit-code origin gh-pages >/dev/null || found=$?
@@ -28,11 +30,19 @@ jobs:
           python3 Hosted/build.py public/data || failed=1
           cd public
           touch .nojekyll
+          tree=$(git add -A && git write-tree)
+          # Publishing the same files again would make every phone download them again.
+          if [ "$tree" = "$(git rev-parse --verify --quiet 'gh-pages^{tree}')" ]; then echo "Nothing changed"; exit $failed; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          tree=$(git add -A && git write-tree)
-          git push --force origin "$(git commit-tree "$tree" -m 'data: refresh'):refs/heads/gh-pages"
+          # On its own line, so a failure stops here. An empty name in the push would delete the branch.
+          commit=$(git commit-tree "$tree" -m 'data: refresh')
+          git push --force origin "$commit:refs/heads/gh-pages"
+          # The mirror would keep showing the old feed for up to 12 hours.
+          curl -fsS "https://purge.jsdelivr.net/gh/$GITHUB_REPOSITORY@gh-pages/data/feed.json"
           exit $failed
+      - if: "!cancelled()"
+        run: python3 Hosted/check.py public/data
       # GitHub switches a schedule off after 60 days without a commit. Enabling it again restarts that clock.
       - if: always()
         run: gh workflow enable refresh.yml && gh workflow enable news.yml

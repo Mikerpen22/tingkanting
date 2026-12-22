@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// Domains the police have ordered blocked, held as sorted 64-bit hashes so 150,000 of them fit in about 1 MB.
@@ -19,7 +20,14 @@ public struct Blocklist: Sendable {
 
     private init(hashes: [UInt64]) { self.hashes = hashes }
 
-    public static let bundled = Blocklist(data: try! Data(contentsOf: Resource.url("blocklist", "bin")))
+    public static let bundled = Blocklist(data: bundledFile)
+    public static var bundledVersion: String { version(of: bundledFile) }
+    private static var bundledFile: Data { try! Data(contentsOf: Resource.url("blocklist", "bin")) }
+
+    /// The SHA-256 of a list's file. It shows whether a phone already has that list, and whether a download arrived intact.
+    public static func version(of file: Data) -> String {
+        SHA256.hash(data: file).map { String(format: "%02x", $0) }.joined()
+    }
 
     public var count: Int { hashes.count }
 
@@ -50,32 +58,4 @@ public struct Blocklist: Sendable {
     public static func hash(_ domain: String) -> UInt64 {
         domain.utf8.reduce(0xcbf2_9ce4_8422_2325) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
     }
-
-    /// Reads the police CSV files. Throws when a file isn't one, such as an error page served as a success.
-    public init(policeFiles: [String]) throws {
-        self.init(domains: try policeFiles.flatMap { file in
-            let rows = file.split(whereSeparator: \.isNewline)
-            let header = rows.first?.split(separator: ",").map { $0.trimmingPrefix("\u{FEFF}") } ?? []
-            guard let column = header.firstIndex(where: { $0 == "網域" || $0 == "網址" }) else { throw CocoaError(.fileReadCorruptFile) }
-            return rows.dropFirst().compactMap { row in
-                let fields = row.split(separator: ",", omittingEmptySubsequences: false)
-                return fields.indices.contains(column) ? Self.host(from: fields[column]) : nil
-            }
-        })
-    }
-
-    static func host(from field: Substring) -> String? {
-        let trimmed = field.lowercased().trimmingPrefix("?").trimmingPrefix("http://").trimmingPrefix("https://").trimmingPrefix("www.")
-        let host = trimmed.prefix { !"/?:#".contains($0) }.trimmingCharacters(in: .whitespaces)
-        guard host.contains("."), host.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || ".-_".contains($0)) }),
-              !shared.contains(host) else { return nil }
-        return host
-    }
-
-    /// Hosting and social services that many honest sites share. Blocking one would flag all of them.
-    private static let shared: Set<String> = [
-        "netlify.app", "vercel.app", "github.io", "web.app", "pages.dev", "google.com", "sites.google.com", "facebook.com",
-        "line.me", "lin.ee", "instagram.com", "t.me", "myshopify.com", "wixsite.com", "blogspot.com", "apple.com",
-        "apps.apple.com", "play.google.com", "youtube.com", "shopee.tw",
-    ]
 }

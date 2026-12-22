@@ -3,19 +3,17 @@ import ScamKit
 
 /// The public sources behind the risk screen. None needs a key, and none is told anything about the person.
 ///
-/// `copy` is our own, refreshed every three hours by the workflow in `Hosted/`. The exchanges only publish the
-/// latest day, so it remembers filings from days when this phone wasn't looking. It's also how we correct what
-/// we said about a company without waiting for an app update.
+/// The workflow in `Hosted/` publishes our own copy. The exchanges only publish the latest day, so it remembers
+/// filings from days when this phone wasn't looking. It's also how we correct what we said about a company
+/// without waiting for an app update.
 enum Feed {
     private static let copy = URL(string: "https://mikerpen22.github.io/tingkanting/data/")!
+    /// The same files on other networks, for when GitHub is down or flooded with requests.
+    private static let mirror = URL(string: "https://cdn.jsdelivr.net/gh/Mikerpen22/tingkanting@gh-pages/data/")!
     private static let dashboard = URL(string: "https://165dashboard.tw/CIB_DWS_API/api/")!
     private static let exchanges = [
         URL(string: "https://openapi.twse.com.tw/v1/opendata/t187ap04_L")!,
         URL(string: "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O")!,
-    ]
-    private static let blockedDomains = [
-        URL(string: "https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/29E8E643-88ED-4952-B21E-BD42A3B7108C/resource/2107C529-1DA4-4359-A25E-A2AFF5E93248/download")!,
-        URL(string: "https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/033197D4-70F4-45EB-9FB8-6D83532B999A/resource/A00B1802-6A4A-42B4-B842-B66A2D937DAE/download")!,
     ]
 
     static func daily() async -> FraudStats? {
@@ -32,44 +30,34 @@ enum Feed {
         return await all([url], read: CaseStory.stories).flatMap { $0 }
     }
 
-    /// Filings that report a security incident.
+    /// Security incidents in the exchanges' own files.
     static func filings() async -> [Breach] {
-        await all([copy.appending(path: "filings.json")] + exchanges, read: DisclosureParser().breaches).flatMap { $0 }
+        await all(exchanges, read: DisclosureParser().breaches).flatMap { $0 }
     }
 
-    /// Incidents we confirmed by hand. Nil when our copy can't be reached.
-    static func curated() async -> [Breach]? {
-        await all([copy.appending(path: "breaches.json")], read: Breach.archive(in:)).first
-    }
-
-    /// Incidents we got wrong and took back. Nil when our copy can't be reached.
-    static func withdrawn() async -> Set<Breach.ID>? {
-        await all([copy.appending(path: "withdrawn.json")]) { try JSONDecoder().decode(Set<Breach.ID>.self, from: $0) }.first
-    }
-
-    /// About 1 MB, against 15 MB for the police files it's made from.
-    static func blocklist() async throws -> Blocklist {
-        var request = URLRequest(url: copy.appending(path: "blocklist.bin"), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
-        request.allowsConstrainedNetworkAccess = false
-        return try await Blocklist(data: data(for: request))
-    }
-
-    static func blocklistFromPolice() async throws -> Blocklist {
-        var files: [String] = []
-        for url in blockedDomains {
-            var request = URLRequest(url: url)
-            request.allowsExpensiveNetworkAccess = false
-            request.allowsConstrainedNetworkAccess = false
-            files.append(String(decoding: try await data(for: request), as: UTF8.self))
+    /// Nil when neither network has our copy.
+    static func hosted() async -> HostedFeed? {
+        for host in [copy, mirror] {
+            if let feed = await all([host.appending(path: "feed.json")], read: HostedFeed.init).first { return feed }
         }
-        return try Blocklist(policeFiles: files)
+        return nil
+    }
+
+    /// About 1 MB, against 15 MB for the police files it's made from. The mirror goes first because GitHub limits traffic.
+    static func blocklist(_ version: String) async -> Blocklist? {
+        for host in [mirror, copy] {
+            var request = URLRequest(url: host.appending(path: "blocklist-\(version).bin"), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+            request.allowsConstrainedNetworkAccess = false
+            if let file = try? await data(for: request), Blocklist.version(of: file) == version { return Blocklist(data: file) }
+        }
+        return nil
     }
 
     /// Everything that could be fetched and read, in no particular order.
     private static func all<Value: Sendable>(_ urls: [URL], read: @escaping @Sendable (Data) throws -> Value) async -> [Value] {
         await withTaskGroup(of: Value?.self) { group in
             for url in urls {
-                let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+                let request = URLRequest(url: url, cachePolicy: .reloadRevalidatingCacheData, timeoutInterval: 15)
                 group.addTask { try? await read(data(for: request)) }
             }
             return await group.reduce(into: []) { if let value = $1 { $0.append(value) } }

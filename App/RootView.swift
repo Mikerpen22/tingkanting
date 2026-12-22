@@ -20,9 +20,7 @@ struct RootView: View {
         }
         .task(id: scenePhase) {
             guard scenePhase == .active else { return BackgroundRefresh.schedule() }
-            async let blocklist: Void = BackgroundRefresh.refreshBlocklist()
-            await risk.refreshIfStale()
-            await blocklist
+            await BackgroundRefresh.updateBlocklist(from: risk.refreshIfStale())
         }
     }
 }

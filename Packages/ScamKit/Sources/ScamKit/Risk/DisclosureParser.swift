@@ -10,8 +10,10 @@ public struct DisclosureParser: Sendable {
     public init(directory: Directory = .shared) { self.directory = directory }
 
     public func breaches(in data: Data) throws -> [Breach] {
-        try JSONDecoder().decode([[String: String]].self, from: data).compactMap(breach)
+        try breaches(in: JSONDecoder().decode([[String: String]].self, from: data))
     }
+
+    func breaches(in rows: [[String: String]]) -> [Breach] { rows.compactMap(breach) }
 
     private func breach(_ row: [String: String]) -> Breach? {
         // The two exchanges name the same columns differently, and one has a trailing space.

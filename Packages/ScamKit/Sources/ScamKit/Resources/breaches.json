@@ -1,1 +1,97 @@
-[{"id":"2882-1151221-65008","company":"國泰世華銀行","organisationID":"cathaybk","date":"2026-12-21T00:00:00+08:00","summary":"網路銀行網頁版和智能助理遭駭客攻擊，當時暫停了服務。","exposed":[],"deniesLeak":true,"source":"https://mops.twse.com.tw/mops/#/web/t05sr01_1"},{"id":"booking-20261216","company":"Booking.com","organisationID":null,"date":"2026-12-16T00:00:00+08:00","summary":"幫它驗證身分的外部廠商遭入侵，客人上傳的證件資料和照片可能外洩。","exposed":[],"deniesLeak":false,"source":"https://www.malwarebytes.com/blog/news/2026/12/booking-com-data-breach-puts-customers-passports-and-ids-at-risk"},{"id":"taiwanlife-20261206","company":"台灣人壽","organisationID":"taiwanlife","date":"2026-12-04T00:00:00+08:00","summary":"投保建議書系統遭駭，約 54 萬筆個資外洩。","exposed":["name","phone","address","nationalID"],"deniesLeak":false,"source":"https://www.cna.com.tw/news/afe/202612080295.aspx"},{"id":"skl-20261129","company":"新光人壽","organisationID":"skl","date":"2026-11-29T00:00:00+08:00","summary":"五百多人的電子保單檔案被下載。檔案有加密。","exposed":[],"deniesLeak":false,"source":"https://www.cna.com.tw/news/afe/202612030256.aspx"},{"id":"roocash-20261125","company":"袋鼠金融","organisationID":"roocash","date":"2026-11-25T00:00:00+08:00","summary":"平台遭外部攻擊，部分使用者個資外洩。","exposed":[],"deniesLeak":false,"source":"https://www.ithome.com.tw/news/180841"},{"id":"boca-20261112","company":"外交部領事事務局","organisationID":null,"date":"2026-11-12T00:00:00+08:00","summary":"部分網站遭駭，超過 7 萬張護照照片外洩。","exposed":["photo"],"deniesLeak":false,"source":"https://www.cna.com.tw/news/ahel/202611120091.aspx"},{"id":"eztravel-20261109","company":"易遊網","organisationID":"eztravel","date":"2026-11-09T00:00:00+08:00","summary":"會員中心遭攻擊，歷史訂單的聯絡資料外洩。","exposed":["order"],"deniesLeak":false,"source":"https://www.cna.com.tw/news/ahel/202611090202.aspx"},{"id":"91app-20261016","company":"91APP","organisationID":"91app","date":"2026-10-16T00:00:00+08:00","summary":"許多品牌的網路商店都用這個系統，訂單資料外洩。","exposed":["name","phone","address","email","order"],"deniesLeak":false,"source":"https://www.knews.com.tw/news/8DAC89E0297BDF9A237709C0A785B381"}]
+[
+ {
+  "id": "2882-1151221-65008",
+  "company": "國泰世華銀行",
+  "organisationID": "cathaybk",
+  "date": "2026-12-21T00:00:00+08:00",
+  "summary": "網路銀行網頁版和智能助理遭駭客攻擊，當時暫停了服務。",
+  "exposed": [],
+  "deniesLeak": true,
+  "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
+ },
+ {
+  "id": "booking-20261216",
+  "company": "Booking.com",
+  "organisationID": null,
+  "date": "2026-12-16T00:00:00+08:00",
+  "summary": "幫它驗證身分的外部廠商遭入侵，客人上傳的證件資料和照片可能外洩。",
+  "exposed": [],
+  "deniesLeak": false,
+  "source": "https://www.malwarebytes.com/blog/news/2026/12/booking-com-data-breach-puts-customers-passports-and-ids-at-risk"
+ },
+ {
+  "id": "taiwanlife-20261206",
+  "company": "台灣人壽",
+  "organisationID": "taiwanlife",
+  "date": "2026-12-04T00:00:00+08:00",
+  "summary": "投保建議書系統遭駭，約 54 萬筆個資外洩。",
+  "exposed": [
+   "name",
+   "phone",
+   "address",
+   "nationalID"
+  ],
+  "deniesLeak": false,
+  "source": "https://www.cna.com.tw/news/afe/202612080295.aspx"
+ },
+ {
+  "id": "skl-20261129",
+  "company": "新光人壽",
+  "organisationID": "skl",
+  "date": "2026-11-29T00:00:00+08:00",
+  "summary": "五百多人的電子保單檔案被下載。檔案有加密。",
+  "exposed": [],
+  "deniesLeak": false,
+  "source": "https://www.cna.com.tw/news/afe/202612030256.aspx"
+ },
+ {
+  "id": "roocash-20261125",
+  "company": "袋鼠金融",
+  "organisationID": "roocash",
+  "date": "2026-11-25T00:00:00+08:00",
+  "summary": "平台遭外部攻擊，部分使用者個資外洩。",
+  "exposed": [],
+  "deniesLeak": false,
+  "source": "https://www.ithome.com.tw/news/180841"
+ },
+ {
+  "id": "boca-20261112",
+  "company": "外交部領事事務局",
+  "organisationID": null,
+  "date": "2026-11-12T00:00:00+08:00",
+  "summary": "部分網站遭駭，超過 7 萬張護照照片外洩。",
+  "exposed": [
+   "photo"
+  ],
+  "deniesLeak": false,
+  "source": "https://www.cna.com.tw/news/ahel/202611120091.aspx"
+ },
+ {
+  "id": "eztravel-20261109",
+  "company": "易遊網",
+  "organisationID": "eztravel",
+  "date": "2026-11-09T00:00:00+08:00",
+  "summary": "會員中心遭攻擊，歷史訂單的聯絡資料外洩。",
+  "exposed": [
+   "order"
+  ],
+  "deniesLeak": false,
+  "source": "https://www.cna.com.tw/news/ahel/202611090202.aspx"
+ },
+ {
+  "id": "91app-20261016",
+  "company": "91APP",
+  "organisationID": "91app",
+  "date": "2026-10-16T00:00:00+08:00",
+  "summary": "許多品牌的網路商店都用這個系統，訂單資料外洩。",
+  "exposed": [
+   "name",
+   "phone",
+   "address",
+   "email",
+   "order"
+  ],
+  "deniesLeak": false,
+  "source": "https://www.knews.com.tw/news/8DAC89E0297BDF9A237709C0A785B381"
+ }
+]

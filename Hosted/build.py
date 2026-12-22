@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Refresh the data the app reads. Usage: python3 build.py PUBLISHED_DIR
 
-A source that fails or looks wrong leaves its last good file in place, and the run ends with an error.
+It writes feed.json, and a blocklist named by its hash. Each source fills in its own parts of feed.json. One that
+fails or looks wrong leaves its last good parts in place, and the run ends with an error.
 """
 import csv
 import datetime
+import functools
+import hashlib
 import http.client
 import io
 import json
@@ -14,18 +17,17 @@ import struct
 import sys
 import urllib.request
 
-POLICE = "https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset"
-# Both markets from the TWSE's open data site. TPEx's own server refuses GitHub's machines.
-FILINGS = ["https://mopsfin.twse.com.tw/opendata/t187ap04_L.csv", "https://mopsfin.twse.com.tw/opendata/t187ap04_O.csv"]
-DOMAINS = {
-    "網域": f"{POLICE}/29E8E643-88ED-4952-B21E-BD42A3B7108C/resource/2107C529-1DA4-4359-A25E-A2AFF5E93248/download",
-    "網址": f"{POLICE}/033197D4-70F4-45EB-9FB8-6D83532B999A/resource/A00B1802-6A4A-42B4-B842-B66A2D937DAE/download",
-}
+# Listed (L) and over-the-counter (O), both from the TWSE's open data site. TPEx's own server refuses GitHub's machines.
+MARKETS = ["L", "O"]
+# The police's datasets on data.gov.tw, by the column that holds the site.
+DOMAINS = {"網域": 176455, "網址": 160055}
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 FILING_DAYS = 90
 # What a source can throw when it's down, cut short or serving something else.
 UNREADABLE = (OSError, ValueError, KeyError, csv.Error, http.client.HTTPException)
 EXPOSURES = {"name", "phone", "address", "email", "nationalID", "card", "password", "order", "photo"}
+# What the app needs. It can't read a feed without all of it.
+FEED_FIELDS = {"breaches", "withdrawn", "filings", "exchanges", "blocklist"}
 BREACH_FIELDS = {"id", "company", "organisationID", "date", "summary", "exposed", "deniesLeak", "source"}
 # Wider than the app's own rule, which makes the final call.
 SECURITY = re.compile("駭客|攻擊|勒索|資安|資通安全|資訊安全|個資|個人資料|客戶資料|外洩")
@@ -41,27 +43,32 @@ def fetch(url):
         return response.read().decode("utf-8-sig")
 
 
-def write_json(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+def table(text, column):
+    """The rows of a CSV file. An error page or a file cut short raises ValueError."""
+    reader = csv.DictReader(io.StringIO(text))
+    rows = list(reader)
+    if column not in (reader.fieldnames or []) or any(None in row or None in row.values() for row in rows):
+        raise ValueError(f"not a complete table with {column}")
+    return rows
 
 
-def filings(out):
-    """The exchanges only publish the latest day, so this file remembers the rest."""
-    path = out / "filings.json"
+def minguo(date):
+    return f"{date.year - 1911}{date:%m%d}"
+
+
+def filings(market, feed, _):
+    """The exchanges only publish the latest day, so the feed remembers the rest."""
+    rows = table(fetch(f"https://mopsfin.twse.com.tw/opendata/t187ap04_{market}.csv"), "出表日期")
     today = datetime.datetime.now(TAIPEI)
-    oldest = today - datetime.timedelta(days=FILING_DAYS)
-    limit = f"{oldest.year - 1911}{oldest:%m%d}"
-    known = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
-    failed = []
-    for url in FILINGS:
-        try:
-            known += [row for row in csv.DictReader(io.StringIO(fetch(url))) if SECURITY.search(row["主旨"])]
-        except UNREADABLE as error:
-            failed.append(f"{url}: {error}")
-    unique = {(row["公司代號"], row["發言日期"], row["發言時間"]): row for row in known}
-    write_json(path, sorted((row for row in unique.values() if row["發言日期"] >= limit), key=lambda row: row["發言日期"], reverse=True))
-    if failed:
-        raise ValueError("; ".join(failed))
+    # A day without filings leaves only the header.
+    made = rows[0]["出表日期"] if rows else minguo(today)
+    limit = minguo(today - datetime.timedelta(days=FILING_DAYS))
+    found = feed.get("filings", []) + [row for row in rows if SECURITY.search(row["主旨"])]
+    unique = {(row["發言日期"], row["發言時間"], row["公司代號"]): row for row in found if row["發言日期"] >= limit}
+    return {
+        "filings": [unique[key] for key in sorted(unique, reverse=True)],
+        "exchanges": {**feed.get("exchanges", {}), market: f"{int(made[:3]) + 1911}-{made[3:5]}-{made[5:]}T00:00:00+08:00"},
+    }
 
 
 def host(field):
@@ -77,37 +84,53 @@ def fnv1a(name):
     return value
 
 
-def blocklist(out):
-    path = out / "blocklist.bin"
-    names = {host(row[column]) for column, url in DOMAINS.items() for row in csv.DictReader(io.StringIO(fetch(url)))} - {None}
+def police_file(dataset):
+    """The police change the file's address when they update it, so ask data.gov.tw for the current one."""
+    record = json.loads(fetch(f"https://data.gov.tw/api/v2/rest/dataset/{dataset}"))
+    return fetch(record["result"]["distribution"][0]["resourceDownloadUrl"])
+
+
+def blocklist(_, out):
+    names = {host(row[column]) for column, dataset in DOMAINS.items() for row in table(police_file(dataset), column)} - {None}
     hashes = sorted({fnv1a(name) for name in names})
-    # The police list only grows. A smaller one means a file came back cut short.
-    if path.exists() and len(hashes) < path.stat().st_size // 8 * 95 // 100:
+    # One list covers the last 12 months, so it may lose a month as it gains one. Losing a fifth means something is wrong.
+    if any(len(hashes) < old.stat().st_size // 8 * 8 // 10 for old in out.glob("blocklist-*.bin")):
         raise ValueError(f"only {len(hashes)} domains")
-    path.write_bytes(struct.pack(f"<{len(hashes)}Q", *hashes))
+    data = struct.pack(f"<{len(hashes)}Q", *hashes)
+    version = hashlib.sha256(data).hexdigest()
+    for old in out.glob("blocklist-*.bin"):
+        old.unlink()
+    (out / f"blocklist-{version}.bin").write_bytes(data)
+    return {"blocklist": version}
 
 
-def curated(out):
+def curated(_, __):
     here = pathlib.Path(__file__).parent / "curated"
     breaches = json.loads((here / "breaches.json").read_text(encoding="utf-8"))
-    # The app drops the whole list over one bad entry, and with it every correction.
+    # The app drops the whole feed over one bad entry, and with it every correction.
     for breach in breaches:
         if breach.keys() != BREACH_FIELDS or not EXPOSURES.issuperset(breach["exposed"]):
             raise ValueError(f"{breach.get('id')}: wrong fields or exposures")
-        datetime.datetime.fromisoformat(breach["date"])
-    write_json(out / "breaches.json", breaches)
-    write_json(out / "withdrawn.json", json.loads((here / "withdrawn.json").read_text(encoding="utf-8")))
+        # The app reads dates only in this form.
+        datetime.datetime.strptime(breach["date"], "%Y-%m-%dT%H:%M:%S%z")
+    return {"breaches": breaches, "withdrawn": json.loads((here / "withdrawn.json").read_text(encoding="utf-8"))}
 
 
 def main(out):
     out.mkdir(parents=True, exist_ok=True)
+    path = out / "feed.json"
+    feed = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    sources = {"curated": curated, "blocklist": blocklist, **{market: functools.partial(filings, market) for market in MARKETS}}
     failures = []
-    for build in [curated, filings, blocklist]:
+    for name, read in sources.items():
         try:
-            build(out)
+            feed = {**feed, **read(feed, out)}
         except UNREADABLE as error:
-            failures.append(f"{build.__name__}: {error}")
-    print("\n".join(f"{path.name} {path.stat().st_size:,} bytes" for path in sorted(out.iterdir())))
+            failures.append(f"{name}: {error}")
+    if missing := FEED_FIELDS - feed.keys():
+        sys.exit("\n".join([f"nothing written without {sorted(missing)}", *failures]))
+    path.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("\n".join(f"{file.name} {file.stat().st_size:,} bytes" for file in sorted(out.iterdir())))
     sys.exit("\n".join(failures) or None)
 
 

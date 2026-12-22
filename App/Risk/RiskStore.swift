@@ -18,12 +18,14 @@ final class RiskStore {
         var withdrawn: Set<Breach.ID> = []
         var seen: Set<Breach.ID> = Set(Breach.archive.map(\.id))
         var updated: Date?
+        /// The latest day whose police figures and stories have all arrived.
+        var policeDay: Date?
     }
 
     private static let followedKey = "followed"
     /// How long an incident stays on the list.
     private static let recent: TimeInterval = 120 * 24 * 3600
-    /// The sources change every few hours at most.
+    /// We may correct something at any time, and asking our copy costs almost nothing.
     private static let fresh: TimeInterval = 3600
 
     private init() {}
@@ -53,36 +55,43 @@ final class RiskStore {
         followed = isOn ? followed.union([id]) : followed.subtracting([id])
     }
 
-    /// Coming back from Control Center shouldn't ask the police's server for everything again.
-    func refreshIfStale() async {
-        guard isOutdated || snapshot.updated.map({ abs($0.timeIntervalSinceNow) > Self.fresh }) ?? true else { return }
-        await refresh()
+    /// The police publish one day at a time. With yesterday's here, there's nothing newer to ask their server for.
+    private var hasYesterday: Bool {
+        snapshot.policeDay.map { $0 >= Calendar.taipei.startOfDay(for: .now.addingTimeInterval(-24 * 3600)) } ?? false
     }
 
-    func refresh() async {
-        guard !isRefreshing else { return }
+    /// Asks only for what can have changed. Returns our copy, or nil if it wasn't asked for or didn't answer.
+    func refreshIfStale() async -> HostedFeed? {
+        guard isOutdated || snapshot.updated.map({ abs($0.timeIntervalSinceNow) > Self.fresh }) ?? true else { return nil }
+        return await refresh(askingPolice: !hasYesterday)
+    }
+
+    @discardableResult
+    func refresh(askingPolice: Bool = true) async -> HostedFeed? {
+        guard !isRefreshing else { return nil }
         isRefreshing = true
         defer { isRefreshing = false }
-        async let daily = Feed.daily()
-        async let monthly = Feed.monthly()
-        async let cases = Feed.cases()
-        async let filings = Feed.filings()
-        async let curated = Feed.curated()
-        async let withdrawn = Feed.withdrawn()
-        let (day, month, stories, found, confirmed, takenBack) = await (daily, monthly, cases, filings, curated, withdrawn)
+        async let daily = askingPolice ? await Feed.daily() : nil
+        async let monthly = askingPolice ? await Feed.monthly() : nil
+        async let cases = askingPolice ? await Feed.cases() : []
+        let hosted = await Feed.hosted()
+        let filings = await (hosted?.filings ?? []) + (hosted?.isBehind() == false ? [] : Feed.filings())
+        let (day, month, stories) = await (daily, monthly, cases)
         let known = Set(snapshot.breaches.map(\.id))
         var next = snapshot
         next.daily = day ?? snapshot.daily
         next.monthly = month ?? snapshot.monthly
         next.cases = CaseStory.merge(snapshot.cases, stories)
-        next.withdrawn = takenBack ?? snapshot.withdrawn
+        next.withdrawn = hosted?.withdrawn ?? snapshot.withdrawn
         // Our confirmed list wins, so it can correct what we said about a company.
-        next.breaches = Breach.merge(Breach.merge(confirmed ?? [], snapshot.breaches), found)
+        next.breaches = Breach.merge(Breach.merge(hosted?.breaches ?? [], snapshot.breaches), filings)
             .filter { !next.withdrawn.contains($0.id) && -$0.date.timeIntervalSinceNow < Self.recent }
-        if day != nil, confirmed != nil, takenBack != nil, !Task.isCancelled { next.updated = .now }
+        if let day, month != nil, !stories.isEmpty { next.policeDay = day.date }
+        if hosted != nil, day != nil || !askingPolice, !Task.isCancelled { next.updated = .now }
         snapshot = next
         // Leaving the app cancels a refresh. That says nothing about the source.
-        if !Task.isCancelled { isOutdated = day == nil }
+        if !Task.isCancelled { isOutdated = askingPolice && day == nil }
         for breach in next.breaches where !known.contains(breach.id) && isFollowed(breach) { await Alerts.shared.send(breach) }
+        return hosted
     }
 }

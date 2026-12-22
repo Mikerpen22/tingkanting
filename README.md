@@ -37,11 +37,11 @@ To run it on your own phone, use your own bundle IDs, app group and team in `pro
 | Data | Source | How often |
 | :--- | :--- | :--- |
 | Reports, losses and true stories | [165 打詐儀錶板](https://165dashboard.tw/), 內政部警政署 | When the app opens |
-| Scam websites | 內政部警政署: [遭停止解析涉詐網站](https://data.gov.tw/dataset/176455) and [假投資(博弈)網站](https://data.gov.tw/dataset/160055) | Every day |
-| Company incidents | 金融監督管理委員會證券期貨局: [上市](https://data.gov.tw/dataset/18415) and [上櫃公司每日重大訊息](https://data.gov.tw/dataset/18418) | Every 3 hours |
+| Scam websites | 內政部警政署: [遭停止解析涉詐網站](https://data.gov.tw/dataset/176455) and [假投資(博弈)網站](https://data.gov.tw/dataset/160055) | Checked every morning. The police add to it about once a month |
+| Company incidents | 金融監督管理委員會證券期貨局: [上市](https://data.gov.tw/dataset/18415) and [上櫃公司每日重大訊息](https://data.gov.tw/dataset/18418) | Every morning |
 | Other companies' incidents | News, checked by a person, with the source linked | A list to check arrives every morning |
 
-`Hosted/` builds the public copy on GitHub Pages. Pushing a change there publishes it to phones.
+`Hosted/` builds the public copy on GitHub Pages, with a mirror on jsDelivr. Pushing a change there publishes it to phones.
 
 停看聽 is not a government app and has no connection to the police or any bank. If you are being scammed right now, call 110 or 165.
 

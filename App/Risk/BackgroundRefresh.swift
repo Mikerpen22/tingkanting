@@ -5,7 +5,6 @@ import ScamKit
 /// Checks for breaches and newly blocked domains a few times a day.
 enum BackgroundRefresh {
     static let id = "com.mikerpen22.tingkanting.refresh"
-    private static let day: TimeInterval = 24 * 3600
 
     static func schedule() {
         let request = BGAppRefreshTaskRequest(identifier: id)
@@ -16,21 +15,16 @@ enum BackgroundRefresh {
 
     static func run() async {
         schedule()
-        await RiskStore.shared.refresh()
-        await refreshBlocklist()
+        await updateBlocklist(from: RiskStore.shared.refreshIfStale())
     }
 
-    /// Daily from our copy. If that has been failing for a week, from the police's own much larger files, on Wi-Fi.
-    static func refreshBlocklist() async {
-        guard let url = AppGroup.blocklistURL else { return }
-        let modified = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-        let age = modified.map { -$0.timeIntervalSinceNow } ?? .infinity
-        guard age > day else { return }
-        var list = try? await Feed.blocklist()
-        if list == nil, age > 7 * day { list = try? await Feed.blocklistFromPolice() }
-        let current = (try? Data(contentsOf: url)).map(Blocklist.init(data:)) ?? .bundled
-        // The police list only grows. A smaller one means it came back cut short, so the old one stays.
-        guard let list, list.count > current.count * 95 / 100 else { return }
-        try? Blocklist.bundled.adding(list).data.write(to: url, options: .atomic)
+    /// The police list changes about once a month, so it's downloaded only when our copy names a different one.
+    static func updateBlocklist(from feed: HostedFeed?) async {
+        let key = "blocklist"
+        guard let feed, let url = AppGroup.blocklistURL,
+              feed.blocklist != AppGroup.load(key, as: String.self) ?? Blocklist.bundledVersion,
+              let list = await Feed.blocklist(feed.blocklist),
+              (try? Blocklist.bundled.adding(list).data.write(to: url, options: .atomic)) != nil else { return }
+        AppGroup.save(feed.blocklist, as: key)
     }
 }
