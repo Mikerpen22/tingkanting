@@ -20,6 +20,7 @@ Run `Scripts/verify.sh` before you call a change done. It runs the detector's an
 - **Phone numbers and domains in `directory.json` must come from the organisation's own site.** Put that page in `sourceURL`. Leave `phone` null when you can't confirm it.
 - **Data we host can never make the app trust something.** Official numbers and domains ship inside the app. `Hosted/` may add scam sites and correct what we say about companies.
 - **Pushing `Hosted/` publishes to real phones.** Get the owner's OK first. Old app versions must still be able to read `feed.json`.
+- **Steps in another app are shown, not listed.** Use `HowTo`, with labels copied from Apple's own page. The support page's clip, `Hosted/site/filter.mp4`, is a recording of `FilterDemo`, so record it again when the demo changes.
 - **UI copy is Traditional Chinese as spoken in Taiwan**, short enough to read aloud.
 - **The picture is the control.** A choice is a `Tile` with a picture and two to five characters. The full sentence appears after a tap, at accessibility text sizes, and to VoiceOver. Don't add captions or explainer text to a screen. New signs, situations and losses need a `short` and a `picture` in `Pictures.swift`.
 - **A chosen colour never looks like an answer.** `Paint` colours the calm hand, the buttons and the switches. Verdicts and calls set their own red, amber, green or ink. A new colour must stay clear of all three for people with colour blindness too, which is why pink and brown aren't on the list.

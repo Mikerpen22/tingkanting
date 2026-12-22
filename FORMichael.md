@@ -134,7 +134,7 @@ The detector was already fast, so we left it alone. The two real problems were e
 | `…/Text`, `…/Links` | Cleaning, phrase rules, link checks, the organisation directory, the blocklist |
 | `…/Situations` | Checklists for calls and situations, and the rescue steps |
 | `…/Risk` | Reading the police numbers and company filings |
-| `App` | The four tabs, one folder per feature: `Check`, `Rescue`, `Risk`, `Family`, `Settings`. `Siri` holds the doors outside the app |
+| `App` | The four tabs, one folder per feature: `Check`, `Rescue`, `Risk`, `Family`, `Settings`. `HowTo` plays the demos. `Siri` holds the doors outside the app |
 | `Shared` | What the app and its extensions both draw: the hand, the picture tiles and the verdict screen |
 | `Extensions` | Share sheet, SMS filter, widget |
 | `Hosted` | The data job, the morning news list, the support page and the privacy policy |
@@ -206,6 +206,12 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 **Look at the real thing.** The screenshots caught what the tests couldn't: the paste button went blank at the largest text size, the most urgent choice hid behind the tab bar on an iPhone SE, and the passphrase field vanished into glass.
 
 **Check your memory against the source.** Our steps for turning on the SMS filter were for an older iOS. Apple's support page had the current path. An 80-year-old would have been lost at step two.
+
+**Don't describe a tap. Do it.** The filter's setup was five lines of text about buttons in another app, for people who may not know what a "button in the corner" is. Now a small drawn phone plays it, and the app's own hand presses each spot. Only the thing to find is drawn in full. The rest is grey, the way a good teacher covers the other lines with a ruler. Building it also turned up a dead end next door: with nothing copied, the big 貼上 button was grey and said nothing. That's exactly where a person who can't copy ends up, so the lesson plays there, and turns into the button once there's something to paste. The same parts then made a third demo, for deleting a profile a scammer had someone install. That step used to be a settings path in a sentence, read by someone in a panic.
+
+**The nicest part was in the way.** Tapping the demo moves it along, and the hand is what people tap. But everywhere else the hand gives a high five when you touch it, so here it swallowed the tap and the demo sat still. We never noticed, because we kept tapping beside it. A reviewer with fresh eyes found it in the code.
+
+**The helpful shortcut wasn't.** We added a button that opens 訊息 for you. On the simulator it opened a blank new message with the keyboard up, one screen past where the steps begin. Pressing it once told us what the documentation hadn't. It's gone, and the demo starts at the icon.
 
 **Test from where the work will run.** The data job passed on a Mac in Taipei and failed on GitHub's machines, because the police dashboard refuses visitors from abroad. That told us something more important: Apple's reviewers would have seen an empty screen. So the app now ships with a dated snapshot, and says when it can't update.
 
