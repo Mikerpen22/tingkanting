@@ -27,7 +27,15 @@ Every phone reads `feed.json`, so apps already installed must be able to read ea
 
 ## When it runs
 
-`refresh.yml` runs `build.py` at 05:37, 09:37 and 13:37 in Taiwan, and whenever a change here reaches `main`. The exchanges publish once a day at about 05:00. The later runs are second chances. A run publishes only if something changed. Then `check.py` fetches the files from both networks, as a phone would. GitHub emails the owner if any step fails.
+`refresh.yml` runs `build.py` about every 4 hours, and whenever a change here reaches `main`. A run publishes only if something changed. Then `check.py` fetches the files from both networks, as a phone would. If any of that fails, the job opens an issue called 資料更新失敗, at most one a day.
+
+Each run books the next one. Its last job, `again`, sits in the `refresh-delay` environment, whose wait timer holds it for 240 minutes. The timer is a repository setting, so a copy of this repository needs it too:
+
+```sh
+echo '{"wait_timer":240}' | gh api -X PUT repos/OWNER/REPO/environments/refresh-delay --input -
+```
+
+Cancelling a waiting run breaks the chain. Start `refresh.yml` by hand to restart it. The `schedule` in the file is a spare that restarts it too, but GitHub runs those hours late and skips many.
 
 ## If someone floods it
 
@@ -35,7 +43,7 @@ There's no server, database or login to attack. The files sit on two separate ne
 
 ## Every morning
 
-`news.py` opens an issue with yesterday's headlines about breaches, because a company that isn't listed on an exchange files nothing. Read the article. If a company that people here use confirmed it, add it to `curated/breaches.json` with the source, and close the issue. Nothing from the news reaches phones by itself.
+The first run after midnight opens an issue with the past day's headlines about breaches, from `news.py`, because a company that isn't listed on an exchange files nothing. Read the article. If a company that people here use confirmed it, add it to `curated/breaches.json` with the source, and close the issue. Nothing from the news reaches phones by itself.
 
 ## Correct something
 

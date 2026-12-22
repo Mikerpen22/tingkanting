@@ -1,7 +1,7 @@
 name: Refresh
 on:
-  # Only a spare. GitHub's timer runs hours late and skips about half its turns, so the job "again" is what keeps the data fresh.
-  schedule: [{ cron: "37 21,1,5 * * *" }]
+  # Only a spare, for when the chain of runs breaks. GitHub's timer runs hours late and skips about half its turns, so it gets many.
+  schedule: [{ cron: "37 */2 * * *" }]
   workflow_dispatch:
   push:
     branches: [main]
@@ -52,16 +52,37 @@ jobs:
     concurrency: { group: news }
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Google sometimes turns GitHub away. The next run tries again.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # One list a day. The headlines go through a file, so text from the web never becomes part of a command.
+      # One list a day, and only our own count, since anyone can open an issue. The headlines go through a file, so text from the web never becomes part of a command.
       - run: |
           title="可能的資安事件 $(TZ=Asia/Taipei date +%F)"
-          titles=$(gh issue list --state all --limit 10 --json title --jq '.[].title')
+          titles=$(gh issue list --state all --limit 100 --json title,author --jq '.[] | select(.author.login == "app/github-actions").title')
           if grep -qxF "$title" <<< "$titles"; then echo "Already listed today"; exit; fi
           python3 Hosted/news.py > headlines.md
           if [ -s headlines.md ]; then gh issue create --title "$title" --body-file headlines.md; fi
         env: { GH_TOKEN: "${{ github.token }}" }
+
+  # GitHub emails whoever started a run, and here that is a bot. An issue reaches the owner instead, once a day.
+  alarm:
+    needs: refresh
+    if: "!cancelled() && needs.refresh.result != 'success'"
+    permissions: { issues: write }
+    concurrency: { group: alarm }
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          title="資料更新失敗 $(TZ=Asia/Taipei date +%F)"
+          titles=$(gh issue list --state all --limit 100 --json title,author --jq '.[] | select(.author.login == "app/github-actions").title')
+          if grep -qxF "$title" <<< "$titles"; then echo "Already reported today"; exit; fi
+          gh issue create --title "$title" --body "$RUN"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
   # Each run books the next one. The environment has a wait timer of 4 hours, which holds this job without using a machine.
   again:
@@ -77,5 +98,5 @@ jobs:
       # GitHub invents a missing environment, without a wait timer. In a fork this would then start itself nonstop.
       - run: |
           wait=$(gh api "repos/$GH_REPO/environments/refresh-delay" --jq '[.protection_rules[].wait_timer // 0] | add // 0')
-          if [ "$wait" -gt 0 ]; then gh workflow run refresh.yml; else echo "::warning::refresh-delay has no wait timer, so the next refresh isn't booked"; fi
+          if [ "$wait" -gt 0 ]; then gh workflow run refresh.yml; else echo "::error::refresh-delay has no wait timer, so the next refresh isn't booked"; exit 1; fi
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }

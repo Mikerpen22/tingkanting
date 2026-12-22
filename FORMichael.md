@@ -83,7 +83,7 @@ You can't knock over a server that doesn't exist. There's no database, no login,
 
 Two companies hand them out. GitHub Pages serves the feed. jsDelivr, a free network for open-source files that runs on Cloudflare and Fastly, serves the big list. Each is the other's backup. If both go down, the app keeps the list it has and asks the exchanges itself, and checking a message never needed the internet at all.
 
-The job runs at 05:37, 09:37 and 13:37 Taiwan time. The exchanges publish yesterday's filings once a day, at about 05:00, so the first run catches them and the others are second chances. It publishes only when something changed. Then it fetches the files back from both networks, as a phone would, and GitHub emails you if that fails.
+The job runs about every 4 hours, and each run books the next one before it leaves, like a dentist's receptionist. The exchanges publish yesterday's filings once a day, at about 05:00, so one of the morning runs catches them. It publishes only when something changed. Then it fetches the files back from both networks, as a phone would. If anything fails, it opens an issue called 資料更新失敗.
 
 The list's file name is the fingerprint of its contents (SHA-256). A phone compares names and downloads only when it sees a new one. If the bytes don't match the name, it throws them away and tries the other network.
 
@@ -138,7 +138,7 @@ The detector was already fast, so we left it alone. The two real problems were e
 | `Shared` | What the app and its extensions both draw: the hand, the picture tiles and the verdict screen |
 | `Extensions` | Share sheet, SMS filter, widget |
 | `Hosted` | The data job, the morning news list, the support page and the privacy policy |
-| `.github` | The schedules that run them, and the checks on every push |
+| `.github` | The job that runs them and books its next turn, and the checks on every push |
 | `Design` | How the character was chosen |
 | `Store` | The App Store listing, the notes for Apple's reviewers, and the code that draws the store images from real screens |
 | `Scripts` | Verify, build, run, refresh the bundled data, and draw the icon |
@@ -243,6 +243,8 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 
 **Check the clock before you wind it.** The data job was set to run every three hours, and the docs said so. When we finally looked, the schedule hadn't run even once: every update had come from our own pushes. And three hours was the wrong number anyway. The exchanges publish once a day, the police list changes once a month. Ask how often the source changes before you decide how often to look.
 
+**A timer that works elsewhere may not work either.** We blamed the silence on the repository being new, because another repository's timer "worked". Then we counted. Over a month it had been due 130 times and had run 60, usually more than two hours late, and once with a gap of 29 hours. GitHub promises to try, not to be on time. So the job no longer waits to be called: it books its own next turn, with a wait timer that holds a job without using a machine. The old timer stays as a spare. Fixing the clock also broke the alarm, because GitHub emails whoever started a run, and now a robot does. When you change who does something, ask who used to hear about it.
+
 **Your backup plan can be someone else's outage.** If our copy failed for a week, every phone would download 15 MB straight from the police. It looked like resilience. With enough phones it was an attack on a government server, with our name on it. When we broke the copy on purpose, an old build did exactly that on first launch, 12 MB. The best fix was deleting it.
 
 **Name a file by its contents and most cache problems go away.** We planned to tell the mirror to forget old files. Testing showed that it doesn't listen, and once it even brought an old one back. A file whose name changes with its contents is never stale.
@@ -260,7 +262,7 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 - **Ten organisations have no phone number**, because none could be confirmed on an official page. The app offers 165 for those.
 - **Nobody has test-dialled the numbers.** Do that before release.
 - **Siri AI, Visual Intelligence and the spoken phrases haven't been tried on a real iPhone.** They compile, and the parts a simulator can run work. Try each one once.
-- **GitHub emails the owner when the data job fails.** One source failing keeps its last good part, so a single failure isn't urgent. GitHub may also start a scheduled job late or skip it. That's why there are three a morning, and why phones ask the exchanges themselves when the copy is behind.
+- **An issue called 資料更新失敗 means that the data job failed.** One source failing keeps its last good part, so a single failure isn't urgent. Several days in a row are. If the job stops running altogether, nothing raises an alarm. Phones ask the exchanges themselves when the copy is behind, but the scam-site list and our corrections would wait. Start `refresh.yml` by hand to restart it.
 - **Installed apps read `feed.json` forever.** You can add to it. You can't rename things in it, or use an `exposed` value that older versions don't know.
 - **The rescue steps need a yearly check.** Older police pages say banks hold money for 24 hours. The current rule says 48.
 
