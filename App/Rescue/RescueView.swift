@@ -104,6 +104,7 @@ private struct RescueActionButton: View {
     @Binding var isPickingBank: Bool
 
     @Environment(\.openURL) private var openURL
+    @State private var isShowingHow = false
 
     var body: some View {
         switch action {
@@ -124,6 +125,15 @@ private struct RescueActionButton: View {
                 .buttonStyle(.bigSecondary)
         case .open(let url):
             Button("看 165 的說明", systemImage: "safari.fill") { openURL(url) }.buttonStyle(.bigSecondary)
+        case .removeProfile:
+            Button("看怎麼刪描述檔", systemImage: "play.fill") { isShowingHow = true }
+                .buttonStyle(.bigSecondary)
+                .sheet(isPresented: $isShowingHow) {
+                    HowToSheet(title: "刪掉描述檔") {
+                        ProfileDemo()
+                        Text("沒看到描述檔，就不用刪。").font(.title3)
+                    }
+                }
         }
     }
 }

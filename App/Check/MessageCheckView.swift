@@ -8,6 +8,10 @@ struct MessageCheckView: View {
     private let onAlreadyPaid: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var canPaste = Self.hasText
+    @State private var copies = UIPasteboard.general.changeCount
+    @State private var asksHow = false
     @State private var phase: CheckPhase
     @State private var typed = ""
     @State private var isWriting = false
@@ -22,7 +26,7 @@ struct MessageCheckView: View {
     }
 
     var body: some View {
-        CheckScreen(phase: phase, typed: typed, onAlreadyPaid: onAlreadyPaid) { input }
+        CheckScreen(phase: phase, typed: typed, showsHand: !isShowingHow, onAlreadyPaid: onAlreadyPaid) { input }
             // Above the keyboard, which would otherwise cover it.
             .buttonBar {
                 if case .asking = phase, !typed.isEmpty {
@@ -32,6 +36,12 @@ struct MessageCheckView: View {
             }
             .animation(.snappy, value: typed.isEmpty)
             .animation(.snappy, value: isWriting)
+            .animation(.snappy, value: isShowingHow)
+            // Back from copying it. Someone who only went to look again keeps the demo.
+            .onChange(of: scenePhase) {
+                guard copies != UIPasteboard.general.changeCount else { return }
+                (copies, canPaste, asksHow) = (UIPasteboard.general.changeCount, Self.hasText, false)
+            }
             .photosPicker(isPresented: $isPickingPhoto, selection: $photo, matching: .any(of: [.screenshots, .images]))
             // Coming back from the next screen starts the task again.
             .task { if let given, case .looking = phase { await check(given) } }
@@ -40,6 +50,12 @@ struct MessageCheckView: View {
                 Task { await read(item) }
             }
     }
+
+    /// This only asks whether there's text. It doesn't read it, so iOS has nothing to ask the person.
+    private static var hasText: Bool { UIPasteboard.general.hasStrings || UIPasteboard.general.hasURLs }
+
+    /// With nothing to paste, the paste button would be dead. How to copy goes there instead.
+    private var isShowingHow: Bool { if case .asking = phase { (!canPaste || asksHow) && !isWriting } else { false } }
 
     @ViewBuilder private var input: some View {
         if case .asking = phase {
@@ -54,12 +70,21 @@ struct MessageCheckView: View {
                     .onChange(of: isTyping) { if !isTyping, typed.isEmpty { isWriting = false } }
             } else {
                 VStack(spacing: 12) {
-                    PasteControl { text in Task { await check(text) } }
+                    if isShowingHow {
+                        CopyDemo().padding(.bottom, 20)
+                    } else {
+                        PasteControl { text in Task { await check(text) } }
+                    }
                     TileGrid(columns: 2) {
                         Button { isPickingPhoto = true } label: { Tile(short: "截圖") { Symbol("photo.fill") } }
                         Button { isWriting = true } label: { Tile(short: "自己打") { Symbol("keyboard.fill") } }
                     }
                     .buttonStyle(TileButtonStyle())
+                    if !isShowingHow {
+                        Button { asksHow = true } label: {
+                            Text("怎麼拷貝？").font(.title3.weight(.medium)).frame(maxWidth: .infinity, minHeight: 48).contentShape(.rect)
+                        }
+                    }
                 }
             }
         }

@@ -11,17 +11,22 @@ struct PalmHeader: View {
     var beat = 0
     var cheers = 0
     var height = 124.0
+    /// Not while the hand is busy further down.
+    var showsHand = true
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 14) {
-            PalmView(pose: pose, beat: beat, cheers: cheers)
-                .containerRelativeFrame(.vertical) { available, _ in
-                    // Large text and short phones (iPhone SE) need the room more than the picture does. The floor keeps it
-                    // from shrinking when the keyboard comes up.
-                    min(height, typeSize.isAccessibilitySize ? 84 : max(124, available * 0.21))
-                }
+            if showsHand {
+                PalmView(pose: pose, beat: beat, cheers: cheers)
+                    .containerRelativeFrame(.vertical) { available, _ in
+                        // Large text and short phones (iPhone SE) need the room more than the picture does. The floor keeps it
+                        // from shrinking when the keyboard comes up.
+                        min(height, typeSize.isAccessibilitySize ? 84 : max(124, available * 0.21))
+                    }
+                    .transition(.scale(scale: 0.3).combined(with: .opacity))
+            }
             VStack(spacing: 8) {
                 // Old and new words share a place, so nothing jumps while they swap.
                 ZStack {
@@ -51,7 +56,7 @@ struct PalmHeader: View {
 
 extension AnyTransition {
     /// The old words are gone before the new ones land.
-    fileprivate static var said: AnyTransition {
+    static var said: AnyTransition {
         .asymmetric(
             insertion: .scale(scale: 0.8).animation(.spring(duration: 0.36, bounce: 0.42))
                 .combined(with: .opacity.animation(.easeOut(duration: 0.08).delay(0.04))),

@@ -131,13 +131,13 @@ private struct PressableStyle: ButtonStyle {
 }
 
 /// The corner iOS cuts on the Home Screen, at any size.
-private struct IconMask: Shape {
+struct IconMask: Shape {
     func path(in rect: CGRect) -> Path { RoundedRectangle(cornerRadius: rect.width * 0.25, style: .continuous).path(in: rect) }
 }
 
 @MainActor
 extension AppIcon {
-    fileprivate static var current: AppIcon { UIApplication.shared.alternateIconName.flatMap(AppIcon.init(rawValue:)) ?? .palm }
+    static var current: AppIcon { UIApplication.shared.alternateIconName.flatMap(AppIcon.init(rawValue:)) ?? .palm }
 
     /// iOS tells the person itself once it's done.
     fileprivate func use() async { try? await UIApplication.shared.setAlternateIconName(self == .palm ? nil : rawValue) }

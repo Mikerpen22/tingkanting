@@ -13,6 +13,7 @@ enum CheckPhase {
 struct CheckScreen<Input: View>: View {
     let phase: CheckPhase
     var typed = ""
+    var showsHand = true
     /// Nil in the share extension, which can't open the rescue steps itself.
     var onAlreadyPaid: (() -> Void)?
     @ViewBuilder let input: Input
@@ -95,7 +96,8 @@ struct CheckScreen<Input: View>: View {
             detail: assessment.map { typeSize.isAccessibilitySize ? $0.advice : $0.caveat } ?? question?.detail,
             tint: assessment?.verdict.tint ?? Color(.ink),
             isAnswer: assessment.map { $0.verdict != .nothingFound } ?? false,
-            beat: speaker.words + heard.count
+            beat: speaker.words + heard.count,
+            showsHand: showsHand
         )
     }
 

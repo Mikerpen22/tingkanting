@@ -73,7 +73,7 @@ public enum Loss: String, CaseIterable, Codable, Identifiable, Sendable {
             .init("用別支手機打給銀行", "請他們先停用網路銀行。", .callBank),
             .init("用別支手機打 165", "告訴警察裝了什麼，誰叫你裝的。", .call("165")),
             .init("把證據拍下來", "用別支手機，拍下那個 App、對話和網址。"),
-            .init("拍好了，再刪掉那個 App", "再到「設定、一般、VPN 與裝置管理」，刪掉不認識的描述檔。"),
+            .init("拍好了，再刪掉那個 App", "還有不認識的「描述檔」，也要刪掉。", .removeProfile),
         ]
         case .intimatePhoto: [
             .init("不要付錢，不要刪對話", "付了，他只會要更多。對話是證據。"),
@@ -94,6 +94,8 @@ public struct RescueStep: Hashable, Sendable {
         case callBank
         case findPolice
         case open(URL)
+        /// Only the person can, in 設定.
+        case removeProfile
     }
 
     public let title: String
