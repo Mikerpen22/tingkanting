@@ -60,6 +60,7 @@ private struct ShareView: View {
     var body: some View {
         NavigationStack {
             CheckScreen(phase: phase) { EmptyView() }
+                .chosenPaint()
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("關閉", systemImage: "xmark", action: onClose) } }
         }
         .task {

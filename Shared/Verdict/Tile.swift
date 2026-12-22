@@ -41,17 +41,17 @@ struct Tile<Picture: View>: View {
 /// Soft until it's picked. Then colour spreads out from under the finger, and says how bad it is.
 struct TileButtonStyle: ButtonStyle {
     var picked: PalmPose.Dye?
-    var accent = Color(.action)
+    var accent = AnyShapeStyle(.tint)
     var onPress: (Bool) -> Void = { _ in }
 
     func makeBody(configuration: Configuration) -> some View {
         let words = picked == nil ? Color(.ink) : picked == .wait ? PalmEye.ink : .white
         configuration.label
-            .foregroundStyle(words, picked == nil ? accent : words)
+            .foregroundStyle(words, picked == nil ? accent : AnyShapeStyle(words))
             .background {
                 ZStack {
                     Color(.soft)
-                    if let picked { RoundedRectangle(cornerRadius: 26).fill(picked.gradient).transition(.scale(scale: 0.3).combined(with: .opacity)) }
+                    if let picked { RoundedRectangle(cornerRadius: 26).fill(picked).transition(.scale(scale: 0.3).combined(with: .opacity)) }
                 }
                 .clipShape(.rect(cornerRadius: 26))
             }

@@ -18,12 +18,12 @@ struct ActionButtonStyle: ButtonStyle {
             .pressed(configuration.isPressed)
     }
 
-    private var background: Color {
+    private var background: AnyShapeStyle {
         switch kind {
-        case .call: Color(.official)
-        case .primary: Color(.action)
-        case .confirm: Color(.ink)
-        case .secondary: Color(.soft)
+        case .call: AnyShapeStyle(Color(.official))
+        case .primary: AnyShapeStyle(.tint)
+        case .confirm: AnyShapeStyle(Color(.ink))
+        case .secondary: AnyShapeStyle(Color(.soft))
         }
     }
 }

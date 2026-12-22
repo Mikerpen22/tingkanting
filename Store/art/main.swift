@@ -29,7 +29,7 @@ for (name, width, height) in [("6.9", 1320, 2868), ("6.3", 1206, 2622)] {
 
 try save(Header(), width: 3840, height: 1646, to: output.appending(path: "header.png"))
 
-/// All six in a row for the README, on a clear background so it suits GitHub's light and dark pages.
+/// All of them in a row for the README, on a clear background so it suits GitHub's light and dark pages.
 let row = HStack(spacing: 28) {
     ForEach(Panel.allCases, id: \.self) { $0.body.clipShape(.rect(cornerRadius: 52, style: .continuous)) }
 }

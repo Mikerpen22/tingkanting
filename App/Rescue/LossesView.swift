@@ -18,7 +18,7 @@ struct LossesView: View {
                         } label: {
                             Tile(short: tile.loss.short, full: tile.loss.title, note: tile.note) { Symbol(tile.loss.picture) }
                         }
-                        .buttonStyle(TileButtonStyle(picked: tile.note == nil ? nil : .help, accent: Color(.official)))
+                        .buttonStyle(TileButtonStyle(picked: tile.note == nil ? nil : .help, accent: AnyShapeStyle(Color(.official))))
                         .rises(index)
                     }
                 }

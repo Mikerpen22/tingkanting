@@ -28,7 +28,6 @@ struct CompanyPicker: View {
                         }
                     ))
                     .font(.title3)
-                    .tint(Color(.action))
                     .padding(.vertical, 6)
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)

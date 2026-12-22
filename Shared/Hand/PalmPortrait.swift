@@ -17,6 +17,6 @@ struct PalmPortrait<Fill: ShapeStyle>: View {
     }
 }
 
-extension PalmPortrait where Fill == LinearGradient {
-    init(pose: PalmPose) { self.init(open: pose.open, gaze: pose.gaze, fill: pose.dye.gradient) }
+extension PalmPortrait where Fill == PalmPose.Dye {
+    init(pose: PalmPose) { self.init(open: pose.open, gaze: pose.gaze, fill: pose.dye) }
 }

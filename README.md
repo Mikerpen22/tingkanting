@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/hero.png" alt="停看聽：這是詐騙嗎？簡訊怪怪的，貼上來。他說什麼，就點什麼。被騙了，一步一步來。騙子最近怎麼騙？不確定，先問親友。"></p>
+<p align="center"><img src="docs/hero.png" alt="停看聽：這是詐騙嗎？簡訊怪怪的，貼上來。他說什麼，就點什麼。被騙了，一步一步來。騙子最近怎麼騙？不確定，先問親友。換個顏色，換個圖示。"></p>
 
 # 停看聽
 
@@ -11,6 +11,7 @@ An iPhone app that helps anyone in Taiwan, 阿公阿嬤 included, find out wheth
 - **Already paid.** One step at a time for each kind of loss, and it remembers where you stopped.
 - **The risk today.** How many people reported a scam, true stories, and which companies were breached. It's updated every day.
 - **SMS filter.** Texts with a known scam link go to Junk.
+- **Your colour and icon.** Four colours and six icons, 珍珠奶茶 and 藍白拖 among them.
 - **Siri, Spotlight and Shortcuts.** Search the phone for 安全帳戶 and the answer is there. Visual Intelligence and Siri AI (iOS 27.3) are supported on iPhones with Apple Intelligence, but nobody has tried those two on a real phone yet.
 
 **It never says that something is safe.** It can recognise a scam. It can't tell that a message is honest. On a fresh set of 200 test messages it flagged 88% of the scams and wrongly flagged 4% of the honest ones. [FORMichael.md](FORMichael.md) explains how it works, how that was measured, and what went wrong along the way.
@@ -36,8 +37,8 @@ To run it on your own phone, use your own bundle IDs, app group and team in `pro
 | Data | Source | How often |
 | :--- | :--- | :--- |
 | Reports, losses and true stories | [165 打詐儀錶板](https://165dashboard.tw/), 內政部警政署 | When the app opens |
-| Scam websites | Police lists on [data.gov.tw](https://data.gov.tw/) | Every day |
-| Company incidents | Filings at [TWSE](https://openapi.twse.com.tw/) and [TPEx](https://www.tpex.org.tw/) | Every 3 hours |
+| Scam websites | 內政部警政署: [遭停止解析涉詐網站](https://data.gov.tw/dataset/176455) and [假投資(博弈)網站](https://data.gov.tw/dataset/160055) | Every day |
+| Company incidents | 金融監督管理委員會證券期貨局: [上市](https://data.gov.tw/dataset/18415) and [上櫃公司每日重大訊息](https://data.gov.tw/dataset/18418) | Every 3 hours |
 | Other companies' incidents | News, checked by a person, with the source linked | A list to check arrives every morning |
 
 `Hosted/` builds the public copy on GitHub Pages. Pushing a change there publishes it to phones.
@@ -46,4 +47,8 @@ To run it on your own phone, use your own bundle IDs, app group and team in `pro
 
 ## License
 
-[MIT](LICENSE). The data belongs to its sources and follows their terms.
+[MIT](LICENSE) for the code. The data belongs to its sources and follows their terms.
+
+The four datasets from data.gov.tw are used under Taiwan's [Open Government Data License](https://data.gov.tw/license), which asks for this notice:
+
+> 內政部警政署 2026「165反詐騙諮詢專線_遭停止解析涉詐網站」「165反詐騙諮詢專線_假投資(博弈)網站」，金融監督管理委員會證券期貨局 2026「上市公司每日重大訊息」「上櫃公司每日重大訊息」。此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。政府資料開放授權條款：https://data.gov.tw/license

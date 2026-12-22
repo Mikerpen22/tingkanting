@@ -15,7 +15,7 @@ struct PeopleField: View {
 
     var body: some View {
         Crowd(people: people, across: Self.across, arrived: reduceMotion ? 1 : arrived, ripple: ripple, touch: touch)
-            .fill(PalmPose.Dye.ocean.gradient)
+            .fill(PalmPose.Dye.calm)
             // Drawn by the GPU. The CPU needed the main thread for most of every frame. The padding is room to fall from.
             .padding(Self.headroom)
             .drawingGroup()

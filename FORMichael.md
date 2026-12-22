@@ -31,6 +31,10 @@ The rest follows one rule: **show it first, say it when asked.** Home is four ch
 
 There's a practical reason too. A frightened 80-year-old on the phone doesn't read a list of eleven sentences. They can find the picture of a bank card.
 
+**You can dress it up.** The settings tab opens on four hands: the one you're wearing is awake, and the other three are asleep until you tap them. The colour follows you to the widget, the share sheet and the Siri card. Under them are six Home Screen icons: the hand waving, and the same hand as 珍珠奶茶, 台灣黑熊, a pineapple, an 阿嬤 with a fresh perm and a 藍白拖.
+
+One thing you can't choose is the colour of an answer. Red, amber and green belong to verdicts and calls, so the colours on offer had to stay clear of them. We wanted a pink one. To someone with red-green colour blindness, that pink sat too close to the red of 「這是詐騙」, and brown was worse. Both went. The four that stayed are blue, sky, violet and orchid.
+
 At the largest text sizes the pictures turn into rows with the whole sentence, because people who need big text need the words. VoiceOver always reads the whole sentence. With Reduce Motion on, things fade instead of moving.
 
 ## How it works
@@ -110,7 +114,7 @@ The detector was already fast, so we left it alone. The two real problems were e
 | `…/Text`, `…/Links` | Cleaning, phrase rules, link checks, the organisation directory, the blocklist |
 | `…/Situations` | Checklists for calls and situations, and the rescue steps |
 | `…/Risk` | Reading the police numbers and company filings |
-| `App` | The three tabs, one folder per feature: `Check`, `Rescue`, `Risk`, `Family`. `Siri` holds the doors outside the app |
+| `App` | The four tabs, one folder per feature: `Check`, `Rescue`, `Risk`, `Family`, `Settings`. `Siri` holds the doors outside the app |
 | `Shared` | What the app and its extensions both draw: the hand, the picture tiles and the verdict screen |
 | `Extensions` | Share sheet, SMS filter, widget |
 | `Hosted` | The data job, the morning news list, the support page and the privacy policy |
@@ -123,8 +127,8 @@ The detector was already fast, so we left it alone. The two real problems were e
 
 - **SwiftUI on iOS 26, no third-party packages.** Apple's own frameworks cover text recognition, speech, widgets and SMS filtering. For an app that handles people's private messages, fewer strangers' code is a feature.
 - **Rules, not an AI model.** We tested Apple's on-device model first. It caught 40 of 120 scams and refused to answer 30 times. Rules caught more, run instantly on any phone, work offline, and can say *why*. "Because it asked for your code" teaches something. "The model said so" doesn't.
-- **XcodeGen.** The project file is generated from 109 readable lines of `project.yml`.
-- **The hand is drawn in code, not a video or an image.** `PalmShape` is five fingers, a palm and a bubble tail with a few numbers to pose them. The same code draws the app, the widget and the app icon, so they can't drift apart.
+- **XcodeGen.** The project file is generated from 113 readable lines of `project.yml`.
+- **The hand is drawn in code, not a video or an image.** `PalmShape` is five fingers, a palm and a bubble tail with a few numbers to pose them. The same code draws the app, the widget and all six app icons, so they can't drift apart.
 
 ## Choices worth knowing about
 
@@ -202,6 +206,10 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 **Words carry a family tree.** 問女兒 looked warm in the design and strange on anyone else's phone. When a label includes a person, picture the reader who doesn't have that person.
 
 **Time the work, not the clock.** A speed test failed when another project's tests had the Mac at full stretch. It now measures processor time.
+
+**Read the licence, not the word "open".** The police list and the company filings are open data, and we credited them with a friendly sentence and a link. The licence wants its own exact notice, and says that without it the permission was never given at all. The friendly sentence would have cost us the right to use the data that the app stands on. The notice now lives under 設定, on the support page and in the README.
+
+**One colour has more homes than you think.** Changing the button colour was the easy half. Then we went looking for the places that ignored it: the widget, the Siri card and the share sheet. Each one is drawn outside the app's own window, so none of them had heard. Open each door and look.
 
 **Beware of one saved copy.** The app cached a record about a bank, then ignored our corrected wording because the cache won. When you publish claims about real companies, make sure corrections can reach people.
 

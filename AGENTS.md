@@ -22,6 +22,9 @@ Run `Scripts/verify.sh` before you call a change done. It runs the detector's te
 - **Pushing `Hosted/` publishes to real phones.** Get the owner's OK first.
 - **UI copy is Traditional Chinese as spoken in Taiwan**, short enough to read aloud.
 - **The picture is the control.** A choice is a `Tile` with a picture and two to five characters. The full sentence appears after a tap, at accessibility text sizes, and to VoiceOver. Don't add captions or explainer text to a screen. New signs, situations and losses need a `short` and a `picture` in `Pictures.swift`.
+- **A chosen colour never looks like an answer.** `Paint` colours the calm hand, the buttons and the switches. Verdicts and calls set their own red, amber, green or ink. A new colour must stay clear of all three for people with colour blindness too, which is why pink and brown aren't on the list.
+- **A new icon needs three things:** a case in `AppIcon`, its name in `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES` in `project.yml`, and a run of `Scripts/render_icon.swift`. Don't change the main icon without the owner's OK.
+- **The open data notice stays in the app** (`SourcesView`), on the support page and in the README. Without it the licence counts as never granted. A new dataset goes on all three.
 - **iPhone only.** Set the device family on each target in `project.yml`. The project-wide setting loses to XcodeGen's preset.
 
 ## Siri, Spotlight and Shortcuts

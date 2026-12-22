@@ -1,6 +1,6 @@
-// Draws the three app icons from the shape the app uses:
-//   swiftc -swift-version 6 Shared/Hand/PalmShape.swift Shared/Hand/PalmPose.swift Shared/Hand/StillPalm.swift Scripts/render_icon.swift -o .build/render_icon
-//   .build/render_icon App/Assets.xcassets/AppIcon.appiconset
+// Draws the app icons from the shapes the app uses:
+//   swiftc -swift-version 6 -target arm64-apple-macos26.0 Shared/Hand/PalmShape.swift Shared/Hand/StillPalm.swift App/Settings/AppIcon.swift App/Settings/IconArt.swift Scripts/render_icon.swift -o .build/render_icon
+//   .build/render_icon App/Assets.xcassets
 import AppKit
 import SwiftUI
 
@@ -12,11 +12,20 @@ struct RenderIcon {
     )
 
     @MainActor static func main() throws {
-        let folder = URL(filePath: CommandLine.arguments[1])
+        let catalog = URL(filePath: CommandLine.arguments[1])
+        let folder = catalog.appending(path: "AppIcon.appiconset")
         // iOS puts its own dark background behind the dark icon, and colours the tinted one itself.
         try save(palm(Color.white, eyes: eyes).background(sky), isOpaque: true, to: folder.appending(path: "icon.png"))
         try save(palm(sky, eyes: .white), isOpaque: false, to: folder.appending(path: "icon-dark.png"))
         try save(palm(Color.white, eyes: Color(white: 0.2)).background(.black), isOpaque: true, to: folder.appending(path: "icon-tinted.png"))
+
+        // The others keep their own ground in the dark. The bear would vanish on iOS's.
+        for icon in AppIcon.allCases where icon != .palm {
+            let folder = catalog.appending(path: "\(icon.rawValue).appiconset")
+            try save(IconArt(icon: icon).frame(width: 1024), isOpaque: true, to: folder.appending(path: "icon.png"))
+            try save(IconArt(icon: icon, night: 0.45).frame(width: 1024), isOpaque: true, to: folder.appending(path: "icon-dark.png"))
+            try save(IconArt(icon: icon, night: 0.45).frame(width: 1024).grayscale(1), isOpaque: true, to: folder.appending(path: "icon-tinted.png"))
+        }
     }
 
     @MainActor private static func palm(_ fill: some ShapeStyle, eyes: Color) -> some View {

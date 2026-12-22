@@ -30,21 +30,21 @@ struct MoodView: View {
     @ViewBuilder private func character(_ unit: Double) -> some View {
         switch mood {
         case .reading:
-            PalmShape(open: 0).fill(PalmPose.Dye.ocean.gradient)
+            PalmShape(open: 0).fill(PalmPose.Dye.calm)
             eyes(CGPoint(x: -4, y: 7), y: 95, unit)
             Lines().stroke(.white, style: StrokeStyle(lineWidth: 8 * unit, lineCap: .round))
         case .ringing:
             ZStack {
-                Handset().fill(PalmPose.Dye.ocean.gradient)
+                Handset().fill(PalmPose.Dye.calm)
                 eyes(CGPoint(x: 2, y: 4), y: 82, unit)
             }
             .rotationEffect(.degrees(-11))
         case .doubting:
-            PalmShape(open: 0).fill(PalmPose.Dye.wait.gradient).scaleEffect(x: -1)
+            PalmShape(open: 0).fill(PalmPose.Dye.wait).scaleEffect(x: -1)
             eyes(CGPoint(x: -6, y: 2), y: 112, unit, left: 0.62)
             Brows().stroke(PalmEye.ink, style: StrokeStyle(lineWidth: 7 * unit, lineCap: .round))
         case .hurt:
-            PalmShape(open: 0).fill(PalmPose.Dye.help.gradient)
+            PalmShape(open: 0).fill(PalmPose.Dye.help)
             eyes(CGPoint(x: 1, y: -5), y: 116, unit)
             Plaster(unit: unit).rotationEffect(.degrees(-32)).position(x: 128 * unit, y: 66 * unit)
         }

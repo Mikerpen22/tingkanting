@@ -11,7 +11,7 @@ struct PasteControl: UIViewRepresentable {
     func makeUIView(context: Context) -> UIPasteControl {
         let configuration = UIPasteControl.Configuration()
         configuration.cornerStyle = .capsule
-        configuration.baseBackgroundColor = UIColor(resource: .action)
+        configuration.baseBackgroundColor = UIColor(resource: context.environment.paint.action)
         configuration.baseForegroundColor = UIColor(resource: .onFill)
         let control = UIPasteControl(configuration: configuration)
         control.target = context.coordinator

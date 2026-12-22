@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The six App Store images, in the order people see them. Each says one thing, and the screen in it is a real one.
+/// The App Store images, in the order people see them. Each says one thing, and the screen in it is a real one.
 enum Panel: String, CaseIterable {
-    case ask = "1-ask", message = "2-message", call = "3-call", rescue = "4-rescue", risk = "5-risk", friends = "6-friends"
+    case ask = "1-ask", message = "2-message", call = "3-call", rescue = "4-rescue", risk = "5-risk", friends = "6-friends", yours = "7-yours"
 
     var index: Int { Self.allCases.firstIndex(of: self)! }
 
@@ -14,6 +14,7 @@ enum Panel: String, CaseIterable {
         case .rescue: "rescue"
         case .risk: "risk"
         case .friends: "family"
+        case .yours: "settings"
         }
     }
 
@@ -21,7 +22,12 @@ enum Panel: String, CaseIterable {
     static let glow: [Color] = [
         (0.62, 0.84, 1), (0.52, 0.72, 1), (0.8, 0.74, 1), (1, 0.6, 0.6), (1, 0.75, 0.62), (1, 0.82, 0.52), (0.93, 0.93, 0.68),
         (0.55, 0.88, 0.7), (0.6, 0.88, 0.94), (0.58, 0.68, 1), (0.8, 0.75, 1), (1, 0.7, 0.82), (1, 0.8, 0.74),
+        (1, 0.87, 0.62), (1, 0.93, 0.76),
     ].map { Color(red: $0.0, green: $0.1, blue: $0.2) }
+
+    private func icon(_ icon: AppIcon, _ width: Double) -> some View {
+        IconArt(icon: icon).frame(width: width).clipShape(.rect(cornerRadius: width * 0.25, style: .continuous))
+    }
 
     @MainActor @ViewBuilder var body: some View {
         switch self {
@@ -49,8 +55,13 @@ enum Panel: String, CaseIterable {
             }
         case .friends:
             Poster(self, "不確定，\n先問親友") {
-                PalmPortrait(open: 0, gaze: CGPoint(x: 6, y: 2), fill: PalmPose.Dye.ocean.gradient).frame(width: 178).lifted().over(142, 126)
-                PalmPortrait(open: 0, gaze: CGPoint(x: 6, y: -2), fill: PalmPose.Dye.help.gradient).scaleEffect(x: -1).frame(width: 132).lifted().over(326, 154)
+                PalmPortrait(open: 0, gaze: CGPoint(x: 6, y: 2), fill: PalmPose.Dye.calm).frame(width: 178).lifted().over(142, 126)
+                PalmPortrait(open: 0, gaze: CGPoint(x: 6, y: -2), fill: PalmPose.Dye.help).scaleEffect(x: -1).frame(width: 132).lifted().over(326, 154)
+            }
+        case .yours:
+            Poster(self, "換個顏色，\n換個圖示") {
+                icon(.bear, 136).rotationEffect(.degrees(7)).lifted().over(374, 582)
+                icon(.grandma, 150).rotationEffect(.degrees(-5)).lifted().over(219, 742)
             }
         }
     }

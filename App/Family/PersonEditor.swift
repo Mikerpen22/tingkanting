@@ -14,7 +14,7 @@ struct PersonEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    Button("從聯絡人選") { isBrowsingContacts = true }.foregroundStyle(Color(.action))
+                    Button("從聯絡人選") { isBrowsingContacts = true }.foregroundStyle(.tint)
                     TextField("怎麼稱呼", text: $name, prompt: Text("怎麼稱呼").foregroundStyle(Color(.quiet)))
                     TextField("電話", text: $phone, prompt: Text("電話").foregroundStyle(Color(.quiet))).keyboardType(.phonePad).textContentType(.telephoneNumber)
                 }

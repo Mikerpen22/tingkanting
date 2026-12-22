@@ -5,7 +5,7 @@ import Observation
 final class Navigator {
     static let shared = Navigator()
 
-    enum Section: Hashable { case check, risk, family }
+    enum Section: Hashable { case check, risk, family, settings }
 
     var section = Section.check
     var checkPath: [CheckRoute] = []

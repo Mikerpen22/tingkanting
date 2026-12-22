@@ -76,7 +76,7 @@ struct RiskView: View {
                         .frame(width: 48, height: 48, alignment: .trailing)
                         .contentShape(.rect)
                 }
-                .foregroundStyle(Color(.action))
+                .foregroundStyle(.tint)
                 .accessibilityLabel("選你有在用的公司，出事時通知我")
             }
             ForEach(showsEveryBreach ? risk.breaches : Array(relevant)) { breach in

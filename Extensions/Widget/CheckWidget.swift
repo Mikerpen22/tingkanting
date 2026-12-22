@@ -26,6 +26,7 @@ private struct Provider: TimelineProvider {
 
 private struct CheckWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @AppStorage(Paint.key, store: AppGroup.defaults) private var paint = Paint.ocean
 
     var body: some View {
         switch family {
@@ -41,7 +42,7 @@ private struct CheckWidgetView: View {
                 Text("這是詐騙嗎？").font(.headline).foregroundStyle(.white).offset(x: 4)
             }
             .padding(.vertical, 16)
-            .containerBackground(PalmPose.Dye.ocean.gradient, for: .widget)
+            .containerBackground(PalmPose.Dye.gradient(paint.colors), for: .widget)
         }
     }
 }

@@ -26,7 +26,7 @@ struct PalmView: View {
         GeometryReader { proxy in
             let unit = min(proxy.size.width / PalmShape.box.width, proxy.size.height / PalmShape.box.height)
             ZStack {
-                PalmShape(open: now.open).fill((dye ?? pose.dye).gradient)
+                PalmShape(open: now.open).fill(dye ?? pose.dye)
                 ForEach([68.0, 100], id: \.self) { x in
                     eye(gaze: glance ?? now.gaze, unit: unit)
                         .position(x: x * unit, y: (110 + 5 * now.open) * unit)
@@ -76,7 +76,7 @@ struct PalmView: View {
     private func grin() {
         Task {
             // Nobody grins next to a scam.
-            eyes = [.ocean, .help].contains(pose.dye) ? .beaming : .shut
+            eyes = [.calm, .help].contains(pose.dye) ? .beaming : .shut
             try? await Task.sleep(for: .seconds(eyes == .beaming ? 0.8 : 0.12))
             guard pose != .done else { return }
             // Straight to open. A smile fading into eyes leaves a moment with neither.
@@ -180,7 +180,8 @@ private struct Hop {
     var height = 0.0
 }
 
-private struct Smile: Shape {
+/// An eye squeezed up in a grin. Upside down it's asleep.
+struct Smile: Shape {
     func path(in rect: CGRect) -> Path {
         Path {
             $0.move(to: CGPoint(x: rect.minX, y: rect.maxY))

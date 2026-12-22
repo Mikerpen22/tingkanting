@@ -144,7 +144,7 @@ private struct Reasons: View {
                 Button { withAnimation(.snappy) { showsAll = true } } label: {
                     Label("還有 \(reasons.count - 1) 個原因", systemImage: "chevron.down").frame(minHeight: 44)
                 }
-                .foregroundStyle(Color(.action))
+                .foregroundStyle(.tint)
             }
         }
         .font(.title3.weight(.medium))

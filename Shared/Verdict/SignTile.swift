@@ -20,7 +20,7 @@ struct SignTile: View {
         switch sign.strength {
         case .proof: .stop
         case .strong: .wait
-        case .weak: .ocean
+        case .weak: .calm
         }
     }
 }

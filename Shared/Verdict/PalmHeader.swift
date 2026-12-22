@@ -9,13 +9,14 @@ struct PalmHeader: View {
     /// Answers are said louder than questions.
     var isAnswer = false
     var beat = 0
+    var cheers = 0
     var height = 124.0
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 14) {
-            PalmView(pose: pose, beat: beat)
+            PalmView(pose: pose, beat: beat, cheers: cheers)
                 .containerRelativeFrame(.vertical) { available, _ in
                     // Large text and short phones (iPhone SE) need the room more than the picture does. The floor keeps it
                     // from shrinking when the keyboard comes up.

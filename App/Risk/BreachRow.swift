@@ -13,7 +13,7 @@ struct BreachRow: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(breach.company).font(.title2.weight(.semibold)).multilineTextAlignment(.leading)
-                        if isFollowed { Image(systemName: "bell.fill").foregroundStyle(Color(.action)) }
+                        if isFollowed { Image(systemName: "bell.fill").foregroundStyle(.tint) }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.down")
                             .fontWeight(.semibold)
@@ -47,7 +47,7 @@ struct BreachRow: View {
             Link(destination: breach.source) {
                 Text("\(breach.date.spokenDay)，\(breach.sourceName)").fontWeight(.medium).frame(minHeight: 44)
             }
-            .foregroundStyle(Color(.action))
+            .foregroundStyle(.tint)
         }
     }
 

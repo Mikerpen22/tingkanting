@@ -23,6 +23,7 @@ jobs:
             *) exit $found ;;
           esac
           cp -R Hosted/site/. public/
+          sed -i "s/{year}/$(TZ=Asia/Taipei date +%Y)/g" public/index.html
           failed=0
           python3 Hosted/build.py public/data || failed=1
           cd public

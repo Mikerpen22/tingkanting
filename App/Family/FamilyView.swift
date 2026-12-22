@@ -2,8 +2,6 @@ import ScamKit
 import SwiftUI
 
 struct FamilyView: View {
-    private static let site = URL(string: "https://mikerpen22.github.io/tingkanting/")!
-
     @Environment(FamilyStore.self) private var family
     @State private var isPickingPerson = false
     @State private var isEditingPassphrase = false
@@ -21,7 +19,6 @@ struct FamilyView: View {
                         Button { isShowingFilterGuide = true } label: { Tile(short: "擋詐騙簡訊") { Symbol("shield.lefthalf.filled") } }
                     }
                     .buttonStyle(TileButtonStyle())
-                    about
                 }
                 .padding(24)
             }
@@ -32,17 +29,6 @@ struct FamilyView: View {
             .sheet(isPresented: $isShowingFilterGuide) { FilterGuide() }
             .onChange(of: Navigator.shared.arrivals) { (isPickingPerson, isEditingPassphrase, isShowingFilterGuide) = (false, false, false) }
         }
-    }
-
-    private var about: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 28) {
-                Link(destination: Self.site) { Text("使用說明").frame(minHeight: 44) }
-                Link(destination: Self.site.appending(path: "privacy.html")) { Text("隱私權").frame(minHeight: 44) }
-            }
-            Text("停看聽不是政府的 app。")
-        }
-        .foregroundStyle(Color(.quiet))
     }
 
     @ViewBuilder private var person: some View {

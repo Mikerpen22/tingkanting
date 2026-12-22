@@ -92,6 +92,7 @@ struct ReadAloudButton: View {
             .fontWeight(.medium)
             .padding(.horizontal, 6)
         }
+        .tint(Color(.ink))
         .onDisappear { speaker.stop() }
         .onChange(of: text) { speaker.stop() }
     }

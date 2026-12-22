@@ -8,7 +8,7 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "2"
+    CURRENT_PROJECT_VERSION: "3"
     GENERATE_INFOPLIST_FILE: NO
 packages:
   ScamKit: { path: Packages/ScamKit }
@@ -27,6 +27,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.mikerpen22.tingkanting
         TARGETED_DEVICE_FAMILY: &iPhone "1"  # Per target: XcodeGen's own "1,2" beats a project-wide value.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: tea bear pineapple grandma slipper  # The cases of AppIcon.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: Action
     info:
       path: App/Info.plist
@@ -74,7 +75,7 @@ targets:
   MessageFilter:
     type: app-extension
     platform: iOS
-    sources: [Extensions/MessageFilter, Shared/Support/AppGroup.swift, Shared/PrivacyInfo.xcprivacy]
+    sources: [Extensions/MessageFilter, Shared/Support/AppGroup.swift, Shared/Support/CheckedMessage.swift, Shared/PrivacyInfo.xcprivacy]
     dependencies: [{ package: ScamKit }]
     settings: { base: { TARGETED_DEVICE_FAMILY: *iPhone, PRODUCT_BUNDLE_IDENTIFIER: com.mikerpen22.tingkanting.filter } }
     info:
@@ -93,7 +94,7 @@ targets:
   CheckWidget:
     type: app-extension
     platform: iOS
-    sources: [Extensions/Widget, Shared/Hand]
+    sources: [Extensions/Widget, Shared/Hand, Shared/Support/AppGroup.swift, Shared/PrivacyInfo.xcprivacy]
     settings: { base: { TARGETED_DEVICE_FAMILY: *iPhone, PRODUCT_BUNDLE_IDENTIFIER: com.mikerpen22.tingkanting.widget } }
     info:
       path: Extensions/Widget/Info.plist
@@ -103,6 +104,9 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: zh-Hant
         NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+    entitlements:
+      path: Extensions/Widget/CheckWidget.entitlements
+      properties: *group
 schemes:
   TingKanTing:
     build: { targets: { TingKanTing: all } }

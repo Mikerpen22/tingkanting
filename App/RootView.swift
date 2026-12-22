@@ -11,7 +11,9 @@ struct RootView: View {
             Tab("風險", systemImage: "chart.bar.fill", value: .risk) { RiskView() }
                 .badge(risk.unseenAlerts)
             Tab("親友", systemImage: "person.2.fill", value: .family) { FamilyView() }
+            Tab("設定", systemImage: "gearshape.fill", value: .settings) { SettingsView() }
         }
+        .chosenPaint()
         .onOpenURL { url in
             guard url.host() == "message" else { return navigator.showRisk() }
             navigator.show(.message())

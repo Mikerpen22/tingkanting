@@ -66,8 +66,8 @@ private struct VerdictSnippet: View {
             Button(intent: OpenCheckIntent(message)) { Text(assessment.reasons.isEmpty ? "繼續檢查" : "看原因").frame(maxWidth: .infinity) }
                 .buttonStyle(.glassProminent)
                 .controlSize(.large)
-                .tint(Color(.action))
         }
         .padding(24)
+        .chosenPaint()
     }
 }
