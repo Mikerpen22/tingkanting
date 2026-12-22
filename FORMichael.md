@@ -15,7 +15,7 @@ So there are four answers, and none of them is "safe":
 | Answer | Colour | What it says |
 | :--- | :--- | :--- |
 | 這是詐騙, or 很像詐騙 | Red | 不要點，不要回，先別刪掉。 |
-| 先不要照做 | Amber | 先問過家人，或打電話查證。 |
+| 先不要照做 | Amber | 先問過親友，或打電話查證。 |
 | 還不能確定 | Grey | 他有要這些嗎？ One more tap can settle it. |
 | 沒找到詐騙特徵 | Grey | 不代表安全。別給錢，別給密碼。 |
 
@@ -41,7 +41,7 @@ Think of a clinic. Patients arrive by different doors, one doctor makes the diag
  paste ──────┐
  screenshot ─┤
  share sheet ┼─► TextAnalyzer ──┐
- SMS filter ─┘                  ├─► signs ─► Assessment ─► verdict screen ─► call / ask family
+ SMS filter ─┘                  ├─► signs ─► Assessment ─► verdict screen ─► call / ask someone
  call or situation checklist ───┘                                         └► rescue steps
 ```
 
@@ -73,6 +73,34 @@ Companies that aren't on the stock market file nothing with the exchanges. So a 
 
 If the copy disappears, the app still asks the exchanges and the police itself. And nothing in the copy can make the app trust a phone number or a website. Those live in `directory.json` inside the app, and official sites are checked before the blocklist, so a bad download can't call your bank a scam.
 
+### Siri, and the doors outside the app
+
+The best moment to stop someone is before they've opened anything. So the app has doors in other rooms of the house, and they all lead to one hallway, `Navigator`.
+
+| Door | What happens | Works on |
+| :--- | :--- | :--- |
+| Siri phrases, Shortcuts, Action button | 檢查訊息 answers in place. 接到怪電話 and 我被騙了 open the right screen | Every iPhone we support |
+| Spotlight | Search 安全帳戶, and the trick is there. Tap it, and it's already ticked in the call list | Every iPhone we support |
+| Visual Intelligence | Circle a message on screen, and the verdict appears among the results | iPhones with Apple Intelligence |
+| Siri AI | 「用停看聽查 …」 opens the app on the answer, or asks for the message if those words alone show nothing | iPhones with Apple Intelligence, from iOS 27.3 |
+
+Siri AI in a published app understands only the kinds of action Apple has already defined, called schemas. Ours is `searchInApp`. There's a tempting `.tool` option that lets you describe any action you like, but it works only in the developer preview, and adding one makes the ordinary shortcuts vanish from Siri. That's trading a door that works for one that's painted on.
+
+## Speed
+
+Measured on a Mac and a simulator in the Release build. A real iPhone will differ.
+
+| What | Result |
+| :--- | :--- |
+| Checking a message | About 0.7 ms for a typical one, and 2.5 ms for the slowest in a hundred |
+| Checking 10,000 characters | Under 0.2 seconds |
+| The app's own work at launch | About 18 ms |
+| Processor use while the home screen sits there blinking | About 1% of one core |
+| Memory | 42 to 53 MB |
+| App size | 11 MB |
+
+The detector was already fast, so we left it alone. The two real problems were elsewhere. The crowd of bubbles on the risk screen froze for up to half a second, and every return to the app fetched the same eight files again. Now a graphics chip draws the crowd, and the longest pause is 22 ms. The app also leaves the network alone if it refreshed within the hour. Pulling down always refreshes.
+
 ## Where things live
 
 | Folder | What's in it |
@@ -82,7 +110,7 @@ If the copy disappears, the app still asks the exchanges and the police itself. 
 | `…/Text`, `…/Links` | Cleaning, phrase rules, link checks, the organisation directory, the blocklist |
 | `…/Situations` | Checklists for calls and situations, and the rescue steps |
 | `…/Risk` | Reading the police numbers and company filings |
-| `App` | The three tabs, one folder per feature: `Check`, `Rescue`, `Risk`, `Family` |
+| `App` | The three tabs, one folder per feature: `Check`, `Rescue`, `Risk`, `Family`. `Siri` holds the doors outside the app |
 | `Shared` | What the app and its extensions both draw: the hand, the picture tiles and the verdict screen |
 | `Extensions` | Share sheet, SMS filter, widget |
 | `Hosted` | The data job, the morning news list, the support page and the privacy policy |
@@ -103,8 +131,9 @@ If the copy disappears, the app still asks the exchanges and the police itself. 
 - **The SMS filter hides a text only for its link, never for its wording.** The link must be on the police list or imitate an official site. Nobody checks Junk, so hiding a real clinic reminder costs more than letting a doubtful message through. The price is that it hides only about one scam in five. The rest still arrive, and the person can check them in the app.
 - **「先別刪掉」, not "delete it".** The first version said to delete the message. A reviewer pointed out that the police need it.
 - **An infected phone doesn't dial.** If someone installed the scammer's app, the rescue steps show numbers to call from another phone.
-- **問家人 hides codes and account numbers** but leaves links, amounts and phone numbers, because the family needs those to judge.
+- **問親友 hides codes and account numbers** but leaves links, amounts and phone numbers, because whoever you ask needs those to judge.
 - **Your passphrase and your trusted person stay on the phone.**
+- **問親友, not 問家人 and never 問女兒.** The button used to take the name of the person you'd saved, so one phone said 問女兒. Not everyone has a daughter, or any children. The button now says the same on every phone, and the saved person's name appears only in the menu behind it. Lines that scammers say, like 「不要告訴家人」, keep their own words.
 
 ## How good is it, honestly?
 
@@ -162,6 +191,16 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 
 **Check your git identity before a public push.** A commit carries the Mac's default name and email, and public history is hard to take back. Set the GitHub no-reply address in the repository first.
 
+**A comment can be wrong for as long as nobody measures.** Ours said the crowd was cheap to draw. It was 487 bubbles, redrawn by the main processor on every frame. Measuring took ten minutes and the fix was one line, `drawingGroup()`. Measure before you optimise, and also before you reassure.
+
+**Try the door, not just the lock.** The screenshot shortcut compiled, showed up in Shortcuts, and failed on its first real picture. Apple's `IntentFile.data` is empty for a file picked in Files, and the person saw a raw English error. Asking for `data(contentType: .image)` fixed it.
+
+**Every door needs its own walk-through.** A fresh reviewer read the Siri code and asked what happens the *second* time. Ask about a morning call, then an afternoon one, and the second list opened with the first call's ticks and 「現在就掛斷」 still on it. An open sheet hid the rescue steps. And a shortcut that turned the result into a notification kept only 「沒找到詐騙特徵」 and lost 「不代表安全」. None of that shows up when you try each door once, on a clean app.
+
+**The newer call isn't always the better one.** The share sheet answered 「這裡看不到字」 to plain text. The app used `loadObject`, which every modern guide recommends, and it can't unpack text that arrives as an archived object. Many apps send it that way. The older `loadItem` can. We found it by accident, sharing one of our own stories into our own app. Now text, a picture, a photo and a web page have each been shared for real.
+
+**Words carry a family tree.** 問女兒 looked warm in the design and strange on anyone else's phone. When a label includes a person, picture the reader who doesn't have that person.
+
 **Time the work, not the clock.** A speed test failed when another project's tests had the Mac at full stretch. It now measures processor time.
 
 **Beware of one saved copy.** The app cached a record about a bank, then ignored our corrected wording because the cache won. When you publish claims about real companies, make sure corrections can reach people.
@@ -174,6 +213,7 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 - **新光銀行 merges into 台新銀行 on 1 January 2027.** Its entry already shows the number that the banks announced for after the merger, 02-2655-3355. Until then that number reaches 台新. Remove the entry once people stop saying 新光銀行.
 - **Ten organisations have no phone number**, because none could be confirmed on an official page. The app offers 165 for those.
 - **Nobody has test-dialled the numbers.** Do that before release.
+- **Siri AI, Visual Intelligence and the spoken phrases haven't been tried on a real iPhone.** They compile, and the parts a simulator can run work. Try each one once.
 - **GitHub emails the owner when the data job fails.** One source failing keeps its last good file, so a single failure isn't urgent.
 - **The rescue steps need a yearly check.** Older police pages say banks hold money for 24 hours. The current rule says 48.
 

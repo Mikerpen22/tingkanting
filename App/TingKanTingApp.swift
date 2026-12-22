@@ -11,7 +11,10 @@ struct TingKanTingApp: App {
     init() {
         UNUserNotificationCenter.current().delegate = Alerts.shared
         // Read ahead of time. Doing it at the first answer would freeze the hand halfway up.
-        Task.detached { _ = Directory.shared }
+        Task.detached {
+            _ = Directory.shared
+            await TrickEntity.index()
+        }
     }
 
     var body: some Scene {

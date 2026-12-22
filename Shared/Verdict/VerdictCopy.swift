@@ -31,7 +31,7 @@ extension Assessment {
     var advice: String {
         switch verdict {
         case .scam: "不要點，不要回，先別刪掉。"
-        case .suspicious: "先問過家人，或打電話查證。"
+        case .suspicious: "先問過親友，或打電話查證。"
         // A hint too weak to accuse on still says what to check.
         case .nothingFound: evidence.first?.truth ?? "不代表安全。別給錢，別給密碼。"
         }

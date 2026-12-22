@@ -42,7 +42,8 @@ struct VerdictActions: View {
         }
     }
 
-    /// The person they chose, if there is one. Otherwise anyone, through the share sheet.
+    /// The person they chose, if there is one. Otherwise anyone, through the share sheet. The button never names them,
+    /// so it looks the same to someone with a daughter, a neighbour or nobody saved.
     @ViewBuilder private var ask: some View {
         let words = assessment.shareText(message: message)
         Group {
@@ -50,10 +51,10 @@ struct VerdictActions: View {
                 Menu {
                     Button("打給\(trusted.name)", systemImage: "phone.fill") { openURL(url) }
                     ShareLink(item: words) { Label("傳訊息問", systemImage: "message.fill") }
-                } label: { Label("問\(trusted.name)", systemImage: "person.2.fill") }
+                } label: { Label("問親友", systemImage: "person.2.fill") }
                     .menuStyle(.button)
             } else {
-                ShareLink(item: words) { Label("問家人", systemImage: "person.2.fill") }
+                ShareLink(item: words) { Label("問親友", systemImage: "person.2.fill") }
             }
         }
         .buttonStyle(.bigSecondary)

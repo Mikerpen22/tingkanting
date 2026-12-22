@@ -12,7 +12,7 @@ struct PassphraseEditor: View {
                     TextField("像是「阿嬤的拿手菜」", text: $phrase, prompt: Text("像是「阿嬤的拿手菜」").foregroundStyle(Color(.quiet)))
                         .listRowBackground(Color(.soft))
                 } footer: {
-                    Text("有人自稱家人要借錢，就問他密語。AI 能學聲音，學不會密語。\n\n當面約好，不要用 LINE 傳。").font(.title3).foregroundStyle(Color(.quiet))
+                    Text("有人自稱親友要借錢，就問他密語。AI 能學聲音，學不會密語。\n\n當面約好，不要用 LINE 傳。").font(.title3).foregroundStyle(Color(.quiet))
                 }
             }
             .font(.title3)

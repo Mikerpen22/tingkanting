@@ -23,6 +23,8 @@ final class RiskStore {
     private static let followedKey = "followed"
     /// How long an incident stays on the list.
     private static let recent: TimeInterval = 120 * 24 * 3600
+    /// The sources change every few hours at most.
+    private static let fresh: TimeInterval = 3600
 
     private init() {}
 
@@ -51,6 +53,12 @@ final class RiskStore {
         followed = isOn ? followed.union([id]) : followed.subtracting([id])
     }
 
+    /// Coming back from Control Center shouldn't ask the police's server for everything again.
+    func refreshIfStale() async {
+        guard isOutdated || snapshot.updated.map({ abs($0.timeIntervalSinceNow) > Self.fresh }) ?? true else { return }
+        await refresh()
+    }
+
     func refresh() async {
         guard !isRefreshing else { return }
         isRefreshing = true
@@ -71,7 +79,7 @@ final class RiskStore {
         // Our confirmed list wins, so it can correct what we said about a company.
         next.breaches = Breach.merge(Breach.merge(confirmed ?? [], snapshot.breaches), found)
             .filter { !next.withdrawn.contains($0.id) && -$0.date.timeIntervalSinceNow < Self.recent }
-        if day != nil, confirmed != nil { next.updated = .now }
+        if day != nil, confirmed != nil, takenBack != nil, !Task.isCancelled { next.updated = .now }
         snapshot = next
         // Leaving the app cancels a refresh. That says nothing about the source.
         if !Task.isCancelled { isOutdated = day == nil }

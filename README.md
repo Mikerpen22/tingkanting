@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/hero.png" alt="停看聽：這是詐騙嗎？簡訊怪怪的，貼上來。他說什麼，就點什麼。被騙了，一步一步來。騙子最近怎麼騙？不確定，先問家人。"></p>
+<p align="center"><img src="docs/hero.png" alt="停看聽：這是詐騙嗎？簡訊怪怪的，貼上來。他說什麼，就點什麼。被騙了，一步一步來。騙子最近怎麼騙？不確定，先問親友。"></p>
 
 # 停看聽
 
@@ -11,6 +11,7 @@ An iPhone app that helps anyone in Taiwan, 阿公阿嬤 included, find out wheth
 - **Already paid.** One step at a time for each kind of loss, and it remembers where you stopped.
 - **The risk today.** How many people reported a scam, true stories, and which companies were breached. It's updated every day.
 - **SMS filter.** Texts with a known scam link go to Junk.
+- **Siri, Spotlight and Shortcuts.** Search the phone for 安全帳戶 and the answer is there. Visual Intelligence and Siri AI (iOS 27.3) are supported on iPhones with Apple Intelligence, but nobody has tried those two on a real phone yet.
 
 **It never says that something is safe.** It can recognise a scam. It can't tell that a message is honest. On a fresh set of 200 test messages it flagged 88% of the scams and wrongly flagged 4% of the honest ones. [FORMichael.md](FORMichael.md) explains how it works, how that was measured, and what went wrong along the way.
 

@@ -11,10 +11,15 @@ struct PeopleField: View {
     @State private var taps = 0
 
     private static let across = 27
+    fileprivate nonisolated static let headroom = 46.0
 
     var body: some View {
         Crowd(people: people, across: Self.across, arrived: reduceMotion ? 1 : arrived, ripple: ripple, touch: touch)
             .fill(PalmPose.Dye.ocean.gradient)
+            // Drawn by the GPU. The CPU needed the main thread for most of every frame. The padding is room to fall from.
+            .padding(Self.headroom)
+            .drawingGroup()
+            .padding(-Self.headroom)
             .aspectRatio(Double(Self.across) / Double((people + Self.across - 1) / Self.across), contentMode: .fit)
             .contentShape(.rect)
             .onTapGesture { point in
@@ -30,7 +35,7 @@ struct PeopleField: View {
     }
 }
 
-/// All the bubbles as one shape, so hundreds of them move as cheaply as one.
+/// All the bubbles as one shape, so SwiftUI lays out one view and not hundreds.
 private struct Crowd: Shape {
     let people: Int
     let across: Int
@@ -62,7 +67,7 @@ private struct Crowd: Shape {
                 x: rect.minX + (Double(column) + (row.isMultiple(of: 2) ? 0.3 : 0.7) + sway * 0.24) * cell,
                 y: rect.maxY - (Double(row) + 0.5 + height * 0.3) * cell
             )
-            place.y -= pow(1 - landed, 2) * 46
+            place.y -= pow(1 - landed, 2) * PeopleField.headroom
             var size = landed * (0.94 + 0.3 * sway)
             if ripple < 1 {
                 let away = CGPoint(x: place.x - touch.x, y: place.y - touch.y)

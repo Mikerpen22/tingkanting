@@ -36,7 +36,7 @@ extension Sign {
 
     private static let catalog: [Sign: Info] = [
         .accountCrime: .init(strength: .strong, heard: "說我的帳戶或證件涉案", truth: "先掛斷，自己打 165 查證。"),
-        .safeAccount: .init(strength: .proof, heard: "要我把錢轉到安全帳戶", truth: "沒有「監管帳戶」這種東西。"),
+        .safeAccount: .init(strength: .proof, heard: "要我把錢轉到安全帳戶", truth: "沒有安全帳戶，也沒有監管帳戶。"),
         .secrecy: .init(strength: .proof, heard: "叫我不要告訴家人或行員", truth: "叫你不要告訴家人，就是詐騙。"),
         .transferToPolice: .init(strength: .proof, heard: "說要幫我轉接 165 或警察", truth: "要查證，先掛斷，再自己打 165。"),
         .remoteStatement: .init(strength: .proof, heard: "用 LINE 或視訊做筆錄", truth: "警察不會用 LINE 或視訊做筆錄。"),
@@ -49,7 +49,7 @@ extension Sign {
         .guaranteedProfit: .init(strength: .proof, heard: "保證賺錢、穩賺不賠", truth: "合法業者依法不能保證獲利。"),
         .investGroup: .init(strength: .strong, heard: "拉我進投資群組", truth: "群組裡的老師和同學，可能是同一夥人。"),
         .payFirst: .init(strength: .proof, heard: "要先付一筆錢才能領錢", truth: "要先付錢才能領錢，就是騙局。"),
-        .onlineLove: .init(strength: .strong, heard: "沒見過面的網友跟我談錢", truth: "沒見過面就談錢，先跟家人說。"),
+        .onlineLove: .init(strength: .strong, heard: "沒見過面的網友跟我談錢", truth: "沒見過面就談錢，先跟親友說。"),
         .newNumber: .init(strength: .weak, heard: "說是親友，換了號碼", truth: "打他原本的號碼，確認是不是本人。"),
         .borrowMoney: .init(strength: .strong, heard: "急著跟我借錢", truth: "先掛掉，打他原本的號碼再說。"),
         .sellerCheck: .init(strength: .proof, heard: "要我認證賣場或簽保障", truth: "說無法下單，要你找客服認證，是詐騙。"),

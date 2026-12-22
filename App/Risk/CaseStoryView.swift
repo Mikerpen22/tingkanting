@@ -20,7 +20,7 @@ struct CaseStoryView: View {
                     Text("怎麼防").font(.title.weight(.semibold)).accessibilityAddTraits(.isHeader)
                     ForEach(story.tips, id: \.self) { Text($0) }
                 }
-                ShareLink("傳給家人", item: shared).buttonStyle(.bigPrimary)
+                ShareLink("傳給親友", item: shared).buttonStyle(.bigPrimary)
                 Link(destination: Self.source) { Text("來源：警政署 165 打詐儀錶板").font(.body).frame(minHeight: 44) }
             }
             .font(.title3)

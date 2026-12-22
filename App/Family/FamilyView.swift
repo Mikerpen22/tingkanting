@@ -30,6 +30,7 @@ struct FamilyView: View {
             .sheet(isPresented: $isPickingPerson) { PersonEditor() }
             .sheet(isPresented: $isEditingPassphrase) { PassphraseEditor() }
             .sheet(isPresented: $isShowingFilterGuide) { FilterGuide() }
+            .onChange(of: Navigator.shared.arrivals) { (isPickingPerson, isEditingPassphrase, isShowingFilterGuide) = (false, false, false) }
         }
     }
 

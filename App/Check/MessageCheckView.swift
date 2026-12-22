@@ -2,17 +2,24 @@ import PhotosUI
 import ScamKit
 import SwiftUI
 
-/// Takes a message by paste, screenshot or typing.
+/// Takes a message by paste, screenshot or typing, or starts with one Siri already heard.
 struct MessageCheckView: View {
-    let onAlreadyPaid: () -> Void
+    private let given: String?
+    private let onAlreadyPaid: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var phase = CheckPhase.asking("把訊息給我看")
+    @State private var phase: CheckPhase
     @State private var typed = ""
     @State private var isWriting = false
     @State private var isPickingPhoto = false
     @State private var photo: PhotosPickerItem?
     @FocusState private var isTyping: Bool
+
+    init(_ given: String?, onAlreadyPaid: @escaping () -> Void) {
+        self.given = given
+        self.onAlreadyPaid = onAlreadyPaid
+        _phase = State(initialValue: given == nil ? .asking("把訊息給我看") : .looking(at: nil))
+    }
 
     var body: some View {
         CheckScreen(phase: phase, typed: typed, onAlreadyPaid: onAlreadyPaid) { input }
@@ -26,6 +33,8 @@ struct MessageCheckView: View {
             .animation(.snappy, value: typed.isEmpty)
             .animation(.snappy, value: isWriting)
             .photosPicker(isPresented: $isPickingPhoto, selection: $photo, matching: .any(of: [.screenshots, .images]))
+            // Coming back from the next screen starts the task again.
+            .task { if let given, case .looking = phase { await check(given) } }
             .onChange(of: photo) { _, item in
                 guard let item else { return }
                 Task { await read(item) }

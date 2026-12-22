@@ -29,6 +29,7 @@ struct RiskView: View {
             .paper()
             .toolbarVisibility(.hidden, for: .navigationBar)
             .sheet(isPresented: $isChoosingCompanies) { CompanyPicker() }
+            .onChange(of: Navigator.shared.arrivals) { isChoosingCompanies = false }
             .navigationDestination(for: CaseStory.self) { CaseStoryView(story: $0) }
         }
         .onAppear { if risk.unseenAlerts > 0 { openBreach = relevant.first { risk.isFollowed($0) }?.id } }

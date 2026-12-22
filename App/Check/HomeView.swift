@@ -107,8 +107,8 @@ struct HomeView: View {
     @ViewBuilder private func destination(_ route: CheckRoute) -> some View {
         Group {
             switch route {
-            case .message(let id): MessageCheckView { path.append(.losses) }.id(id)
-            case .checklist(let situation): ChecklistView(situation: situation) { path.append(.losses) }
+            case .message(let text, let id): MessageCheckView(text) { path.append(.losses) }.id(id)
+            case .checklist(let situation, let heard, let id): ChecklistView(situation: situation, heard: heard) { path.append(.losses) }.id(id)
             case .patterns: PatternsView()
             case .losses: LossesView { path = [.rescue] }
             case .rescue: RescueView { path = [] }

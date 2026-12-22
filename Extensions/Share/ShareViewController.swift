@@ -25,27 +25,28 @@ private enum SharedContent {
         var parts: [String] = []
         for provider in providers {
             if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
-                if let image = await data(from: provider), let text = try? await ScreenshotReader.text(in: image) { parts.append(text) }
-            } else if provider.canLoadObject(ofClass: URL.self) {
-                if let url = await object(URL.self, from: provider) { parts.append(url.absoluteString) }
-            } else if provider.canLoadObject(ofClass: String.self) {
-                if let text = await object(String.self, from: provider) { parts.append(text) }
+                if let image = await load(.image, from: provider, as: picture), let text = try? await ScreenshotReader.text(in: image) { parts.append(text) }
+            } else if let type = [UTType.url, .plainText].first(where: { provider.hasItemConformingToTypeIdentifier($0.identifier) }) {
+                if let text = await load(type, from: provider, as: words) { parts.append(text) }
             }
         }
         return parts.joined(separator: "\n")
     }
 
-    @MainActor private static func data(from provider: NSItemProvider) async -> Data? {
+    /// `loadObject` is newer, but it fails on text from many apps, which arrives as an archived object.
+    @MainActor private static func load<T: Sendable>(_ type: UTType, from provider: NSItemProvider, as read: @escaping @Sendable (NSSecureCoding?) -> T?) async -> T? {
         await withCheckedContinuation { continuation in
-            _ = provider.loadDataRepresentation(for: .image) { data, _ in continuation.resume(returning: data) }
+            provider.loadItem(forTypeIdentifier: type.identifier) { item, _ in continuation.resume(returning: read(item)) }
         }
     }
 
-    @MainActor private static func object<T: _ObjectiveCBridgeable & Sendable>(_ type: T.Type, from provider: NSItemProvider) async -> T?
-    where T._ObjectiveCType: NSItemProviderReading {
-        await withCheckedContinuation { continuation in
-            _ = provider.loadObject(ofClass: type) { value, _ in continuation.resume(returning: value) }
-        }
+    @Sendable private static func words(_ item: NSSecureCoding?) -> String? {
+        item as? String ?? (item as? URL)?.absoluteString ?? (item as? Data).flatMap { String(data: $0, encoding: .utf8) }
+    }
+
+    /// Photos hands over a file, and the screenshot editor the picture itself.
+    @Sendable private static func picture(_ item: NSSecureCoding?) -> Data? {
+        item as? Data ?? (item as? URL).flatMap { try? Data(contentsOf: $0) } ?? (item as? UIImage)?.pngData()
     }
 }
 

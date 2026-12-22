@@ -8,9 +8,16 @@ struct ChecklistView: View {
     let onAlreadyPaid: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var heard: [Sign] = []
+    @State private var heard: [Sign]
     @State private var speaker = Speaker()
     @State private var position = ScrollPosition(edge: .top)
+
+    /// - Parameter heard: What a Spotlight result was about, already tapped.
+    init(situation: Situation, heard: Sign? = nil, onAlreadyPaid: @escaping () -> Void) {
+        self.situation = situation
+        self.onAlreadyPaid = onAlreadyPaid
+        _heard = State(initialValue: heard.map { [$0] } ?? [])
+    }
 
     private var assessment: Assessment { Assessment(heard: heard) }
 

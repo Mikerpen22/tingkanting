@@ -14,7 +14,7 @@ Run `Scripts/verify.sh` before you call a change done. It runs the detector's te
 - **One matched phrase is never enough for 「這是詐騙」.** `Assessment.isCertain` decides. Otherwise red says 「很像詐騙」.
 - **The SMS filter hides a text only for its link** (`Assessment.hasBadLink`), never for its wording.
 - **Green means a real official number, or a rescue under way.** Never use it for "this message is fine".
-- **Nothing the person pastes leaves the phone** unless they tap 問家人.
+- **Nothing the person pastes leaves the phone** unless they tap 問親友.
 - **Never tell people to delete a message.** The police need it.
 - **Claims about real companies must come from their filing or a named source.** A subsidiary's incident isn't its parent's. Show the denial when there is one.
 - **Phone numbers and domains in `directory.json` must come from the organisation's own site.** Put that page in `sourceURL`. Leave `phone` null when you can't confirm it.
@@ -23,6 +23,15 @@ Run `Scripts/verify.sh` before you call a change done. It runs the detector's te
 - **UI copy is Traditional Chinese as spoken in Taiwan**, short enough to read aloud.
 - **The picture is the control.** A choice is a `Tile` with a picture and two to five characters. The full sentence appears after a tap, at accessibility text sizes, and to VoiceOver. Don't add captions or explainer text to a screen. New signs, situations and losses need a `short` and a `picture` in `Pictures.swift`.
 - **iPhone only.** Set the device family on each target in `project.yml`. The project-wide setting loses to XcodeGen's preset.
+
+## Siri, Spotlight and Shortcuts
+
+- Every way in from outside the app goes through `Navigator`. An intent never opens a screen itself.
+- Don't add an `@AppIntent(.tool)` intent. It works only in Apple's developer preview, and Apple says that adding one hides the app's shortcuts from Siri. In a published app, Siri AI reaches us through Apple's own schemas (`SearchIntents.swift`).
+- Siri AI, Visual Intelligence and spoken phrases need a real iPhone. A simulator check covers Spotlight and the Shortcuts app only. `SeenMessageQuery` isn't in the simulator SDK, so build for a device too.
+- Read an `IntentFile` with `data(contentType:)`. Its `data` is empty when the person picks the file in Files.
+- In the share extension, load items with `loadItem`, not `loadObject`. After a change there, share text, a photo and a web page into the app.
+- What an intent returns or says carries the advice too, never the headline alone. A shortcut can turn it into a notification.
 
 ## Changing detection rules
 
