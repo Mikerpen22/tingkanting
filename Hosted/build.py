@@ -24,10 +24,10 @@ DOMAINS = {"網域": 176455, "網址": 160055}
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 FILING_DAYS = 90
 # What a source can throw when it's down, cut short or serving something else.
-UNREADABLE = (OSError, ValueError, KeyError, csv.Error, http.client.HTTPException)
+UNREADABLE = (OSError, ValueError, LookupError, TypeError, csv.Error, http.client.HTTPException)
 EXPOSURES = {"name", "phone", "address", "email", "nationalID", "card", "password", "order", "photo"}
 # What the app needs. It can't read a feed without all of it.
-FEED_FIELDS = {"breaches", "withdrawn", "filings", "exchanges", "blocklist"}
+FEED_FIELDS = {"changed", "breaches", "withdrawn", "filings", "exchanges", "blocklist"}
 BREACH_FIELDS = {"id", "company", "organisationID", "date", "summary", "exposed", "deniesLeak", "source"}
 # Wider than the app's own rule, which makes the final call.
 SECURITY = re.compile("駭客|攻擊|勒索|資安|資通安全|資訊安全|個資|個人資料|客戶資料|外洩")
@@ -62,12 +62,13 @@ def filings(market, feed, _):
     today = datetime.datetime.now(TAIPEI)
     # A day without filings leaves only the header.
     made = rows[0]["出表日期"] if rows else minguo(today)
+    day = datetime.datetime.strptime(str(int(made) + 1911_0000), "%Y%m%d")
     limit = minguo(today - datetime.timedelta(days=FILING_DAYS))
     found = feed.get("filings", []) + [row for row in rows if SECURITY.search(row["主旨"])]
     unique = {(row["發言日期"], row["發言時間"], row["公司代號"]): row for row in found if row["發言日期"] >= limit}
     return {
         "filings": [unique[key] for key in sorted(unique, reverse=True)],
-        "exchanges": {**feed.get("exchanges", {}), market: f"{int(made[:3]) + 1911}-{made[3:5]}-{made[5:]}T00:00:00+08:00"},
+        "exchanges": {**feed.get("exchanges", {}), market: f"{day:%Y-%m-%d}T00:00:00+08:00"},
     }
 
 
@@ -119,7 +120,8 @@ def curated(_, __):
 def main(out):
     out.mkdir(parents=True, exist_ok=True)
     path = out / "feed.json"
-    feed = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    last = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    feed = last
     sources = {"curated": curated, "blocklist": blocklist, **{market: functools.partial(filings, market) for market in MARKETS}}
     failures = []
     for name, read in sources.items():
@@ -127,6 +129,9 @@ def main(out):
             feed = {**feed, **read(feed, out)}
         except UNREADABLE as error:
             failures.append(f"{name}: {error}")
+    # Phones ignore a feed older than one they've used, so an old copy can't undo a correction.
+    if feed != last:
+        feed = {**feed, "changed": datetime.datetime.now(TAIPEI).isoformat(timespec="seconds")}
     if missing := FEED_FIELDS - feed.keys():
         sys.exit("\n".join([f"nothing written without {sorted(missing)}", *failures]))
     path.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

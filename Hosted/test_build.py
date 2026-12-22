@@ -8,7 +8,7 @@ from unittest import mock
 import build
 
 FILING = "出表日期,發言日期,發言時間,公司代號,主旨\n1151223,1151222,90000,2412,公告本公司發生資安事件\n"
-LAST_GOOD = {"breaches": [], "withdrawn": [], "filings": [], "exchanges": {}, "blocklist": "0" * 64}
+LAST_GOOD = {"changed": "2026-12-22T05:37:00+08:00", "breaches": [], "withdrawn": [], "filings": [], "exchanges": {}, "blocklist": "0" * 64}
 
 
 class BuildTests(unittest.TestCase):
@@ -40,7 +40,17 @@ class BuildTests(unittest.TestCase):
         self.assertEqual([row["公司代號"] for row in feed["filings"]], ["2412"])
         self.assertEqual(feed["exchanges"], {"L": "2026-12-23T00:00:00+08:00"})
         self.assertEqual(feed["blocklist"], LAST_GOOD["blocklist"])
+        self.assertGreater(feed["changed"], LAST_GOOD["changed"])
         self.assertIn("blocklist: down", failures)
+
+    def test_a_feed_with_nothing_new_stays_as_it_was(self):
+        curated = build.curated(None, None)
+        _, feed = self.run_build(mock.Mock(side_effect=OSError("down")), before={**LAST_GOOD, **curated})
+        self.assertEqual(feed, {**LAST_GOOD, **curated})
+
+    def test_a_date_in_another_form_keeps_the_last_good_part(self):
+        _, feed = self.run_build(lambda url: FILING.replace("1151223", "115/12/23"), before=LAST_GOOD)
+        self.assertEqual(feed["exchanges"], {})
 
     def test_writes_nothing_the_app_could_not_read(self):
         failures, feed = self.run_build(mock.Mock(side_effect=OSError("down")))

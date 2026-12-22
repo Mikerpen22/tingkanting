@@ -2,6 +2,8 @@ import Foundation
 
 /// The one small file we publish for every phone. `Hosted/build.py` writes it.
 public struct HostedFeed: Sendable {
+    /// When anything in it last changed.
+    public let changed: Date
     /// Security incidents filed in the last 90 days. The exchanges only publish the latest day.
     public let filings: [Breach]
     /// Incidents we confirmed by hand.
@@ -14,6 +16,7 @@ public struct HostedFeed: Sendable {
 
     public init(data: Data) throws {
         struct File: Decodable {
+            let changed: Date
             let filings: [[String: String]]
             let breaches: [Breach]
             let withdrawn: Set<Breach.ID>
@@ -21,6 +24,7 @@ public struct HostedFeed: Sendable {
             let exchanges: [String: Date]
         }
         let file = try JSONDecoder.scamKit.decode(File.self, from: data)
+        changed = file.changed
         filings = DisclosureParser().breaches(in: file.filings)
         breaches = file.breaches
         withdrawn = file.withdrawn

@@ -27,7 +27,7 @@ struct HostedFeedTests {
     }
 
     @Test func oneExchangeThatStopsAnsweringMakesTheCopyBehind() throws {
-        let file = #"{"filings":[],"breaches":[],"withdrawn":[],"blocklist":"","exchanges":{"L":"2026-12-22T00:00:00+08:00","O":"2026-12-20T00:00:00+08:00"}}"#
+        let file = #"{"changed":"2026-12-22T05:37:00+08:00","filings":[],"breaches":[],"withdrawn":[],"blocklist":"","exchanges":{"L":"2026-12-22T00:00:00+08:00","O":"2026-12-20T00:00:00+08:00"}}"#
         #expect(try HostedFeed(data: Data(file.utf8)).isBehind(at: taipei(22, 12)))
     }
 

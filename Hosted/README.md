@@ -16,6 +16,7 @@ The app reads the police statistics straight from 165dashboard.tw, because that 
 
 | Key in `feed.json` | Source |
 | --- | --- |
+| `changed` | When anything in the feed last changed. A phone ignores a feed older than one it has used, so an old copy can't undo a correction |
 | `filings` | Security-related 重大訊息 from TWSE and TPEx, kept for 90 days because the exchanges only publish the latest day |
 | `exchanges` | The day we last read each exchange. If it's behind, phones ask the exchanges themselves |
 | `breaches` | Incidents we confirmed by hand, with a source |

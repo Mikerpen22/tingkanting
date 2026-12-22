@@ -18,6 +18,8 @@ final class RiskStore {
         var withdrawn: Set<Breach.ID> = []
         var seen: Set<Breach.ID> = Set(Breach.archive.map(\.id))
         var updated: Date?
+        /// When the copy of ours that this came from last changed.
+        var hosted: Date?
         /// The latest day whose police figures and stories have all arrived.
         var policeDay: Date?
     }
@@ -74,7 +76,7 @@ final class RiskStore {
         async let daily = askingPolice ? await Feed.daily() : nil
         async let monthly = askingPolice ? await Feed.monthly() : nil
         async let cases = askingPolice ? await Feed.cases() : []
-        let hosted = await Feed.hosted()
+        let hosted = await Feed.hosted(since: snapshot.hosted)
         let filings = await (hosted?.filings ?? []) + (hosted?.isBehind() == false ? [] : Feed.filings())
         let (day, month, stories) = await (daily, monthly, cases)
         let known = Set(snapshot.breaches.map(\.id))
@@ -83,6 +85,7 @@ final class RiskStore {
         next.monthly = month ?? snapshot.monthly
         next.cases = CaseStory.merge(snapshot.cases, stories)
         next.withdrawn = hosted?.withdrawn ?? snapshot.withdrawn
+        next.hosted = hosted?.changed ?? snapshot.hosted
         // Our confirmed list wins, so it can correct what we said about a company.
         next.breaches = Breach.merge(Breach.merge(hosted?.breaches ?? [], snapshot.breaches), filings)
             .filter { !next.withdrawn.contains($0.id) && -$0.date.timeIntervalSinceNow < Self.recent }
