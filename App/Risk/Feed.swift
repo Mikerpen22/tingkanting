@@ -8,7 +8,7 @@ import ScamKit
 /// without waiting for an app update.
 enum Feed {
     private static let copy = URL(string: "https://mikerpen22.github.io/tingkanting/data/")!
-    /// The same files on other networks, for when GitHub is down or flooded with requests.
+    /// The same files on other networks, for when GitHub is down or flooded with requests. Its feed can be 12 hours old.
     private static let mirror = URL(string: "https://cdn.jsdelivr.net/gh/Mikerpen22/tingkanting@gh-pages/data/")!
     private static let dashboard = URL(string: "https://165dashboard.tw/CIB_DWS_API/api/")!
     private static let exchanges = [

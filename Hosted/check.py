@@ -7,7 +7,8 @@ import sys
 import time
 import urllib.request
 
-HOSTS = ["https://mikerpen22.github.io/tingkanting/data", "https://cdn.jsdelivr.net/gh/Mikerpen22/tingkanting@gh-pages/data"]
+PAGES = "https://mikerpen22.github.io/tingkanting/data"
+MIRROR = "https://cdn.jsdelivr.net/gh/Mikerpen22/tingkanting@gh-pages/data"
 # GitHub Pages takes a minute or two to show a new version.
 ATTEMPTS, WAIT = 10, 30
 
@@ -20,21 +21,24 @@ def fetch(url):
 
 def problem(host, published):
     try:
-        if fetch(f"{host}/feed.json") != published:
+        feed = fetch(f"{host}/feed.json")
+        json.loads(feed)
+        # The mirror keeps a file for up to 12 hours, and purging it doesn't help. A list has a new name each time, so it's there at once.
+        if host == PAGES and feed != published:
             return "feed.json is an older one"
         version = json.loads(published)["blocklist"]
         if hashlib.sha256(fetch(f"{host}/blocklist-{version}.bin")).hexdigest() != version:
             return "the blocklist arrived damaged"
-    except OSError as error:
+    except (OSError, ValueError) as error:
         return str(error)
 
 
 def main(published):
-    waiting = {host: "not checked" for host in HOSTS}
+    waiting = {host: "not checked" for host in [PAGES, MIRROR]}
     for attempt in range(ATTEMPTS):
         waiting = {host: found for host in waiting if (found := problem(host, published))}
         if not waiting:
-            return print("Both networks serve the published data")
+            return print("Phones can fetch the published data from both networks")
         if attempt < ATTEMPTS - 1:
             time.sleep(WAIT)
     sys.exit("\n".join(f"{host}: {found}" for host, found in waiting.items()))

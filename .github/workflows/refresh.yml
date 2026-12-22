@@ -38,8 +38,6 @@ jobs:
           # On its own line, so a failure stops here. An empty name in the push would delete the branch.
           commit=$(git commit-tree "$tree" -m 'data: refresh')
           git push --force origin "$commit:refs/heads/gh-pages"
-          # The mirror would keep showing the old feed for up to 12 hours.
-          curl -fsS "https://purge.jsdelivr.net/gh/$GITHUB_REPOSITORY@gh-pages/data/feed.json"
           exit $failed
       - if: "!cancelled()"
         run: python3 Hosted/check.py public/data

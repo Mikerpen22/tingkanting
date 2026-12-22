@@ -26,11 +26,11 @@ Every phone reads `feed.json`, so apps already installed must be able to read ea
 
 ## When it runs
 
-`refresh.yml` runs `build.py` at 05:37, 09:37 and 13:37 in Taiwan, and whenever a change here reaches `main`. The exchanges publish once a day at about 05:00. The later runs are second chances. A run publishes only if something changed. Then `check.py` fetches the files from both networks and compares them with what was published. GitHub emails the owner if any step fails.
+`refresh.yml` runs `build.py` at 05:37, 09:37 and 13:37 in Taiwan, and whenever a change here reaches `main`. The exchanges publish once a day at about 05:00. The later runs are second chances. A run publishes only if something changed. Then `check.py` fetches the files from both networks, as a phone would. GitHub emails the owner if any step fails.
 
 ## If someone floods it
 
-There's no server, database or login to attack. The files sit on two separate networks: GitHub Pages, and [jsDelivr](https://www.jsdelivr.com/), which copies the `gh-pages` branch to Cloudflare and Fastly. A phone that can't reach one tries the other. If both are down, it keeps what it has and asks the exchanges directly. It uses a blocklist only if the SHA-256 matches.
+There's no server, database or login to attack. The files sit on two separate networks: GitHub Pages, and [jsDelivr](https://www.jsdelivr.com/), which copies the `gh-pages` branch to Cloudflare and Fastly. A phone that can't reach one tries the other. The mirror's `feed.json` can be up to 12 hours old, so phones ask GitHub Pages for it first. A new blocklist has a new name, so the mirror has it at once and phones ask there first. If both are down, it keeps what it has and asks the exchanges directly. It uses a blocklist only if the SHA-256 matches.
 
 ## Every morning
 
