@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Refresh the data the app reads. Usage: python3 build.py PUBLISHED_DIR
 
-Every file keeps the shape of its source, so the app reads this copy and the original with the same code.
 A source that fails or looks wrong leaves its last good file in place, and the run ends with an error.
 """
 import csv
@@ -14,9 +13,9 @@ import struct
 import sys
 import urllib.request
 
-DASHBOARD = "https://165dashboard.tw/CIB_DWS_API/api"
 POLICE = "https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset"
-FILINGS = ["https://openapi.twse.com.tw/v1/opendata/t187ap04_L", "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O"]
+# Both markets from the TWSE's open data site. TPEx's own server refuses GitHub's machines.
+FILINGS = ["https://mopsfin.twse.com.tw/opendata/t187ap04_L.csv", "https://mopsfin.twse.com.tw/opendata/t187ap04_O.csv"]
 DOMAINS = {
     "網域": f"{POLICE}/29E8E643-88ED-4952-B21E-BD42A3B7108C/resource/2107C529-1DA4-4359-A25E-A2AFF5E93248/download",
     "網址": f"{POLICE}/033197D4-70F4-45EB-9FB8-6D83532B999A/resource/A00B1802-6A4A-42B4-B842-B66A2D937DAE/download",
@@ -41,24 +40,6 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
-def stats(name):
-    def build(out):
-        value = json.loads(fetch(f"{DASHBOARD}/Dashboard/Get{name}FraudMethodRanking"))
-        body = value["body"]
-        if not (body["TotalCases"] > 0 and body["Date"] and body["TopFive"]):
-            raise ValueError("no figures")
-        write_json(out / f"{name.lower()}.json", value)
-    return build
-
-
-def cases(out):
-    midnight = datetime.datetime.now(TAIPEI).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(datetime.timezone.utc)
-    value = json.loads(fetch(f"{DASHBOARD}/CaseStudy/GetDailyCaseStudyList?date={midnight:%Y-%m-%dT%H:%M:%S.000Z}"))
-    if not value["body"]:
-        raise ValueError("no cases")
-    write_json(out / "cases.json", value)
-
-
 def filings(out):
     """The exchanges only publish the latest day, so this file remembers the rest."""
     path = out / "filings.json"
@@ -69,11 +50,10 @@ def filings(out):
     failed = []
     for url in FILINGS:
         try:
-            rows = [{key.strip(): value for key, value in row.items()} for row in json.loads(fetch(url))]
-            known += [row for row in rows if SECURITY.search(row["主旨"])]
+            known += [row for row in csv.DictReader(io.StringIO(fetch(url))) if SECURITY.search(row["主旨"])]
         except (OSError, ValueError, KeyError) as error:
             failed.append(f"{url}: {error}")
-    unique = {(row.get("公司代號") or row.get("SecuritiesCompanyCode"), row["發言日期"], row["發言時間"]): row for row in known}
+    unique = {(row["公司代號"], row["發言日期"], row["發言時間"]): row for row in known}
     write_json(path, sorted((row for row in unique.values() if row["發言日期"] >= limit), key=lambda row: row["發言日期"], reverse=True))
     if failed:
         raise ValueError("; ".join(failed))
@@ -110,11 +90,11 @@ def curated(out):
 def main(out):
     out.mkdir(parents=True, exist_ok=True)
     failures = []
-    for build in [stats("Daily"), stats("Monthly"), cases, filings, blocklist, curated]:
+    for build in [filings, blocklist, curated]:
         try:
             build(out)
         except (OSError, ValueError, KeyError) as error:
-            failures.append(f"{build.__qualname__}: {error}")
+            failures.append(f"{build.__name__}: {error}")
     print("\n".join(f"{path.name} {path.stat().st_size:,} bytes" for path in sorted(out.iterdir())))
     sys.exit("\n".join(failures) or None)
 

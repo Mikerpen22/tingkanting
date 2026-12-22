@@ -5,12 +5,11 @@ This repository serves two things for the 停看聽 iPhone app at <https://miker
 - the support page and the privacy policy, in `site/`
 - the public data the app reads, in `data/` on the `gh-pages` branch
 
-A workflow runs `build.py` every three hours. Each file keeps the shape of its source, so the app can read this copy or the original with the same code.
+A workflow runs `build.py` every three hours. The app reads the police statistics straight from 165dashboard.tw, because that site refuses requests from GitHub's machines.
 
 | File | Source |
 | --- | --- |
-| `daily.json`, `monthly.json`, `cases.json` | 內政部警政署 165 打詐儀錶板 |
-| `filings.json` | Security-related 重大訊息 from TWSE and TPEx, kept for 90 days |
+| `filings.json` | Security-related 重大訊息 from TWSE and TPEx, kept for 90 days because the exchanges only publish the latest day |
 | `blocklist.bin` | Police lists of scam domains on data.gov.tw, as sorted 64-bit FNV-1a hashes |
 | `breaches.json` | Incidents we confirmed by hand, with a source |
 | `withdrawn.json` | IDs of incidents that turned out to be wrong. The app stops showing them |
