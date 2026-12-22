@@ -58,24 +58,44 @@ The call checklist raises the same `Sign`s as the text rules. A person who taps 
 
 ### The risk screen
 
-It refreshes each time the app opens, and iOS also runs it in the background a few times a day.
+It refreshes when the app opens, and iOS also runs it in the background a few times a day. Each source changes on its own clock, so the app asks each one only when it can have something new.
 
 | What | Where from | How fresh |
 | :--- | :--- | :--- |
-| Cases, losses and real stories | The police 165 dashboard, read directly by the phone | At every refresh |
-| Company breaches | The stock exchanges' filings, directly and through our copy | At every refresh |
-| 135,407 blocked scam sites | Two police lists on data.gov.tw, through our copy | Daily |
+| Cases, losses and real stories | The police 165 dashboard, read directly by the phone | Until yesterday's figures arrive, then not again that day |
+| Company breaches | The stock exchanges' filings, through our copy. Directly if our copy is behind | At every refresh |
+| 135,407 blocked scam sites | Two police lists on data.gov.tw, through our copy | When the list changes, about once a month |
 | Breaches we confirmed by hand, and ones we took back | Our copy | At every refresh |
 
-"Our copy" is a folder of files on GitHub Pages, from the public repository [tingkanting](https://github.com/Mikerpen22/tingkanting). `Hosted/` holds the job that makes them. It runs every three hours, so there is still no server to run or pay for. It exists for three reasons:
+"Our copy" is two files made from the public repository [tingkanting](https://github.com/Mikerpen22/tingkanting): a 3 KB feed and a 1 MB list of scam sites. `Hosted/` holds the job that makes them. It exists for three reasons:
 
 - **The exchanges only publish the latest day.** A phone that stays in a drawer for a week would miss a breach. The copy remembers 90 days.
-- **The police lists are 15 MB.** The copy boils them down to 1 MB, small enough to fetch every day.
+- **The police lists are 15 MB.** The copy boils them down to 1 MB.
 - **We can fix a mistake about a real company in hours.** Edit one file and push. An App Store update would take days.
 
 Companies that aren't on the stock market file nothing with the exchanges. So a second job collects breach headlines every morning and opens an issue with them. A person reads the articles and decides, because one wrong headline about a real company is worse than a day's delay.
 
-If the copy disappears, the app still asks the exchanges and the police itself. And nothing in the copy can make the app trust a phone number or a website. Those live in `directory.json` inside the app, and official sites are checked before the blocklist, so a bad download can't call your bank a scam.
+Nothing in the copy can make the app trust a phone number or a website. Those live in `directory.json` inside the app, and official sites are checked before the blocklist, so a bad download can't call your bank a scam.
+
+### The backend that isn't there
+
+You can't knock over a server that doesn't exist. There's no database, no login, no code of ours answering requests, and nothing to pay for. There are files, like a newspaper: printed once, then handed out by someone with more delivery vans than any attacker.
+
+Two companies hand them out. GitHub Pages serves the feed. jsDelivr, a free network for open-source files that runs on Cloudflare and Fastly, serves the big list. Each is the other's backup. If both go down, the app keeps the list it has and asks the exchanges itself, and checking a message never needed the internet at all.
+
+The job runs at 05:37, 09:37 and 13:37 Taiwan time. The exchanges publish yesterday's filings once a day, at about 05:00, so the first run catches them and the others are second chances. It publishes only when something changed. Then it fetches the files back from both networks, as a phone would, and GitHub emails you if that fails.
+
+The list's file name is the fingerprint of its contents (SHA-256). A phone compares names and downloads only when it sees a new one. If the bytes don't match the name, it throws them away and tries the other network.
+
+| Measured on a simulator | Before | Now |
+| :--- | ---: | ---: |
+| First launch | 1.3 MB | 58 KB |
+| Opening it again, hours later | 225 KB | 0.24 KB |
+| The scam-site list | 1.08 MB every day | 1.08 MB when it changes |
+
+GitHub Pages asks sites to stay under about 100 GB a month. At four visits a day, that was room for about 3,000 phones. Now it's about 800,000.
+
+What an attacker could still do: take over the GitHub account. Keep two-factor sign-in on. Even then the app can't be told to trust anything, and an official site can't be marked as a scam. They could publish a false story about a company.
 
 ### Siri, and the doors outside the app
 
@@ -103,7 +123,7 @@ Measured on a Mac and a simulator in the Release build. A real iPhone will diffe
 | Memory | 42 to 53 MB |
 | App size | 19 MB, and the six icons are most of it |
 
-The detector was already fast, so we left it alone. The two real problems were elsewhere. The crowd of bubbles on the risk screen froze for up to half a second, and every return to the app fetched the same eight files again. Now a graphics chip draws the crowd, and the longest pause is 22 ms. The app also leaves the network alone if it refreshed within the hour. Pulling down always refreshes.
+The detector was already fast, so we left it alone. The two real problems were elsewhere. The crowd of bubbles on the risk screen froze for up to half a second, and every return to the app fetched the same eight files again. Now a graphics chip draws the crowd, and the longest pause is 22 ms. The app also leaves the network alone if it refreshed within the hour. Pulling down always asks every source.
 
 ## Where things live
 
@@ -215,6 +235,16 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 
 **Beware of one saved copy.** The app cached a record about a bank, then ignored our corrected wording because the cache won. When you publish claims about real companies, make sure corrections can reach people.
 
+**Check the clock before you wind it.** The data job was set to run every three hours, and the docs said so. When we finally looked, the schedule hadn't run even once: every update had come from our own pushes. And three hours was the wrong number anyway. The exchanges publish once a day, the police list changes once a month. Ask how often the source changes before you decide how often to look.
+
+**Your backup plan can be someone else's outage.** If our copy failed for a week, every phone would download 15 MB straight from the police. It looked like resilience. With enough phones it was an attack on a government server, with our name on it. When we broke the copy on purpose, an old build did exactly that on first launch, 12 MB. The best fix was deleting it.
+
+**Name a file by its contents and most cache problems go away.** We planned to tell the mirror to forget old files. Testing showed that it doesn't listen, and once it even brought an old one back. A file whose name changes with its contents is never stale.
+
+**A bigger basket needs a better handle.** Merging three files into one meant that one malformed row could cost a phone every correction and the list as well. A fresh reviewer broke it three ways in an afternoon. Now a damaged source is refused as a whole, and the job publishes nothing that the app couldn't read.
+
+**An address can move.** We had saved the police file's web address. The police changed it the same day. Both worked, which is the dangerous kind of wrong, because the old one could have gone quiet without an error. The job now looks the address up in the official catalogue each time.
+
 **How good engineers work, as seen here:** they name the thing that must never happen before writing code, they reproduce a bug before fixing it, and they say what they didn't check.
 
 ## Things that will need care
@@ -224,7 +254,8 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 - **Ten organisations have no phone number**, because none could be confirmed on an official page. The app offers 165 for those.
 - **Nobody has test-dialled the numbers.** Do that before release.
 - **Siri AI, Visual Intelligence and the spoken phrases haven't been tried on a real iPhone.** They compile, and the parts a simulator can run work. Try each one once.
-- **GitHub emails the owner when the data job fails.** One source failing keeps its last good file, so a single failure isn't urgent.
+- **GitHub emails the owner when the data job fails.** One source failing keeps its last good part, so a single failure isn't urgent. GitHub may also start a scheduled job late or skip it. That's why there are three a morning, and why phones ask the exchanges themselves when the copy is behind.
+- **Installed apps read `feed.json` forever.** You can add to it. You can't rename things in it, or use an `exposed` value that older versions don't know.
 - **The rescue steps need a yearly check.** Older police pages say banks hold money for 24 hours. The current rule says 48.
 
 ## Sources for the rescue steps
