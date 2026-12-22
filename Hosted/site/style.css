@@ -5,3 +5,5 @@ h2 { font-size: 1.375rem; line-height: 1.45; margin: 2.75rem 0 .5rem; }
 p, ul, ol { margin: 0 0 1rem; }
 ul, ol { padding-left: 1.4rem; }
 a { color: LinkText; }
+video { display: block; width: 100%; max-width: 20rem; height: auto; margin: 1rem 0; border-radius: 1.5rem; }
+@media (prefers-reduced-motion: reduce) { video { display: none; } }
