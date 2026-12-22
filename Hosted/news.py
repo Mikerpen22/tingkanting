@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List yesterday's headlines that may be a breach the exchanges won't report. Usage: python3 news.py
+"""List the past day's headlines that may be a breach the exchanges won't report. Usage: python3 news.py
 
 Prints Markdown, or nothing on a quiet day. A person reads the article before anything about a company reaches phones.
 """
@@ -9,7 +9,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as xml
 
-SEARCH = '("個資外洩" OR "資料外洩" OR "遭駭" OR "駭客入侵" OR "勒索軟體") when:1d'
+SEARCH = '("個資外洩" OR "資料外洩" OR "遭駭" OR "駭客入侵" OR "勒索軟體") when:28h'  # A day, and the 4 hours between two runs.
 FEED = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": SEARCH, "hl": "zh-TW", "gl": "TW", "ceid": "TW:zh-Hant"})
 # A headline must say that it happened, not only talk about security.
 HAPPENED = re.compile("外洩|外流|被駭|遭駭|駭入|入侵|勒索|遭攻擊")
