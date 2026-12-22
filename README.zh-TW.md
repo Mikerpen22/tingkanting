@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/icon.png" width="128" height="128" alt="停看聽"></p>
+<p align="center"><img src="docs/hero.png" alt="停看聽：這是詐騙嗎？簡訊怪怪的，貼上來。他說什麼，就點什麼。被騙了，一步一步來。騙子最近怎麼騙？不確定，先問家人。"></p>
 
 # 停看聽
 

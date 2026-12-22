@@ -1,13 +1,13 @@
 停看聽 ("Stop, Look, Listen") helps people in Taiwan judge whether a text, a phone call or a situation is a scam. It is offered in Taiwan only and in Traditional Chinese only. There is no account, no purchase and no advertising.
 
 HOW TO TRY IT
-1. Open 檢查, tap 收到訊息, and paste this text into the field, then tap 檢查:
+1. On the first tab (檢查), tap 收到訊息, then 自己打 ("Type it"). Enter this text and tap 檢查:
    【台電】您的電費逾期，今晚停電。請繳款 https://taipower-tw.top/pay
    Result: 這是詐騙 ("This is a scam"), because the link isn't the power company's site.
 2. Do the same with this ordinary notice:
    您的新信用卡已寄出，請留意掛號信
    Result: 沒找到詐騙特徵, 不代表安全 ("No sign of a scam found. That doesn't mean it's safe").
-3. Tap 接到電話 and select 叫我不要告訴家人或行員 ("He told me not to tell my family or the bank clerk").
+3. On the first tab, tap 接到電話, then the picture labelled 叫我保密 ("He told me to keep it secret").
    Result: 現在就掛斷 ("Hang up now").
 
 SMS FILTER

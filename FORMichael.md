@@ -88,7 +88,7 @@ If the copy disappears, the app still asks the exchanges and the police itself. 
 | `Hosted` | The data job, the morning news list, the support page and the privacy policy |
 | `.github` | The schedules that run them, and the checks on every push |
 | `Design` | How the character was chosen |
-| `Store` | The App Store listing and the notes for Apple's reviewers |
+| `Store` | The App Store listing, the notes for Apple's reviewers, and the code that draws the store images from real screens |
 | `Scripts` | Verify, build, run, refresh the bundled data, and draw the icon |
 
 ## What it's built with, and why
