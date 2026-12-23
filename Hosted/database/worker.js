@@ -41,7 +41,16 @@ const WRITE = {
     SELECT value->>'id', value->>'company', value->>'organisationID', value->>'date', value->>'summary', value->'exposed', value->>'deniesLeak', value->>'source'
     FROM json_each(?) WHERE true
     ON CONFLICT (id) DO UPDATE SET company = excluded.company, organisation = excluded.organisation, date = excluded.date,
-      summary = excluded.summary, exposed = excluded.exposed, denies_leak = excluded.denies_leak, source = excluded.source`,
+      summary = excluded.summary, exposed = excluded.exposed, denies_leak = excluded.denies_leak, source = excluded.source
+    WHERE incidents.final = 0 AND (
+      incidents.company IS NOT excluded.company
+      OR incidents.organisation IS NOT excluded.organisation
+      OR incidents.date IS NOT excluded.date
+      OR incidents.summary IS NOT excluded.summary
+      OR json(incidents.exposed) IS NOT json(excluded.exposed)
+      OR incidents.denies_leak IS NOT excluded.denies_leak
+      OR incidents.source IS NOT excluded.source
+    )`,
   filings: `INSERT INTO filings
     SELECT value->>'id', value->>'filed', value->>'company', value->'original' FROM json_each(?) WHERE true
     ON CONFLICT (id) DO NOTHING`,
@@ -67,7 +76,15 @@ export default {
   async fetch(request, { KEY, DATABASE }) {
     if (!KEY || !(await isKey(request.headers.get("authorization"), KEY))) return new Response(null, { status: 401 });
     if (request.method === "POST") {
-      const found = await request.json();
+      let found;
+      try {
+        found = await request.json();
+      } catch {
+        return new Response(null, { status: 400 });
+      }
+      if (!found || typeof found !== "object" || Object.keys(WRITE).some((name) => !Array.isArray(found[name]))) {
+        return new Response(null, { status: 400 });
+      }
       // All of it is saved, or none of it.
       await DATABASE.batch(Object.keys(WRITE).map((name) => DATABASE.prepare(WRITE[name]).bind(JSON.stringify(found[name]))));
     } else if (request.method !== "GET") {

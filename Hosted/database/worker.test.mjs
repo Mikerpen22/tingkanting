@@ -150,3 +150,24 @@ test("splits lists over 1 MB across chunks so every D1 value stays under 1 MB", 
   assert.ok(maxChunks > 1, `expected multiple chunks, got ${maxChunks}`);
   assert.ok(maxBytes < 1_000_000, `value reached ${maxBytes} bytes`);
 });
+
+test("a POST never overwrites a final incident and skips history when nothing changed", async () => {
+  const db = database();
+  await save(db, { incidents: [incident] });
+  await save(db, { incidents: [incident] });
+  assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM history").get().n, 0);
+
+  db.sqlite.exec("UPDATE incidents SET summary = '手動更正。', final = 1 WHERE id = 'kham-1'");
+  const before = db.sqlite.prepare("SELECT count(*) AS n FROM history").get().n;
+  const { incidents } = await save(db, { incidents: [{ ...incident, summary: "企圖蓋掉。", deniesLeak: true }] });
+  assert.equal(incidents[0].summary, "手動更正。");
+  assert.equal(incidents[0].deniesLeak, false);
+  assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM history").get().n, before);
+});
+
+test("rejects a POST body with missing or non-array lists with 400", async () => {
+  const db = { batch: () => assert.fail("reached the database") };
+  for (const body of ["{", "null", "[]", JSON.stringify({ incidents: [], filings: [] }), JSON.stringify({ incidents: {}, filings: [], proposals: [] })]) {
+    assert.equal((await ask(db, { method: "POST", body })).status, 400, body);
+  }
+});
