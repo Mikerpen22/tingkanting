@@ -14,20 +14,25 @@ public struct HostedFeed: Sendable {
     public let blocklist: String
     private let lastRead: Date
 
-    public init(data: Data) throws {
+    public init(data: Data, now: Date = .now) throws {
+        struct Entry<Value: Decodable>: Decodable {
+            let value: Value?
+            init(from decoder: Decoder) throws { value = try? Value(from: decoder) }
+        }
         struct File: Decodable {
             let changed: Date
-            let filings: [[String: String]]
-            let breaches: [Breach]
+            let filings: [Entry<[String: String]>]
+            let breaches: [Entry<Breach>]
             let withdrawn: Set<Breach.ID>
             let blocklist: String
             let exchanges: [String: Date]
         }
         let file = try JSONDecoder.scamKit.decode(File.self, from: data)
+        let cutoff = now.addingTimeInterval(24 * 3600)
         changed = file.changed
-        filings = DisclosureParser().breaches(in: file.filings)
+        filings = DisclosureParser().breaches(in: file.filings.compactMap(\.value), now: now)
         // Tapping a source must open a page, never start a call or a shortcut.
-        breaches = file.breaches.filter { $0.source.scheme == "https" }
+        breaches = file.breaches.compactMap(\.value).filter { $0.source.scheme == "https" && $0.date <= cutoff }
         withdrawn = file.withdrawn
         blocklist = file.blocklist
         lastRead = file.exchanges.values.min() ?? .distantPast

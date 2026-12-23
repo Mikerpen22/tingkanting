@@ -1,15 +1,26 @@
 import AppIntents
+import Foundation
+import os
 import ScamKit
 
-/// A checked message, as the system sees it. Its words are its identity: checking them again gives the same answer,
-/// so opening it later needs nothing to be stored.
+/// A checked message, as the system sees it. Its id is a random token kept only in memory for this session,
+/// so the message's words never enter Siri's or the system's records.
 struct CheckedMessageEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "檢查結果"
     static let defaultQuery = CheckedMessageQuery()
 
+    let id: String
     let message: CheckedMessage
 
-    var id: String { message.text }
+    init(message: CheckedMessage) {
+        self.id = CheckedMessageSession.store(message)
+        self.message = message
+    }
+
+    fileprivate init(id: String, message: CheckedMessage) {
+        self.id = id
+        self.message = message
+    }
 
     var displayRepresentation: DisplayRepresentation {
         let assessment = message.assessment
@@ -22,9 +33,9 @@ struct CheckedMessageEntity: AppEntity {
 
 struct CheckedMessageQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [CheckedMessageEntity] {
-        var found: [CheckedMessageEntity] = []
-        for text in identifiers { found.append(CheckedMessageEntity(message: await AppGroup.check(text))) }
-        return found
+        identifiers.compactMap { id in
+            CheckedMessageSession.message(for: id).map { CheckedMessageEntity(id: id, message: $0) }
+        }
     }
 }
 
@@ -38,7 +49,31 @@ struct OpenCheckIntent: OpenIntent {
     init(_ message: CheckedMessage) { target = CheckedMessageEntity(message: message) }
 
     @MainActor func perform() async throws -> some IntentResult {
-        Navigator.shared.show(.message(target.id))
+        Navigator.shared.show(.message(target.message.text))
         return .result()
+    }
+}
+
+/// Maps opaque session tokens back to checked messages in memory only, so Siri can open them without storing text.
+private enum CheckedMessageSession {
+    private static let limit = 20
+    private static let entries = OSAllocatedUnfairLock(initialState: [(id: String, message: CheckedMessage)]())
+
+    static func store(_ message: CheckedMessage) -> String {
+        entries.withLock { list in
+            if let index = list.firstIndex(where: { $0.message.text == message.text }) {
+                let entry = list.remove(at: index)
+                list.append(entry)
+                return entry.id
+            }
+            let id = UUID().uuidString
+            list.append((id, message))
+            if list.count > limit { list.removeFirst(list.count - limit) }
+            return id
+        }
+    }
+
+    static func message(for id: String) -> CheckedMessage? {
+        entries.withLock { list in list.first { $0.id == id }?.message }
     }
 }
