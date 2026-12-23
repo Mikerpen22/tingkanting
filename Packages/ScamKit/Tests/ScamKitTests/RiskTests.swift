@@ -32,6 +32,13 @@ struct RiskTests {
         #expect(Breach.archive.allSatisfy { !$0.sourceName.contains(".") })
     }
 
+    /// An installed app can't learn a name later, so a newsroom needs one before it can be quoted.
+    @Test func everyNewsroomWeQuoteHasAName() throws {
+        let list = URL(filePath: #filePath).appending(path: "../../../../../Hosted/newsrooms.json").standardizedFileURL
+        let newsrooms = try JSONDecoder().decode([String].self, from: Data(contentsOf: list))
+        #expect(newsrooms.filter { Breach.sites[$0] == nil } == [])
+    }
+
     @Test func casesStayNewestFirstWithoutRepeats() {
         let all = CaseStory.bundled
         #expect(CaseStory.merge(all, Array(all.prefix(2)), limit: 5) == CaseStory.merge([], all, limit: 5))

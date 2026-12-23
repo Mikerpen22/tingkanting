@@ -50,15 +50,43 @@ public struct Breach: Codable, Hashable, Identifiable, Sendable {
 
     /// Who reported it, so nobody has to take our word for what we say about a company.
     public var sourceName: String {
-        switch source.host() {
-        case "mops.twse.com.tw": "公開資訊觀測站"
-        case "www.cna.com.tw": "中央社"
-        case "www.ithome.com.tw": "iThome"
-        case "www.knews.com.tw": "知新聞"
-        case "www.malwarebytes.com": "Malwarebytes"
-        case let host: host ?? ""
-        }
+        source.host().map { Self.sites[$0] ?? $0 } ?? ""
     }
+
+    /// Every site in `Hosted/newsrooms.json` needs a name here, or people see a web address instead.
+    static let sites = [
+        "ec.ltn.com.tw": "自由時報",
+        "fashion.ettoday.net": "ETtoday",
+        "finance.ettoday.net": "ETtoday",
+        "infosecu.technews.tw": "科技新報",
+        "moda.gov.tw": "數位發展部",
+        "money.udn.com": "經濟日報",
+        "mops.twse.com.tw": "公開資訊觀測站",
+        "news.ebc.net.tw": "東森新聞",
+        "news.ltn.com.tw": "自由時報",
+        "news.pts.org.tw": "公視新聞",
+        "news.ttv.com.tw": "台視新聞",
+        "news.tvbs.com.tw": "TVBS",
+        "shop.vitabox.com.tw": "VITABOX",
+        "technews.tw": "科技新報",
+        "udn.com": "聯合新聞網",
+        "www.4gamers.com.tw": "4Gamers",
+        "www.bnext.com.tw": "數位時代",
+        "www.cna.com.tw": "中央社",
+        "www.ettoday.net": "ETtoday",
+        "www.ey.gov.tw": "行政院",
+        "www.fsc.gov.tw": "金管會",
+        "www.ikea.com.tw": "IKEA",
+        "www.ithome.com.tw": "iThome",
+        "www.knews.com.tw": "知新聞",
+        "www.malwarebytes.com": "Malwarebytes",
+        "www.mirrordaily.news": "鏡報",
+        "www.mirrormedia.mg": "鏡週刊",
+        "www.npa.gov.tw": "警政署",
+        "www.setn.com": "三立新聞",
+        "www.sunshine.org.tw": "陽光基金會",
+        "www.zhi-shan.org": "至善基金會",
+    ]
 
     /// What scammers can now do with it. This is the part people can act on.
     public var expect: String {
