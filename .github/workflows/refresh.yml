@@ -57,7 +57,7 @@ jobs:
           if [ "$started" = 0 ]; then echo "::error::The clock hasn't started a run for a day"; exit 1; fi
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
       # GitHub switches a schedule off after 60 days without a commit. Enabling it again restarts that clock.
-      - if: always()
+      - if: always() && github.event_name == 'schedule'
         run: gh workflow enable refresh.yml
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
 
