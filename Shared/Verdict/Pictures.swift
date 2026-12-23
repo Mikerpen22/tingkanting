@@ -32,6 +32,7 @@ extension Sign {
         case .paymentLink: "點連結付"
         case .blockedLink, .impostorLink, .riskyLink, .shortLink: "怪網址"
         case .notFrom111: "不是 111"
+        case .scamWording: "像詐騙"
         }
     }
 
@@ -64,6 +65,7 @@ extension Sign {
         case .foreignNumber: "globe.asia.australia.fill"
         case .paymentLink, .blockedLink, .impostorLink, .riskyLink, .shortLink: "link"
         case .notFrom111: "building.columns.fill"
+        case .scamWording: "text.bubble.fill"
         }
     }
 }

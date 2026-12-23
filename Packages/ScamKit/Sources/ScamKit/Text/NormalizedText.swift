@@ -118,7 +118,7 @@ struct NormalizedText {
     )
 
     /// No warning tells people to hurry and hand something over, so one that does is a scam dressed as a warning.
-    private static let demand = try! NSRegularExpression(pattern: "請(?:您|你)?(?:立即|立刻|馬上|儘快|盡快|儘速|盡速)(?:將|把)")
+    private static let demand = try! NSRegularExpression(pattern: "請(?:您|你)?(?:立即|立刻|馬上|儘快|盡快|儘速|盡速)(?:將|把|匯|轉[帳入]|繳[納款]|提供(?:您|你)?的?(?:簡訊|驗證|帳|卡|密|身分))")
 
     /// 「提醒您」 isn't here, because phishing texts open with it too.
     private static let scamTalk = try! NSRegularExpression(

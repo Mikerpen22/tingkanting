@@ -14,7 +14,7 @@ struct BlocklistTests {
     }
 
     @Test func aBadListCannotFlagAnOfficialSite() {
-        let analyzer = TextAnalyzer(blocklist: Blocklist(domains: ["cathaybk.com.tw", "165.npa.gov.tw"]))
+        let analyzer = TextAnalyzer(blocklist: Blocklist(domains: ["cathaybk.com.tw", "165.npa.gov.tw"]), wording: nil)
         #expect(analyzer.assess("帳單明細 https://www.cathaybk.com.tw/x").evidence.isEmpty)
         #expect(analyzer.assess("報案 https://165.npa.gov.tw").evidence.isEmpty)
     }

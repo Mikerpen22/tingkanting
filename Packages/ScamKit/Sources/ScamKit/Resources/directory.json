@@ -114,7 +114,8 @@
    "ntbt.gov.tw"
   ],
   "tokens": [
-   "etax",
+   ".etax",
+   "-etax",
    "ntbt",
    "einvoice"
   ],
@@ -210,7 +211,11 @@
    "fetc.net.tw"
   ],
   "tokens": [
-   "fetc"
+   ".fetc",
+   "-fetc",
+   "fetc-",
+   "fetc.",
+   "twfetc"
   ],
   "sourceURL": "https://www.fetc.net.tw/"
  },
@@ -232,7 +237,8 @@
    "post-tw",
    "post-gov",
    "twpost",
-   "ipost"
+   ".ipost",
+   "-ipost"
   ],
   "sourceURL": "https://www.post.gov.tw/post/internet/Customer_service/index.jsp?ID=160103"
  },
@@ -251,7 +257,8 @@
   ],
   "tokens": [
    "t-cat",
-   "tcat"
+   ".tcat",
+   "-tcat"
   ],
   "sourceURL": "https://www.t-cat.com.tw/services/webcontact.aspx"
  },
@@ -512,6 +519,7 @@
   "phone": "02-2769-5000",
   "domains": [
    "ctbcbank.com",
+   "ctbcholding.com",
    "ctbc.tw"
   ],
   "tokens": [
@@ -645,7 +653,8 @@
   "category": "bank",
   "phone": "0800-688-168",
   "domains": [
-   "yuantabank.com.tw"
+   "yuantabank.com.tw",
+   "yuanta.com"
   ],
   "tokens": [
    "yuanta"

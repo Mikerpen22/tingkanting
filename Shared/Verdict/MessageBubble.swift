@@ -37,7 +37,8 @@ struct MessageBubble: View {
 
     /// A hundred marks say enough. A message made of links would nest thousands of texts, and freeze.
     private var text: Text {
-        let marks = Array(evidence.flatMap(\.ranges).prefix(100))
+        // One for every sign first, so a long chat that repeats one of them still shows the others.
+        let marks = Array((evidence.compactMap(\.ranges.first) + evidence.flatMap(\.ranges)).prefix(100))
         return message.excerpts(around: marks).reduce(Text(verbatim: "")) { text, excerpt in
             let shown = message.pieces(of: excerpt, marking: marks).reduce(Text("\(text)\(excerpt.lowerBound > message.startIndex ? "⋯" : "")")) { text, piece in
                 let words = Text(verbatim: String(piece.text))

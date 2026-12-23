@@ -4,14 +4,23 @@ import Foundation
 public struct TextAnalyzer: Sendable {
     private let directory: Directory
     private let links: LinkInspector
+    private let wording: Wording?
 
-    public init(directory: Directory = .shared, blocklist: Blocklist = .bundled) {
+    /// - Parameter wording: Left out for training it, which needs to see what the rules find on their own.
+    public init(directory: Directory = .shared, blocklist: Blocklist = .bundled, wording: Wording? = .bundled) {
         self.directory = directory
+        self.wording = wording
         links = LinkInspector(directory: directory, blocklist: blocklist)
     }
 
     /// Much cheaper than a full check, and needs none of the lists.
     public static func hasLink(_ message: String) -> Bool { !LinkInspector.links(in: NormalizedText(message)).isEmpty }
+
+    /// What `Wording` sees in a message. For training it.
+    public func features(of message: String, sender: String? = nil) -> Set<UInt32> {
+        let text = NormalizedText(message)
+        return Wording.features(of: text, links: marks(LinkInspector.links(in: text)), signs: assess(message, sender: sender).evidence.map(\.sign))
+    }
 
     /// - Parameter sender: The phone number or short code, when known.
     public func assess(_ message: String, sender: String? = nil) -> Assessment {
@@ -35,10 +44,18 @@ public struct TextAnalyzer: Sendable {
         // A shop counting down to a prize draw on its own site is advertising.
         let isAdvertising = !found.isEmpty && unaccountable.isEmpty
 
-        return Assessment(
-            evidence: merge(linkEvidence + phrases.filter { !(isAdvertising && Self.advertising.contains($0.sign)) } + payment + lures + senderEvidence(sender, claimed: claimed)),
-            claimed: claimed
-        )
+        let evidence = merge(linkEvidence + phrases.filter { !(isAdvertising && Self.advertising.contains($0.sign)) } + payment + lures + senderEvidence(sender, claimed: claimed))
+        let assessment = Assessment(evidence: evidence, claimed: claimed)
+        // Only where the rules found too little to warn, so it can never be what turns a verdict red.
+        guard assessment.verdict == .nothingFound, let wording else { return assessment }
+        let marks = marks(found)
+        guard wording.score(Wording.features(of: plain, links: marks, signs: evidence.map(\.sign))) > 0 else { return assessment }
+        let clause = wording.clause(of: plain, links: marks).map { [plain.originalRange(of: $0)] }
+        return Assessment(evidence: evidence + [Evidence(.scamWording, ranges: clause ?? [])], claimed: claimed)
+    }
+
+    private func marks(_ found: [Link]) -> [Wording.LinkMark] {
+        found.map { ($0.place, links.isOfficial($0.host) ? 0xE001 : links.isAccountable($0.host) ? 0xE002 : 0xE000) }
     }
 
     private static let advertising: Set<Sign> = [.prize, .urgency]

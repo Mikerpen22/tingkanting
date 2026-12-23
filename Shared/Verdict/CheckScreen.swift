@@ -34,7 +34,7 @@ struct CheckScreen<Input: View>: View {
 
     private var checked: Assessment? { if case .answered(let message) = phase { message.assessment } else { nil } }
 
-    /// If the text shows nothing, what the sender asks for can still give it away.
+    /// If the text shows nothing sure, what the sender asks for can still give it away.
     private var assessment: Assessment? {
         guard let checked else { return nil }
         return heard.isEmpty ? checked : Assessment(evidence: checked.evidence + heard.map { Evidence($0) }, claimed: checked.claimed)
@@ -46,7 +46,7 @@ struct CheckScreen<Input: View>: View {
                 header
                 if assessment?.verdict == .scam, !typeSize.isAccessibilitySize { Donts() }
                 // Pinned at the bottom, except at accessibility text sizes, where they would cover the message.
-                if let assessment, typeSize.isAccessibilitySize { VerdictActions(assessment: assessment, message: message?.text, canCall: onAlreadyPaid != nil) }
+                if let assessment, typeSize.isAccessibilitySize { VerdictActions(assessment: assessment, masked: message?.masked, canCall: onAlreadyPaid != nil) }
                 if let message {
                     MessageBubble(message: message.text, evidence: message.assessment.evidence, verdict: assessment?.verdict)
                         .transition(.offset(y: 60).combined(with: .opacity))
@@ -66,7 +66,7 @@ struct CheckScreen<Input: View>: View {
         .animation(.snappy, value: heard)
         .buttonBar {
             if let assessment, !typeSize.isAccessibilitySize {
-                VerdictActions(assessment: assessment, message: message?.text, canCall: onAlreadyPaid != nil)
+                VerdictActions(assessment: assessment, masked: message?.masked, canCall: onAlreadyPaid != nil)
             }
         }
         .toolbar {
@@ -111,7 +111,7 @@ struct CheckScreen<Input: View>: View {
     @ViewBuilder private func answer(_ assessment: Assessment) -> some View {
         VStack(alignment: .leading, spacing: 28) {
             if !assessment.reasons.isEmpty { Reasons(reasons: assessment.reasons).rises(2) }
-            if checked?.verdict == .nothingFound {
+            if checked?.isGuess == true {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("他有要這些嗎？").font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
                     TileGrid {

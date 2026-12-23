@@ -9,6 +9,7 @@ public enum Sign: String, CaseIterable, Codable, Sendable {
     case newNumber, borrowMoney, sellerCheck, offPlatform, easyMoney
     case prize, threat, recoverMoney, urgency, foreignNumber
     case blockedLink, impostorLink, paymentLink, riskyLink, shortLink, notFrom111
+    case scamWording
 }
 
 public enum Strength: Int, Comparable, Sendable {
@@ -66,5 +67,6 @@ extension Sign {
         .riskyLink: .init(strength: .weak, heard: "網址很奇怪", truth: "詐騙網站很常用這種網址。"),
         .shortLink: .init(strength: .weak, heard: "是縮短的網址", truth: "短網址看不出會連到哪裡。"),
         .notFrom111: .init(strength: .weak, heard: "自稱政府，但不是 111 傳來的", truth: "政府簡訊是 111 傳來的，開頭有你的手機末三碼。"),
+        .scamWording: .init(strength: .strong, heard: "說法很像詐騙", truth: "詐騙訊息常這樣寫。"),
     ]
 }

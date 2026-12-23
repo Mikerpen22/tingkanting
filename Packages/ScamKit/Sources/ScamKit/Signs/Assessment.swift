@@ -41,6 +41,9 @@ public struct Assessment: Sendable {
     /// only thing that may hide a message.
     public var hasBadLink: Bool { evidence.contains { [.blockedLink, .impostorLink].contains($0.sign) } }
 
+    /// Nothing sure was found. What the sender asks for can still settle it.
+    public var isGuess: Bool { verdict == .nothingFound || evidence.contains { $0.sign == .scamWording } }
+
     /// Whether to say 「這是詐騙」 rather than 「很像詐騙」. One matched phrase can be misread, so proof found in the wording
     /// needs a second serious sign from other words. What the person heard for themselves doesn't.
     public var isCertain: Bool {

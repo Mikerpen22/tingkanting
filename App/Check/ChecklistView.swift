@@ -83,7 +83,7 @@ struct ChecklistView: View {
         }
     }
 
-    private var actions: some View { VerdictActions(assessment: assessment, message: nil, canCall: true) }
+    private var actions: some View { VerdictActions(assessment: assessment, masked: nil, canCall: true) }
 
     /// Explains the latest tap, because that's the one the person is wondering about.
     private var reasons: [String] { heard.last.map { [$0.info.truth] } ?? [] }

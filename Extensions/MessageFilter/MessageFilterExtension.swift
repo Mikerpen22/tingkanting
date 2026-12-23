@@ -12,9 +12,9 @@ extension MessageFilterExtension: ILMessageFilterQueryHandling {
         completion: @escaping (ILMessageFilterQueryResponse) -> Void
     ) {
         let response = ILMessageFilterQueryResponse()
-        // Most texts have no link, and this runs for each one in very little memory.
+        // Most texts have no link, and this runs for each one in very little memory. How a text is worded never hides it.
         if let message = request.messageBody, TextAnalyzer.hasLink(message) {
-            response.action = AppGroup.analyzer().assess(message, sender: request.sender).hasBadLink ? .junk : .none
+            response.action = AppGroup.analyzer(wording: nil).assess(message, sender: request.sender).hasBadLink ? .junk : .none
         }
         completion(response)
     }

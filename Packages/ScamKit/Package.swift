@@ -9,6 +9,7 @@ let package = Package(
     targets: [
         .target(name: "ScamKit", resources: [.process("Resources")]),
         .executableTarget(name: "ScamEval", dependencies: ["ScamKit"]),
+        .executableTarget(name: "ScamTrain", dependencies: ["ScamKit"]),
         .testTarget(name: "ScamKitTests", dependencies: ["ScamKit"], resources: [.copy("messages.jsonl"), .copy("twse.json"), .copy("daily.json"), .copy("feed.json")]),
     ]
 )

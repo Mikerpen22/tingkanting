@@ -49,8 +49,9 @@ extension Assessment {
     var spoken: String { ([headline + "。", advice] + reasons).joined() }
 
     /// What a family member sees when the check is passed to them.
-    func shareText(message: String?) -> String {
-        let quoted = message.map { "\n\n收到的訊息：\n\($0.maskingCodes)" } ?? ""
+    /// - Parameter message: With its codes already hidden.
+    func shareText(masked message: String?) -> String {
+        let quoted = message.map { "\n\n收到的訊息：\n\($0)" } ?? ""
         return "我用「停看聽」查了一下：\(headline)。\(reasons.first ?? advice)\n你幫我看看好嗎？\(quoted)"
     }
 }

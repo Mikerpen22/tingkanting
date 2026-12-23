@@ -4,7 +4,8 @@ import SwiftUI
 /// Who to talk to next: the real organisation, or the police when there isn't one to call.
 struct VerdictActions: View {
     let assessment: Assessment
-    let message: String?
+    /// What to pass on, with its codes hidden.
+    let masked: String?
     /// The share sheet can't be counted on to start a call, so there the number is shown to dial by hand.
     let canCall: Bool
 
@@ -17,7 +18,7 @@ struct VerdictActions: View {
 
     var body: some View {
         // Out here, because both layouts below are built each time.
-        let words = assessment.shareText(message: message)
+        let words = assessment.shareText(masked: masked)
         // Side by side only when both names fit in full.
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 10) {

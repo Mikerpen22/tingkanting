@@ -3,7 +3,7 @@ import Testing
 @testable import ScamKit
 
 struct TextAnalyzerTests {
-    let analyzer = TextAnalyzer()
+    let analyzer = TextAnalyzer(wording: nil)
 
     struct Sample: Decodable, CustomTestStringConvertible {
         let id: String, label: String, text: String
@@ -174,7 +174,9 @@ struct TextAnalyzerTests {
     }
 
     /// Everything before the @ is decoration, and Cyrillic а looks like a.
-    @Test(arguments: ["【國泰世華】請登入 https://cathaybk.com.tw@evil-login.com 更新資料", "請點 https://165.gov.tw@scam-site.ru", "請登入 https://cathaybk.com.tw+login@evil-login.com", "【國泰世華】帳戶異常 https://c\u{0430}thaybk.com/login"])
+    @Test(arguments: ["【國泰世華】請登入 https://cathaybk.com.tw@evil-login.com 更新資料", "請點 https://165.gov.tw@scam-site.ru", "請登入 https://cathaybk.com.tw+login@evil-login.com", "【國泰世華】帳戶異常 https://c\u{0430}thaybk.com/login",
+        // A dot under the letter before it. Browsers open another site.
+        "【台北富邦】帳戶異常請登入 https://fubon\u{0323}.com/login", "【台電】電費逾期 https://www.taipowe\u{0323}r.com.tw/pay"])
     func anAddressDressedUpAsAnotherIsProof(_ text: String) {
         #expect(analyzer.assess(text).hasBadLink)
     }
@@ -185,7 +187,8 @@ struct TextAnalyzerTests {
         #expect(!analyzer.assess("訂位成功，查詢 https://小吃店.台灣/book").hasBadLink)
     }
 
-    @Test(arguments: ["追蹤我們 https://www.instagram.com/@shop", "請見https://www.cathaybk.com.tw查詢", "https://shop.com.tw;service@shop.com.tw", "官網 https://www.taipower.com.tw，LINE 搜尋 @taipower"])
+    @Test(arguments: ["追蹤我們 https://www.instagram.com/@shop", "請見https://www.cathaybk.com.tw查詢", "https://shop.com.tw;service@shop.com.tw", "官網 https://www.taipower.com.tw，LINE 搜尋 @taipower",
+        "老師傳來的檔案：α.pdf，請印出來帶去上課", "【台電】如有疑問請寄信至 service@gmail.com", "【台電】施工時間 10.30.am 至 12.00.pm", "【台電】附件 notice.md 請查閱"])
     func ordinaryAddressesAreNotDisguises(_ text: String) {
         #expect(analyzer.assess(text).evidence.isEmpty)
     }
@@ -216,5 +219,19 @@ struct TextAnalyzerTests {
     @Test func aCompanyWritingAboutGovernanceIsNotPosingAsTheGovernment() {
         #expect(analyzer.assess("公司治理文章 https://corporate-governance.com.tw/report").verdict == .nothingFound)
         #expect(analyzer.assess("交通罰單 https://gov-tw.top/pay").hasBadLink)
+        #expect(analyzer.assess("發票中獎 https://einvoice-natgova-tw.com/a").hasBadLink)
+    }
+
+    @Test(arguments: ["燈條說明書 https://www.govee.com/support", "馬來西亞入境卡 https://www.imi.gov.my/", "翻譯工具 https://www.smartcat.com/", "開發文件 https://prefetch.io/docs", "元大金控 https://www.yuanta.com/", "中信金控 https://www.ctbcholding.com/"])
+    func aNameInsideAnotherNameIsNotAnImpostor(_ text: String) {
+        #expect(analyzer.assess(text).evidence.isEmpty)
+    }
+
+    @Test func aBlogOnANewsSiteIsNotTheNewsSite() {
+        #expect(analyzer.assess("恭喜中獎請領取 https://m.blog.udn.com/fake/123").verdict != .nothingFound)
+    }
+
+    @Test func aWarningThatHurriesPeopleToPayIsAScam() {
+        #expect(analyzer.assess("詐騙頻傳，請您立即匯款到監管帳戶以保護資產。").verdict == .scam)
     }
 }

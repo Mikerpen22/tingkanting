@@ -16,7 +16,12 @@ struct LinkInspector: Sendable {
     let blocklist: Blocklist
 
     static func links(in text: NormalizedText) -> [Link] {
-        let disguised = text.matches(of: Self.disguise), special = disguised + text.matches(of: Self.chineseAddress)
+        // Without https://, 「α.pdf」 is a file.
+        let disguised = text.matches(of: Self.disguise).filter { range in
+            let raw = text.string[range]
+            return raw.contains("://") || isTopLevel(raw.split(separator: ".").last.map(String.init) ?? "", of: String(raw))
+        }
+        let special = disguised + text.matches(of: Self.chineseAddress)
         let unusual = special.map { range in
             let host = text.string[range].drop { $0 != "/" }.drop { $0 == "/" }
             return Link(host: String(host), range: text.originalRange(of: range), place: range, isDisguised: disguised.contains(range))
@@ -25,13 +30,16 @@ struct LinkInspector: Sendable {
             guard !special.contains(where: range.overlaps) else { return nil }
             let raw = text.string[range]
             let afterScheme = raw.range(of: "://").map { raw[$0.upperBound...] } ?? raw
-            let host = afterScheme.prefix { !"/?:#".contains($0) }.lowercased()
+            let hostPart = afterScheme.prefix { !"/?:#".contains($0) }, host = hostPart.lowercased()
             let topLevel = host.split(separator: ".").last.map(String.init) ?? ""
             let hasScheme = raw.contains("://")
             guard hasScheme || afterScheme.contains("/") || Self.isTopLevel(topLevel, of: host) else { return nil }
             // 「12.24/09:30」 is a date and time. An address made of numbers has four.
             guard topLevel.contains(where: \.isLetter) || host.split(separator: ".").count == 4 else { return nil }
-            return Link(host: String(host.trimmingPrefix("www.")), range: text.originalRange(of: range), place: range)
+            // Tidying drops a dot hung under a letter, but a browser doesn't, and opens another site than the one we'd read.
+            let written = text.original[text.originalRange(of: hostPart.startIndex..<hostPart.endIndex)].unicodeScalars
+            let isDisguised = written.contains { $0.properties.generalCategory == .nonspacingMark && !$0.properties.isDefaultIgnorableCodePoint }
+            return Link(host: String(host.trimmingPrefix("www.")), range: text.originalRange(of: range), place: range, isDisguised: isDisguised)
         }
     }
 
@@ -43,7 +51,7 @@ struct LinkInspector: Sendable {
         if !isAccountable(link.host), !isRented(link.host), let imitated = directory.organisations.first(where: { isImitating($0, link.host) }) {
             return Evidence(.impostorLink, ranges: [link.range], detail: "這不是\(imitated.name)的官方網址。")
         }
-        if !isAccountable(link.host), link.host.contains("gov") {
+        if !isAccountable(link.host), link.host.contains(Self.governmentWord), !link.host.contains(Self.foreignGovernment) {
             return Evidence(.impostorLink, ranges: [link.range], detail: "這不是政府的網址。")
         }
         if Self.shorteners.contains(link.host) {
@@ -63,13 +71,15 @@ struct LinkInspector: Sendable {
 
     /// Under a real company's address, but anyone can get one: a customer's own line, a shop or a blog.
     private func isRented(_ host: String) -> Bool {
-        ["hinet.net", "91app.com"].contains { host.hasSuffix("." + $0) } || ["mypaper.pchome.com.tw", "blog.udn.com"].contains(host)
+        ["hinet.net", "91app.com"].contains { host.hasSuffix("." + $0) } || Self.isUnder(host, ["mypaper.pchome.com.tw", "blog.udn.com"])
     }
 
     /// `ctbc-verify.top` is an impostor. Nobody knows whether `ctbc.tw` is until the bank says so, and none of the 135,000 sites
     /// on the police list is a company's bare name right under `.tw`. Banks do use those for their short links.
+    ///
+    /// A token that begins with a dot only counts at the start of a name. 「tcat」 is also in smartcat.com.
     private func isImitating(_ organisation: Organisation, _ host: String) -> Bool {
-        organisation.tokens.contains { host.contains($0) && host != $0.trimmingCharacters(in: ["-"]) + ".tw" }
+        organisation.tokens.contains { ("." + host).contains($0) && host != $0.trimmingCharacters(in: ["-", "."]) + ".tw" }
     }
 
     private static func isUnder(_ host: String, _ domains: some Sequence<String>) -> Bool {
@@ -86,13 +96,13 @@ struct LinkInspector: Sendable {
 
     private func isUnusual(_ host: String) -> Bool {
         host.hasPrefix("xn--") || host.contains(".xn--") || !host.utf8.allSatisfy { $0 < 128 }
-            || host.allSatisfy { $0.isNumber || $0 == "." }
+            || host.split(separator: ".").last?.contains(where: \.isLetter) == false
             || Self.riskyTopLevels.contains(host.split(separator: ".").last.map(String.init) ?? "")
     }
 
     private static let pattern = try! NSRegularExpression(
         // Starting only where a word starts, and capping labels at DNS's 63 and their number, keeps long runs of letters fast.
-        pattern: #"(?<![a-z0-9-])(?:h[tx]{2}ps?://)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){1,126}(?:[a-z]{2,}|\d{1,3})(?::\d+)?(?:/[a-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]*)?"#
+        pattern: #"(?<![a-z0-9@-])(?<![a-z0-9@-]\.)(?:h[tx]{2}ps?://)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){1,126}(?:xn--[a-z0-9-]{2,59}|[a-z]{2,}|\d{1,3})(?::\d+)?(?:/[a-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]*)?"#
     )
 
     /// Anyone can see the é in 「café」, so it isn't a disguise.
@@ -114,12 +124,18 @@ struct LinkInspector: Sendable {
         "lol", "help", "ltd", "work", "rest", "bar", "quest", "world", "today", "ink", "mom", "cam", "hair", "skin",
     ]
     private static let knownTopLevels = riskyTopLevels.union(["com", "net", "org", "tw", "io", "me", "co", "app", "dev", "info", "biz", "hk", "ly", "gl", "us", "uk", "jp", "ai", "to", "be", "gd"])
+    /// A country's ending, but also what a file, a time or a sentence that forgot its space can end with.
+    private static let wordsLikeCountries: Set<String> = ["am", "as", "at", "by", "do", "in", "is", "it", "md", "my", "no", "pm", "ps", "py", "rs", "sh", "so"]
     /// Any country's ending counts, but 「Mr.Li」 is a name.
     private static func isTopLevel(_ ending: String, of host: String) -> Bool {
-        knownTopLevels.contains(ending) || (ending.count == 2 && host.count >= 6 && Locale.Region(ending.uppercased()).isISORegion)
+        knownTopLevels.contains(ending) || ending.hasPrefix("xn--")
+            || (ending.count == 2 && host.count >= 6 && !wordsLikeCountries.contains(ending) && Locale.Region(ending.uppercased()).isISORegion)
     }
     /// Only governments can register these.
     private static let governments = ["gov.tw", "gov.taipei", "gov", "gov.uk", "gov.au", "gov.sg", "gov.hk", "gov.vn"]
+    /// Scam sites bury it in the name, like 「einvoice-natgova-tw.com」, but Govee makes lamps and a hangover isn't a government.
+    nonisolated(unsafe) private static let governmentWord = /gov(?!e[er])/
+    nonisolated(unsafe) private static let foreignGovernment = /(?:^|\.)gov\.[a-z]{2}$/
     /// Real agencies have a page on these, so linking there doesn't make someone an impostor. Anyone else can have one too.
     private static let socialSites = ["facebook.com", "instagram.com", "play.google.com"]
     private static let knownSites: Set<String> = [
