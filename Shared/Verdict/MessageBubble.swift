@@ -15,7 +15,14 @@ struct MessageBubble: View {
         text
             .font(.title3)
             .lineSpacing(6)
-            .textRenderer(Marker(progress: marked, color: Color(verdict == .scam ? .dangerMark : .cautionMark)))
+            .backgroundPreferenceValue(Text.LayoutKey.self) { texts in
+                GeometryReader { space in
+                    if let drawn = texts.first {
+                        Marker(marks: drawn.layout.flatMap(\.marks), animatableData: marked).offset(x: space[drawn.origin].x, y: space[drawn.origin].y)
+                    }
+                }
+                .foregroundStyle(Color(verdict == .scam ? .dangerMark : .cautionMark))
+            }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
             .background(Color(.soft), in: BubbleShape())
@@ -43,33 +50,31 @@ extension String {
 
 private struct Marked: TextAttribute {}
 
-/// Draws the marker behind the text, one line after another, the way a hand would.
-private struct Marker: TextRenderer {
-    var progress: Double
-    let color: Color
+/// The marker behind the text, one line after another, the way a hand would. Each stroke is its own small drawing: with a
+/// text renderer the whole message is one, and a long message in large text is too tall for the phone to draw at all.
+private struct Marker: View, Animatable {
+    let marks: [CGRect]
+    var animatableData: Double
 
-    var animatableData: Double {
-        get { progress }
-        set { progress = newValue }
-    }
-
-    var displayPadding: EdgeInsets { EdgeInsets(top: 0, leading: 8, bottom: 8, trailing: 8) }
-
-    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
-        let marks = layout.flatMap(\.marks)
-        for (index, mark) in marks.enumerated() {
-            let drawn = min(1, max(0, progress * Double(marks.count) - Double(index)))
-            var layer = context
-            layer.clip(to: Path(CGRect(x: mark.minX - 6, y: mark.minY, width: (mark.width + 12) * drawn, height: mark.height * 2)))
-            layer.fill(Self.stroke(under: mark), with: .color(color))
+    var body: some View {
+        ForEach(marks.indexed, id: \.offset) { index, mark in
+            Stroke()
+                .frame(width: mark.width, height: mark.height)
+                .mask(alignment: .topLeading) {
+                    Rectangle()
+                        .frame(width: (mark.width + 12) * min(1, max(0, animatableData * Double(marks.count) - Double(index))), height: mark.height * 2)
+                        .offset(x: -6)
+                }
+                .offset(x: mark.minX, y: mark.minY)
         }
-        layout.forEach { context.draw($0) }
     }
+}
 
-    /// A stroke with a little wobble. The proportions are the designer's, drawn for a 23.5 point line.
-    private static func stroke(under mark: CGRect) -> Path {
-        let unit = mark.height / 23.5, width = mark.width / unit
-        func point(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: mark.minX + x * unit, y: mark.maxY + (y - 5) * unit) }
+/// A stroke with a little wobble, under one line. The proportions are the designer's, drawn for a 23.5 point line.
+private struct Stroke: Shape {
+    func path(in line: CGRect) -> Path {
+        let unit = line.height / 23.5, width = line.width / unit
+        func point(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: line.minX + x * unit, y: line.maxY + (y - 5) * unit) }
         return Path {
             $0.move(to: point(-3, -0.4))
             $0.addCurve(to: point(width + 4, -2.4), control1: point(width * 0.3, -3.4), control2: point(width * 0.7, -3.4))
