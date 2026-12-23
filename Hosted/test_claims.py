@@ -1,5 +1,6 @@
 """What an incident must prove before it reaches a phone. Run: python3 Hosted/test_claims.py"""
 import datetime
+import http.client
 import json
 import pathlib
 import tempfile
@@ -38,13 +39,18 @@ class ClaimTests(unittest.TestCase):
             ("doesn't say", {"proof": [quote.replace("今日", "昨日")]}),
             ("doesn't say", {"proof": [quote, "會員的密碼也已經全部外洩了"], "exposed": ["password"], "summary": "密碼外洩。"}),
             ("doesn't say", {"proof": ["寬宏售票遭駭寬宏售票今日公告，會員系統遭不明人士入侵"], "exposed": [], "summary": "系統遭入侵。"}),
+            # Cut short at the end, and at the start.
+            ("whole sentences", {"proof": [quote[:-6]], "exposed": ["name"]}),
+            ("whole sentences", {"proof": [quote, "約 1,200 名會員的姓名、手機號碼外洩。"], "summary": "資料外洩。", "exposed": ["name"]}),
             ("must quote", {"proof": []}),
             ("are lists", {"proof": quote}),
             ("are lists", {"exposed": "name"}),
             ("plain text", {"exposed": [{}]}),
             ("name the company", {"company": "國泰世華銀行"}),
-            ("name the company", {"company": "台灣 國泰世華銀行", "organisationID": "cathaybk"}),
-            ("isn't a name", {"company": "台灣"}),
+            ("another organisation", {"company": "台灣 國泰世華銀行", "organisationID": "cathaybk"}),
+            ("name the company", {"company": "台灣 國泰世華銀行"}),
+            ("isn't a name", {"company": "寬 宏 售 票"}),
+            ("isn't a name", {"company": " 、"}),
             ("leaked: ['address']", {"exposed": ["name", "address"]}),
             ("leaked: ['card']", {"exposed": ["card"], "proof": [quote, "公司表示，不包含信用卡卡號。"]}),
             ("['password']", {"summary": "會員的密碼外洩。"}),
@@ -86,11 +92,18 @@ class ClaimTests(unittest.TestCase):
             ("name the company", {"company": "國泰金控", "exposed": [], "summary": "系統遭入侵。", "proof": [parent]}),
             (claims.PUBLISHED, {"company": "國泰證券", "exposed": [], "summary": "系統遭入侵。", "proof": [parent]}),
             ("name the company", {"company": "LINE", "exposed": [], "summary": "系統遭入侵。", "proof": ["Online 商城系統遭駭客入侵，會員資料外洩。"]}),
-            (claims.PUBLISHED, {**bank, "proof": ["國泰世華今天表示，系統遭到駭客入侵。"]}),
-            (claims.PUBLISHED, {"company": "IKEA 台灣", "exposed": ["name"], "proof": ["IKEA 今天表示，約 1200 名顧客的姓名外洩。"], "summary": "約 1,200 人的資料外洩。"}),
+            ("name the company", {**bank, "proof": ["國泰世華銀行強調，已在第一時間阻擋攻擊來源侵入。"]}),
+            ("name the company", {**bank, "proof": ["國泰世華銀行表示，近日有詐騙集團偽冒本行網頁竊取信用卡號。"]}),
+            ("name the company", {**bank, "proof": ["寬宏售票遭駭客入侵，與國泰世華銀行無關。"]}),
+            ("name the company", {"company": "國泰金控", "exposed": [], "summary": "系統遭入侵。", "proof": ["子公司國泰證券系統遭駭客入侵，母公司國泰金控表示已通報。"]}),
+            ("name the company", {"company": "JINS 台灣", "exposed": [], "summary": "會員資料外流。", "proof": ["日本 JINS 控股證實，會員資料外流。"]}),
+            (claims.PUBLISHED, {**bank, "company": "國泰世華", "proof": ["國泰世華今天表示，系統遭到駭客入侵。"]}),
+            (claims.PUBLISHED, {"company": "鴻海", "exposed": [], "summary": "系統遭攻擊。", "proof": ["鴻海2日晚間發布重大訊息指出，部分系統遭受攻擊。"]}),
+            (claims.PUBLISHED, {"company": "IKEA", "exposed": ["name"], "proof": ["IKEA 今天表示，約 1200 名顧客的姓名外洩。"], "summary": "約 1,200 人的資料外洩。"}),
             (claims.PUBLISHED, {"company": "inline 訂位", "proof": ["訂位平台 inline 公告遭外部攻擊，顧客的姓名、電話外洩。"], "summary": "資料外洩。"}),
             ("name the company", {"company": "寬宏售票 國泰世華銀行", "proof": ["寬宏售票遭駭客入侵，姓名與電話外洩。"], "summary": "資料外洩。"}),
             (claims.PUBLISHED, {"proof": ["寬宏售票遭未知駭客入侵導致會員姓名與電話外洩。"], "summary": "會員資料外洩。"}),
+            (claims.PUBLISHED, {"proof": ["寬宏售票系統遭駭客入侵。"], "exposed": [], "summary": "系統遭入侵，會員密碼已重設。"}),
             ("leaked: ['name', 'phone']", {"proof": ["寬宏售票系統遭駭客入侵，已用電話通知會員重設姓名。"], "summary": "系統遭入侵。"}),
         ]
         for reason, change in told:
@@ -135,6 +148,14 @@ class ClaimTests(unittest.TestCase):
 
     def test_an_older_proposal_never_undoes_a_newer_one(self):
         self.assertEqual(self.verdicts({**CLAIM, "summary": "舊的說法。"}, CLAIM), [None, claims.PUBLISHED])
+        _, verdicts = claims.review({"2026-12-23/kham.json": "{}", "2026-12-23/kham-2.json": "{}"}, EMPTY, NOW, None)
+        self.assertEqual(list(verdicts), ["2026-12-23/kham-2.json", "2026-12-23/kham.json"])
+
+    def test_a_source_that_breaks_off_stops_only_its_own_claim(self):
+        def broken(url):
+            raise http.client.IncompleteRead(b"")
+        _, verdicts = claims.review({"a": json.dumps(CLAIM)}, EMPTY, NOW, broken)
+        self.assertIn("couldn't read", verdicts["a"])
 
     def test_never_publishes_many_in_a_day(self):
         many = [{**CLAIM, "id": f"kham-{number}", "company": f"寬宏{number}號", "proof": [f"寬宏{number}號的系統遭駭客入侵。"], "exposed": [], "summary": "系統遭入侵。"}
@@ -144,6 +165,8 @@ class ClaimTests(unittest.TestCase):
 
     def test_holds_a_second_report_of_the_same_incident(self):
         self.assertIn("old-20261201", self.verdicts(CLAIM, incidents=[{**OLD, "company": "寬宏售票"}])[0])
+        bank = {**CLAIM, "company": "國泰世華", "organisationID": "cathaybk", "proof": ["國泰世華今天表示，姓名、電話外洩。"], "summary": "資料外洩。"}
+        self.assertIn("old-20261201", self.verdicts(bank, incidents=[{**OLD, "company": "國泰世華銀行", "organisationID": "cathaybk"}])[0])
 
     def test_reads_only_proposals_in_the_inbox(self):
         with tempfile.TemporaryDirectory() as folder:

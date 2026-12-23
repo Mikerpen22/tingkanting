@@ -6,6 +6,7 @@ word. The inbox is the tingkanting-incidents repository: proposals/<day>/<id>.js
 """
 import datetime
 import html
+import http.client
 import json
 import pathlib
 import re
@@ -36,9 +37,11 @@ EXPOSURES = {
     "photo": "照片|大頭照",
 }
 HAPPENED = re.compile("外洩|外流|洩漏|洩露|流出|駭|入侵|侵入|攻擊|勒索|竊取|偷|未經授權|未授權|擅自|盜[取走]|[不非違][當法](取得|存取)")
-# A clause with one of these tells what did not leak, or warns, or says what the company did about it.
+# A clause with one of these tells what did not leak, or warns, or says that it failed.
 NOT_A_REPORT = re.compile("(?<!有)無(?![印法從])|未(?![經授知能])|沒有|並非|不[含包涉會致]|不影響"
-                          "|假冒|冒用|冒名|佯稱|勿|提醒|呼籲|防止|防範|避免|預防|演練|模擬|通知|重設|變更|更改")
+                          "|[假偽仿]冒|冒用|冒名|佯稱|詐騙|釣魚|勿|提醒|呼籲|防止|防範|避免|預防|阻擋|擋下|演練|模擬|母公司")
+# What the company did with the data afterwards.
+HANDLED = re.compile("通知|重設|變更|更改")
 DENIAL = re.compile("(未(?![經授知能]|排除|確認)|無(?![法從])|沒有|並非).{0,14}(外洩|外流|洩漏|洩露|個資|個人資料)")
 # A denial that covers only these leaves the rest open.
 MONEY = "財務|付款|支付|金融"
@@ -51,6 +54,7 @@ BLOCK = r"(?i)</?(p|br|div|li|ul|ol|h[1-6]|t[dhr]|table|section|article|header|m
 
 def plain(page):
     """What a reader sees, without spaces. A zero marks the end of each paragraph, so a quote can't run into the next story."""
+    page = re.sub(r"(?i)</a\s*>\s*<a\b", "\0<a", page)
     page = re.sub(r"(?is)<(script|style|noscript|template|nav|aside|footer)\b.*?</\1\s*>|<!--.*?-->", "\0", page)
     return squeeze(html.unescape(re.sub(r"(?s)<[^>]+>", "", re.sub(BLOCK, "\0", page))))
 
@@ -77,24 +81,36 @@ def reports(text):
     return [clause for clause in re.split("[。;,!?]", text) if not NOT_A_REPORT.search(clause)]
 
 
+def leaked(text):
+    """The kinds of data that the text says got out."""
+    clauses = [clause for clause in reports(text) if not HANDLED.search(clause)]
+    return {kind for kind, terms in EXPOSURES.items() if any(re.search(terms, clause) for clause in clauses)}
+
+
 def words(company):
-    """Without a separate 台灣, which articles leave out: IKEA for IKEA 台灣."""
-    return [word for word in map(squeeze, re.split(r"[\s、]", company)) if word not in ("", "台灣")]
+    return [word for word in map(squeeze, re.split(r"[\s、]", company)) if word]
 
 
-def names(claim):
-    """What an article may call it, each as the words it must hold. Empty if organisationID is another organisation."""
-    if not claim["organisationID"]:
-        return [words(claim["company"])] if words(claim["company"]) else []
+def is_known(claim):
+    """Whether organisationID is the organisation in company."""
     directory = json.loads((HERE.parent / "Packages/ScamKit/Sources/ScamKit/Resources/directory.json").read_text())
-    known = [squeeze(name) for entry in directory if entry["id"] == claim["organisationID"] for name in [entry["name"], *entry["aliases"]]]
-    return [[name] for name in known] if "".join(words(claim["company"])) in known else []
+    return any("".join(words(claim["company"])) == squeeze(name)
+               for entry in directory if entry["id"] == claim["organisationID"] for name in [entry["name"], *entry["aliases"]])
 
 
-def is_named(claim, sentence):
-    """A parent often speaks for the company that was hit, so after 子公司 only what follows counts. LINE isn't in online."""
-    told = re.split("子公司|旗下", sentence, maxsplit=1)[-1]
-    return any(all(re.search(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])", told) for word in name) for name in names(claim))
+def is_hit(company, sentence):
+    """Whether the sentence says that something happened to it. A parent often speaks for the company that was hit, so after
+    子公司 only what follows counts. LINE isn't in online.
+    """
+    told = "。".join(reports(re.split("子公司|旗下", sentence, maxsplit=1)[-1]))
+    return bool(HAPPENED.search("。".join(reports(sentence)))) and all(
+        re.search(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])" if word.isascii() else re.escape(word), told) for word in words(company))
+
+
+def is_whole(quote, page):
+    """Whether it's in the page as whole sentences. Cut short, 「密碼並未外洩」 would say the opposite."""
+    end = "" if quote[-1] in "。!?" else r"(?=[\0。!?]|$)"
+    return bool(re.search(rf"(?:^|(?<=[\0。!?)\]〕】」])){re.escape(quote)}{end}", page))
 
 
 def denies(clause):
@@ -145,16 +161,17 @@ def unproven(claim, others, now, read):
         return "the date is in the future, or too long ago to show"
     if ASKS.search(squeeze(claim["company"] + "。" + claim["summary"])):
         return "company and summary only report: no links, no phone numbers, nothing to do"
-    if not names(claim):
-        return "company isn't a name, or organisationID is another organisation"
+    if not words(claim["company"]) or min(map(len, words(claim["company"]))) < 2:
+        return "company isn't a name"
+    if claim["organisationID"] and not is_known(claim):
+        return "organisationID is another organisation"
     if not quotes or min(map(len, quotes)) < SHORTEST_PROOF:
         return f"proof must quote the article, at least {SHORTEST_PROOF} characters each"
-    if not any(is_named(claim, sentence) and HAPPENED.search("。".join(reports(sentence))) for sentence in re.split("[。!?]", said)):
+    if not any(is_hit(claim["company"], sentence) for sentence in re.split("[。!?]", said)):
         return "one sentence in proof must name the company and say what happened to it"
-    if missing := [kind for kind in claim["exposed"] if not any(re.search(EXPOSURES[kind], clause) for clause in reports(said))]:
-        return f"proof doesn't say that these leaked: {missing}"
-    told = [kind for kind in EXPOSURES if any(re.search(EXPOSURES[kind], clause) for clause in reports(squeeze(claim["summary"])))]
-    if missing := set(told) - set(claim["exposed"]):
+    if missing := set(claim["exposed"]) - leaked(said):
+        return f"proof doesn't say that these leaked: {sorted(missing)}"
+    if missing := leaked(squeeze(claim["summary"])) - set(claim["exposed"]):
         return f"summary says that these leaked, and exposed doesn't: {sorted(missing)}"
     if missing := numbers(claim["summary"]) - numbers(said) - {str(date.year), str(date.month), str(date.day)}:
         return f"these numbers aren't in proof: {sorted(missing)}"
@@ -164,14 +181,15 @@ def unproven(claim, others, now, read):
         return "deniesLeak must match what proof says"
     for other in others:
         near = abs(date - datetime.datetime.fromisoformat(other["date"])) < SAME_INCIDENT
-        if near and words(other["company"]) == words(claim["company"]):
+        same = claim["organisationID"] and other["organisationID"] == claim["organisationID"]
+        if near and (same or words(other["company"]) == words(claim["company"])):
             return f"{other['id']} is already about this company, so change that one"
     try:
         page = read()
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, LookupError, http.client.HTTPException) as error:
         return f"couldn't read the source: {error}"
-    if absent := [quote for quote in quotes if quote not in page]:
-        return f"the source doesn't say: {absent[0][:40]}"
+    if absent := [quote for quote in quotes if not is_whole(quote, page)]:
+        return f"the source doesn't say this, or it isn't whole sentences: {absent[0][:40]}"
 
 
 def filing_id(row):
@@ -197,7 +215,7 @@ def review(proposals, state, now, read=article):
     done = {name for name, text in proposals.items() if state["proposals"].get(name) == {"content": text, "verdict": PUBLISHED}}
     accepted, verdicts, newer = {}, {}, set()
     # The latest first, so an older one with the same id can't undo it.
-    for name, text in sorted(proposals.items(), reverse=True):
+    for name, text in sorted(proposals.items(), key=lambda proposal: proposal[0].removesuffix(".json"), reverse=True):
         try:
             claim = json.loads(text)
             wrong = shape(claim)

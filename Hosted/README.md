@@ -56,7 +56,7 @@ A Claude task in the cloud follows [`morning.md`](morning.md) at 06:30. It reads
 `claims.py` decides. It opens the article a proposal cites and publishes the incident only if all of this holds:
 
 - The article is at one of the hosts in `newsrooms.json`, or is the company's own filing. Its address holds only plain characters, because a search page would repeat any sentence put in its address.
-- Each quote in the proposal is in the article, word for word, and inside one paragraph.
+- Each quote in the proposal is in the article, word for word and as whole sentences. Half a sentence can say the opposite.
 - One sentence both names the company and says what happened to it. The quotes cover each kind of data and each number in the claim.
 - The summary only reports. It has no link, no phone number and nothing to do.
 - A denial is shown when the quotes have one.

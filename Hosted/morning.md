@@ -36,34 +36,34 @@ One file each, `proposals/<today, as 2026-12-24>/<id>.json`:
 ```json
 {
  "id": "ikea-20261111",
- "company": "IKEA 台灣",
+ "company": "IKEA",
  "organisationID": null,
  "date": "2026-11-11T00:00:00+08:00",
  "summary": "合作夥伴遭駭，部分顧客的姓名和電話外洩。沒有密碼和付款資料。",
  "exposed": ["name", "phone"],
  "deniesLeak": false,
  "source": "https://www.cna.com.tw/news/ahel/202611110001.aspx",
- "proof": ["IKEA 今天表示，合作夥伴系統遭駭客入侵，部分顧客的姓名、電話外洩"]
+ "proof": ["IKEA 今天表示，合作夥伴系統遭駭客入侵，部分顧客的姓名、電話外洩。"]
 }
 ```
 
 | Field | What goes in it |
 | --- | --- |
 | `id` | Letters, digits and hyphens: the company in English, then the day |
-| `company` | The name people know, up to 20 characters. Each word of it must be in the article's sentence, except 台灣 |
+| `company` | The name as the article's sentence has it, up to 20 characters. Add 台灣 only if the sentence does |
 | `organisationID` | Its `id` in `directory.json` if it's there, otherwise `null` |
 | `date` | The day it became known |
 | `summary` | Up to 60 characters of Traditional Chinese as spoken in Taiwan, easy to read aloud. It only reports: nothing that the article doesn't say, no links, no phone numbers, and nothing to do |
 | `exposed` | Only what the article says leaked, and all that `summary` says leaked: `name`, `phone`, `address`, `email`, `nationalID`, `card`, `password`, `order`, `photo` |
 | `deniesLeak` | `true` only if the company says that no personal data leaked |
 | `source` | The article's own address, not a Google News link, and only plain letters, digits and `/ . ? = & - _` |
-| `proof` | Sentences copied from the article, at least 12 characters each, none running over the end of a paragraph. One of them must both name the company and say what happened to it. Together they must cover each entry in `exposed`, each number in `summary` as it's written there, and the denial if there is one |
+| `proof` | Whole sentences copied from the article, from their first word to their full stop. A headline counts as one. One of them must both name the company and say what happened to it. Together they must cover each entry in `exposed`, each number in `summary` as it's written there, and the denial if there is one |
 
 ## 4. Check them
 
 Run `python3 /tmp/code/Hosted/claims.py .` in the inbox. It's the same check that decides what is published. Fix what is wrong with a proposal. If the article doesn't support it, delete the file. Never stretch a quote to get it through.
 
-Then start one new agent for all of them. Give it the files and the articles' addresses, not your reasons. Ask it to read each article and try to prove the proposal wrong: the wrong company, a parent blamed for a subsidiary, something that isn't confirmed, a denial left out, a summary that says more than the article. Delete what it can show is wrong.
+Then start one new agent for all of them. Give it the files and the articles' addresses, not your reasons. Ask it to read each article and try to prove the proposal wrong: the wrong company, a parent blamed for a subsidiary, a leak abroad that didn't reach people in Taiwan, something that isn't confirmed, a denial left out, a summary that says more than the article. Delete what it can show is wrong.
 
 ## 5. Send them
 
