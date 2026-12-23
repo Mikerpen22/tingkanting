@@ -148,7 +148,7 @@ Measured on a Mac and a simulator in the Release build. A real iPhone will diffe
 | The app's own work at launch | About 18 ms |
 | Processor use while the home screen sits there blinking | About 1% of one core |
 | Memory | 42 to 53 MB |
-| App size | 13 MB. It was 20 MB until the icons were redrawn |
+| App size | 9.5 MB, and 4.2 MB to download. It was 20 MB until the icons were redrawn, and 13 MB until the extensions stopped carrying their own copies |
 
 The detector was already fast, so we left it alone. The real problems were elsewhere. The crowd of bubbles on the risk screen froze for up to half a second, and every return to the app fetched the same eight files again. Now a graphics chip draws the crowd, and the longest pause is 22 ms. The app also leaves the network alone if it refreshed within the hour. Pulling down always asks every source.
 
@@ -301,6 +301,8 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 **The person who needs big text got an empty bubble.** At the largest text size, a 300-character message showed up as a grey box with nothing in it. The verdict was right and every test passed. The highlighter drew the whole message as one picture, and a picture that tall can't be drawn. We found it only because a silly test, 2,000 links in one message, made us look at the screen. Try long text and large text together, on every screen.
 
 **Look at the pixels nobody sees.** The app was 20 MB, and most of that was six icons that looked like flat drawings. They carried a layer of invisible noise that the drawing code adds to smooth its gradients, and noise doesn't compress. Drawn again without it they look the same, and the app is a third smaller.
+
+**Open the box you ship.** The scam list is 1 MB, and the app carried three of them: one for itself, one for the share sheet and one for the SMS filter. Nobody chose that. A Swift package is copied into everything that uses it, and no tool complains. So ScamKit is now a framework, one shelf that all three reach for, and the download shrank by 38%. `verify.sh` counts the copies, because this is the kind of thing that comes back quietly.
 
 ## Things that will need care
 

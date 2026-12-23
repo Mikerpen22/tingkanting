@@ -10,22 +10,32 @@ settings:
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "8"
     GENERATE_INFOPLIST_FILE: NO
-packages:
-  ScamKit: { path: Packages/ScamKit }
 targets:
+  # A framework, so the app and its extensions share one copy of the code and of the 1 MB scam list. As a package,
+  # each of them got its own. Packages/ScamKit/Package.swift is there to run its tests on a Mac.
+  ScamKit:
+    type: framework
+    platform: iOS
+    sources: [Packages/ScamKit/Sources/ScamKit]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mikerpen22.tingkanting.scamkit
+        TARGETED_DEVICE_FAMILY: &iPhone "1"  # Per target: XcodeGen's own "1,2" beats a project-wide value.
+        GENERATE_INFOPLIST_FILE: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
   TingKanTing:
     type: application
     platform: iOS
     sources: [App, Shared]
     dependencies:
-      - package: ScamKit
+      - target: ScamKit
       - target: CheckShare
       - target: MessageFilter
       - target: CheckWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mikerpen22.tingkanting
-        TARGETED_DEVICE_FAMILY: &iPhone "1"  # Per target: XcodeGen's own "1,2" beats a project-wide value.
+        TARGETED_DEVICE_FAMILY: *iPhone
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: tea bear pineapple grandma slipper  # The cases of AppIcon.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: Action
@@ -51,7 +61,7 @@ targets:
     type: app-extension
     platform: iOS
     sources: [Extensions/Share, Shared]
-    dependencies: [{ package: ScamKit }]
+    dependencies: [{ target: ScamKit, embed: false }]
     settings: { base: { TARGETED_DEVICE_FAMILY: *iPhone, PRODUCT_BUNDLE_IDENTIFIER: com.mikerpen22.tingkanting.share, ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: Action } }
     info:
       path: Extensions/Share/Info.plist
@@ -76,7 +86,7 @@ targets:
     type: app-extension
     platform: iOS
     sources: [Extensions/MessageFilter, Shared/Support/AppGroup.swift, Shared/Support/CheckedMessage.swift, Shared/PrivacyInfo.xcprivacy]
-    dependencies: [{ package: ScamKit }]
+    dependencies: [{ target: ScamKit, embed: false }]
     settings: { base: { TARGETED_DEVICE_FAMILY: *iPhone, PRODUCT_BUNDLE_IDENTIFIER: com.mikerpen22.tingkanting.filter } }
     info:
       path: Extensions/MessageFilter/Info.plist

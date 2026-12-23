@@ -69,7 +69,14 @@ public struct Directory: Sendable {
 }
 
 enum Resource {
-    static func url(_ name: String, _ type: String) -> URL { Bundle.module.url(forResource: name, withExtension: type)! }
+    #if SWIFT_PACKAGE
+    private static let bundle = Bundle.module
+    #else
+    private final class Marker {}
+    private static let bundle = Bundle(for: Marker.self)
+    #endif
+
+    static func url(_ name: String, _ type: String) -> URL { bundle.url(forResource: name, withExtension: type)! }
 
     /// Bundled files are checked by tests, so a decoding failure is a build mistake.
     static func decode<T: Decodable>(_ name: String, as type: T.Type) -> T {

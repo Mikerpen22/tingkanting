@@ -20,4 +20,6 @@ grep -E "✘|error:|Test run with" "$root/.build/tests.log" || true
 wait $build || failed=1
 if grep -E "(error|warning): " "$root/.build/build.log"; then failed=1; else echo "App and three extensions built without warnings"; fi
 if grep -q 'TARGETED_DEVICE_FAMILY = "1,2"' "$root/TingKanTing.xcodeproj/project.pbxproj"; then echo "error: a target also builds for iPad"; failed=1; fi
+copies=$(find "$root/.build/DerivedData/Build/Products/Debug-iphonesimulator/TingKanTing.app" -name blocklist.bin | wc -l)
+if [ "$copies" -ne 1 ]; then echo "error: the app holds $copies copies of the scam list"; failed=1; fi
 exit $failed
