@@ -17,7 +17,7 @@ Run `Scripts/verify.sh` before you call a change done. It runs the tests of the 
 - **Nothing the person pastes leaves the phone** unless they tap 問親友.
 - **Never tell people to delete a message.** The police need it.
 - **Claims about real companies must come from their filing or a named source.** A subsidiary's incident isn't its parent's. Show the denial when there is one. A claim goes out only if `Hosted/claims.py` finds its quotes in the article, word for word. Never loosen that check to let one through.
-- **Phone numbers and domains in `directory.json` must come from the organisation's own site.** Put that page in `sourceURL`. Leave `phone` null when you can't confirm it.
+- **Phone numbers and domains in `directory.json` must come from the organisation's own site.** Put that page in `sourceURL`. For a `.tw` domain, the registry naming the organisation as its holder will do too (`whois -h whois.twnic.net.tw`). Leave `phone` null when you can't confirm it.
 - **Data we host can never make the app trust something.** Official numbers and domains ship inside the app. `Hosted/` may add scam sites and correct what we say about companies.
 - **Pushing `Hosted/` and writing to the database publish to real phones.** Get the owner's OK first. The morning task and the data job have it, through `claims.py`. Old app versions must still be able to read `feed.json`.
 - **Steps in another app are shown, not listed.** Use `HowTo`, with labels copied from Apple's own page. The support page's clip, `Hosted/site/filter.mp4`, is a recording of `FilterDemo`, so record it again when the demo changes.

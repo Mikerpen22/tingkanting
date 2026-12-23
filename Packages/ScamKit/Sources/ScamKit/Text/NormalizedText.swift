@@ -103,10 +103,10 @@ struct NormalizedText {
             pattern.firstMatch(in: string, range: NSRange(part.startIndex..<part.endIndex, in: string)) != nil
         }
         return string.split { "。!?;\n".contains($0) }.flatMap { sentence -> [Warning] in
-            if has(scamTalk, sentence) { return [Warning(range: sentence.startIndex..<sentence.endIndex, isScamTalk: true)] }
+            if has(scamTalk, sentence), !has(demand, sentence) { return [Warning(range: sentence.startIndex..<sentence.endIndex, isScamTalk: true)] }
             var isCarriedOn = false
             return sentence.split(separator: ",").filter { clause in
-                isCarriedOn = has(prohibition, clause) || (isCarriedOn && ["或", "及", "以及", "也", "亦", "更", "以免"].contains(where: clause.hasPrefix))
+                isCarriedOn = has(prohibition, clause) && !has(demand, clause) || (isCarriedOn && ["或", "及", "以及", "也", "亦", "更", "以免"].contains(where: clause.hasPrefix))
                 return isCarriedOn
             }
             .map { Warning(range: $0.startIndex..<$0.endIndex, isScamTalk: false) }
@@ -117,6 +117,9 @@ struct NormalizedText {
         pattern: "請勿|切勿|居民勿|勿將|勿提供|勿加|勿以|勿點|絕不|不會(?:要求|請|以|主動|用|傳|打|透過)|無[需須](?:您|你)?(?:再|先)?(?:操作|提供|匯|轉|繳|付|點|登|輸入)|不需要?(?:再|提前|另外)?(?:操作|提供|匯|轉|繳|付|寄)|不應|不要相信|別相信|不要提供|別提供|不要匯|不要點|先別轉|(?<!不)小心|當心"
     )
 
+    /// No warning tells people to hurry and hand something over, so one that does is a scam dressed as a warning.
+    private static let demand = try! NSRegularExpression(pattern: "請(?:您|你)?(?:立即|立刻|馬上|儘快|盡快|儘速|盡速)(?:將|把)")
+
     /// 「提醒您」 isn't here, because phishing texts open with it too.
     private static let scamTalk = try! NSRegularExpression(
         pattern: "詐騙(?:頻傳|猖獗|層出不窮)|宣稱|佯稱|謊稱|釣魚簡訊|結果被騙|慎防|謹防|提防|沒有[^,]{0,10}功能|防詐(?!保證|認證|驗證|協議|專員)|反詐騙?(?:提醒|宣導|講座|活動)|識詐|詐騙手法|常見詐騙|(?:就是|都是|是|皆為|均為|都屬|皆屬)詐騙|呼籲|宣導|提醒民眾|警方提醒(?![您你])|165提醒|詐團|警方表示|刑事局表示|假檢警案|仿冒|照做被騙|求職者|若接到|如接到|若收到|如遇|(?:遇到|聽到|提到|有人傳|有人說|對方說)「|凡是|停止聯繫|報導"
@@ -126,14 +129,14 @@ struct NormalizedText {
 
     private static func fold(_ character: Character) -> Character? {
         guard let scalar = character.unicodeScalars.first(where: { !$0.properties.isDefaultIgnorableCodePoint }) else { return nil }
+        if scalar.isASCII, character != "\r\n" { return Character(scalar).lowercased().first }
         // Joiners and accents cling to the letter before them. One hidden in every word would break every rule.
         let character = character.unicodeScalars.count > 1 && character != "\r\n" ? Character(scalar) : character
-        if let traditional = simplified[character] { return traditional }
-        if (0xFF01...0xFF5E).contains(scalar.value), let half = UnicodeScalar(scalar.value - 0xFEE0) {
-            return Character(half).lowercased().first
-        }
-        if scalar.value == 0x3000 { return " " }
-        return character.lowercased().first
+        if isHan(character) { return simplified[character] ?? character }
+        if character.isWhitespace { return character.isNewline ? "\n" : " " }
+        // Letters drawn another way, like 𝗟𝗜𝗡𝗘, Ｌ and Ⓛ.
+        let plain = String(character).precomposedStringWithCompatibilityMapping
+        return (plain.count == 1 ? plain : String(character)).lowercased().first
     }
 
     /// Where the characters are, without spaces and symbols wedged between two Chinese ones. A single pass, because
@@ -155,12 +158,11 @@ struct NormalizedText {
 
     private static let fillers: Set<Character> = [" ", ".", "-", "_", "*", "|", "/", "~", "·", "•", "^", "+", "'", "\""]
 
+    /// Every character that only the mainland writes, over the one Taiwan writes. The second list holds those that are also
+    /// rare characters here, or that have another spelling.
     private static let simplified: [Character: Character] = {
-        let from = "赚户验证码号转账钱银联请点击链领奖获稳赔资团讯电话连结网页续费缴单税检过关务录视频报导游戏卖买宝贝发现区县国际飙汇虚拟币货项环绑实补贴险医药类选择时间开启动确认业绩离线专员师带内场盘龙头仅余额异常冻结违规处罚协议权谢给没关闭订购预约欢迎这个们说谁无须担临贷应闲职绝对让载装软远来审实际后写寄处"
-        let to = "賺戶驗證碼號轉帳錢銀聯請點擊鏈領獎獲穩賠資團訊電話連結網頁續費繳單稅檢過關務錄視頻報導遊戲賣買寶貝發現區縣國際飆匯虛擬幣貨項環綁實補貼險醫藥類選擇時間開啟動確認業績離線專員師帶內場盤龍頭僅餘額異常凍結違規處罰協議權謝給沒關閉訂購預約歡迎這個們說誰無須擔臨貸應閒職絕對讓載裝軟遠來審實際後寫寄處"
-        var table = Dictionary(zip(from, to), uniquingKeysWith: { first, _ in first })
-        table["賬"] = "帳"
-        table["飈"] = "飆"
-        return table
+        let lines = try! String(contentsOf: Resource.url("simplified", "txt"), encoding: .utf8).split(separator: "\n")
+        return Dictionary(uniqueKeysWithValues: zip(lines[0], lines[1]))
+            .merging(zip("网游确离余异后账赚启么着", "網遊確離餘異後帳賺啟麼著")) { $1 }
     }()
 }

@@ -303,7 +303,8 @@
   "phone": "0800-080-123",
   "domains": [
    "cht.com.tw",
-   "hinet.net"
+   "hinet.net",
+   "cht.tw"
   ],
   "tokens": [
    "cht-",
@@ -323,7 +324,9 @@
   "category": "telecom",
   "phone": "0809-000-852",
   "domains": [
-   "taiwanmobile.com"
+   "taiwanmobile.com",
+   "twm5g.co",
+   "twex.tw"
   ],
   "tokens": [
    "taiwanmobile",
@@ -342,7 +345,8 @@
   "phone": "0800-058-885",
   "domains": [
    "fetnet.net",
-   "friday.tw"
+   "friday.tw",
+   "fetnet.tw"
   ],
   "tokens": [
    "fetnet",
@@ -413,7 +417,8 @@
   "category": "bank",
   "phone": "02-2181-1111",
   "domains": [
-   "firstbank.com.tw"
+   "firstbank.com.tw",
+   "firstbk.tw"
   ],
   "tokens": [
    "firstbank"
@@ -466,7 +471,8 @@
   "category": "bank",
   "phone": "0800-016-168",
   "domains": [
-   "megabank.com.tw"
+   "megabank.com.tw",
+   "megabk.tw"
   ],
   "tokens": [
    "megabank"
@@ -505,7 +511,8 @@
   "category": "bank",
   "phone": "02-2769-5000",
   "domains": [
-   "ctbcbank.com"
+   "ctbcbank.com",
+   "ctbc.tw"
   ],
   "tokens": [
    "ctbc",
@@ -542,7 +549,9 @@
   "category": "bank",
   "phone": "02-2182-1313",
   "domains": [
-   "esunbank.com"
+   "esunbank.com",
+   "esun.co",
+   "esunbank.com.tw"
   ],
   "tokens": [
    "esunbank",
@@ -564,7 +573,8 @@
   "phone": "02-2655-3355",
   "domains": [
    "taishinbank.com.tw",
-   "richart.tw"
+   "richart.tw",
+   "tsbk.tw"
   ],
   "tokens": [
    "taishin",
@@ -600,7 +610,9 @@
   "category": "bank",
   "phone": "02-2505-9999",
   "domains": [
-   "sinopac.com"
+   "sinopac.com",
+   "mma.tw",
+   "dawho.tw"
   ],
   "tokens": [
    "sinopac"
@@ -757,7 +769,8 @@
   "category": "bank",
   "phone": "02-8979-6600",
   "domains": [
-   "nextbank.com.tw"
+   "nextbank.com.tw",
+   "nxb.tw"
   ],
   "tokens": [
    "nextbank"
@@ -825,7 +838,8 @@
   "category": "insurance",
   "phone": "02-8170-5156",
   "domains": [
-   "taiwanlife.com"
+   "taiwanlife.com",
+   "twlife.tw"
   ],
   "tokens": [
    "taiwanlife"
@@ -841,7 +855,8 @@
   "category": "insurance",
   "phone": "0800-031-115",
   "domains": [
-   "skl.com.tw"
+   "skl.com.tw",
+   "skli.tw"
   ],
   "tokens": [],
   "sourceURL": "https://www.skl.com.tw/"
@@ -855,7 +870,8 @@
   "category": "insurance",
   "phone": "0800-036-599",
   "domains": [
-   "cathaylife.com.tw"
+   "cathaylife.com.tw",
+   "cathaylife.tw"
   ],
   "tokens": [
    "cathaylife"
