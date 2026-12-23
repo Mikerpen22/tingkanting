@@ -89,3 +89,64 @@ test("turns away everyone without the key", async () => {
   assert.equal((await ask(db, {}, "wrong")).status, 401);
   assert.equal((await service.fetch(new Request("https://x"), { KEY: undefined, DATABASE: db })).status, 401);
 });
+
+test("an empty database returns empty lists and an empty proposals object", async () => {
+  const response = await ask(database());
+  assert.equal(response.headers.get("content-type"), "application/json");
+  assert.deepEqual(await response.json(), { incidents: [], filings: [], withdrawn: [], final: [], proposals: {} });
+});
+
+test("preserves booleans, nulls, escaping, and order without parsing in JS", async () => {
+  const db = database();
+  const second = { ...incident, id: "kham-2", organisationID: "cathaybk", exposed: [], deniesLeak: true };
+  await save(db, {
+    incidents: [incident, second],
+    filings: [
+      { ...filing, id: "1000-1", original: { 公司代號: "1000", 說明: "a\"b\\c\nd" } },
+      { ...filing, id: "9000-1", original: { 公司代號: "9000", 說明: "中文" } },
+    ],
+    proposals: [{ file: '2026-12-23/"weird"\\a.json', content: '{"a":"x\\ny"}', verdict: 'bad "quote"' }],
+  });
+  db.sqlite.exec("INSERT INTO withdrawals (id, why) VALUES ('z-1', 'x'), ('a-1', 'y')");
+  const data = await (await ask(db)).json();
+  assert.strictEqual(data.incidents[0].deniesLeak, false);
+  assert.strictEqual(data.incidents[0].organisationID, null);
+  assert.strictEqual(data.incidents[1].deniesLeak, true);
+  assert.strictEqual(data.incidents[1].organisationID, "cathaybk");
+  assert.deepEqual(data.filings.map((row) => row.公司代號), ["9000", "1000"]);
+  assert.deepEqual(data.withdrawn, ["a-1", "z-1"]);
+  assert.deepEqual(data.proposals, { '2026-12-23/"weird"\\a.json': { content: '{"a":"x\\ny"}', verdict: 'bad "quote"' } });
+});
+
+test("splits lists over 1 MB across chunks so every D1 value stays under 1 MB", async () => {
+  const db = database();
+  // 260 rows * ~5 KB = ~1.3 MB total, well over D1's 1 MB per-value limit.
+  const bulk = Array.from({ length: 260 }, (_, index) => {
+    const id = `${String(index).padStart(4, "0")}-1`;
+    return { id, filed: today, company: "測試", original: { 公司代號: id, 說明: `${index}:${"中".repeat(1650)}` } };
+  });
+  await save(db, { filings: bulk });
+
+  let maxBytes = 0;
+  let maxChunks = 0;
+  const checked = {
+    prepare: db.prepare,
+    batch: async (statements) => {
+      const answers = await db.batch(statements);
+      for (const { results } of answers) {
+        maxChunks = Math.max(maxChunks, results.length);
+        for (const row of results) {
+          for (const value of Object.values(row)) {
+            if (typeof value === "string") maxBytes = Math.max(maxBytes, Buffer.byteLength(value, "utf8"));
+          }
+        }
+      }
+      return answers;
+    },
+  };
+  const data = await (await ask(checked)).json();
+  assert.equal(data.filings.length, bulk.length);
+  assert.deepEqual(data.filings.map((row) => row.公司代號), bulk.map((row) => row.id).reverse());
+  assert.ok(maxChunks > 1, `expected multiple chunks, got ${maxChunks}`);
+  assert.ok(maxBytes < 1_000_000, `value reached ${maxBytes} bytes`);
+});
