@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Decide which proposed incidents may reach phones. Usage: python3 claims.py INBOX_DIR
+"""Decide which proposed incidents may reach phones. Usage: python3 claims.py PROPOSALS_FILE
 
 Whoever proposes one, a person or a model, isn't believed. It goes out only if the article it cites says so, word for
-word. The inbox is the tingkanting-incidents repository: proposals/<day>/<id>.json.
+word. The data job judges what waits in the database. Run by hand, this judges a file that holds a list of proposals.
 """
 import datetime
 import html
@@ -26,7 +26,7 @@ SAME_INCIDENT = datetime.timedelta(days=30)
 # A source that was down gets another try for this long.
 OPEN_FOR = datetime.timedelta(days=3)
 # A busy day has about four. More means that something is wrong. A flood would also keep the job from finishing.
-MOST_A_DAY, MOST_OPEN, LARGEST_PROPOSAL = 10, 20, 16_000
+MOST_A_DAY, MOST_OPEN = 10, 20
 LONGEST_COMPANY, LONGEST_SUMMARY, SHORTEST_PROOF, LARGEST_PAGE = 20, 60, 12, 4_000_000
 # A newsroom that doesn't answer can take minutes. After this many seconds the rest wait for the next run, so this one still finishes.
 LONGEST_READING = 300
@@ -221,13 +221,13 @@ def keeps(was, claim):
 
 
 def review(proposals, state, now, read=article):
-    """What to publish and why the rest waits. `proposals` holds the text of each file, `state` what's in the database."""
+    """What to publish and why the rest waits. `proposals` holds the text of each one, `state` what's in the database."""
     out = {breach["id"]: breach for breach in state["incidents"]}
     done = {name for name, text in proposals.items() if state["proposals"].get(name) == {"content": text, "verdict": PUBLISHED}}
     accepted, verdicts, newer = {}, {}, set()
     stop = time.monotonic() + LONGEST_READING
     # The latest first, so an older one with the same id can't undo it.
-    for name, text in sorted(proposals.items(), key=lambda proposal: proposal[0].removesuffix(".json"), reverse=True):
+    for name, text in sorted(proposals.items(), reverse=True):
         try:
             claim = json.loads(text)
             wrong = shape(claim)
@@ -263,19 +263,20 @@ def review(proposals, state, now, read=article):
     return list(accepted.values()), verdicts
 
 
-def open_proposals(inbox, now):
-    """The text of the latest proposals, by path. A larger one is cut, and then it's unreadable."""
+def open_proposals(proposals, now):
+    """The text of the latest proposals, by name."""
     days = {f"{now - datetime.timedelta(days=ago):%Y-%m-%d}" for ago in range(OPEN_FOR.days)}
-    # A link could lead out of the inbox, to a file that holds a key.
-    files = [path for path in sorted(inbox.resolve().glob("proposals/*/*.json")) if path.parent.name in days and path.is_file() and path.resolve() == path]
-    return {f"{path.parent.name}/{path.name}": path.read_bytes()[:LARGEST_PROPOSAL].decode("utf-8", "replace") for path in files[-MOST_OPEN:]}
+    names = sorted(name for name in proposals if name.split("/")[0] in days)
+    return {name: proposals[name]["content"] for name in names[-MOST_OPEN:]}
 
 
-def main(inbox):
+def main(path):
     with urllib.request.urlopen(urllib.request.Request(FEED, headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as response:
         feed = json.load(response)
     now = datetime.datetime.now(TAIPEI)
-    _, verdicts = review(open_proposals(inbox, now), {**feed, "incidents": feed["breaches"], "proposals": {}, "final": []}, now)
+    # Named as the database will name them.
+    proposals = {f"{now:%Y-%m-%d}/{claim['id']}": json.dumps(claim) for claim in json.loads(path.read_text(encoding="utf-8"))}
+    _, verdicts = review(proposals, {**feed, "incidents": feed["breaches"], "proposals": {}, "final": []}, now)
     print("\n".join(f"{name}: {verdict}" for name, verdict in verdicts.items()) or "No proposals")
     sys.exit(any(verdict != PUBLISHED for verdict in verdicts.values()))
 

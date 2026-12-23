@@ -35,17 +35,68 @@ const incident = {
 };
 const filing = { id: "2412-1", filed: today, company: "中華電", original: { 公司代號: "2412", 說明: "一\n二" } };
 const nothing = { incidents: [], filings: [], proposals: [] };
+const proposal = { ...incident, proof: ["寬宏售票今天表示，會員的姓名、電話外洩。"] };
 
 const ask = (db, options = {}, key = "k") =>
-  service.fetch(new Request("https://x", { headers: { authorization: `Bearer ${key}` }, ...options }), { KEY: "k", DATABASE: db });
+  service.fetch(new Request("https://x", { headers: { authorization: `Bearer ${key}` }, ...options }), { KEY: "k", PROPOSAL_KEY: "p", DATABASE: db });
+
+/** Sends proposals as the morning task does. Returns the answer, and how many refreshes it started. */
+async function propose(db, proposals, { key = "p", method = "POST" } = {}) {
+  let refreshes = 0;
+  const env = { KEY: "k", PROPOSAL_KEY: "p", DATABASE: db, CLOCK: { fetch: async () => { refreshes += 1; } } };
+  const body = method === "POST" ? JSON.stringify(proposals) : undefined;
+  const answer = await service.fetch(new Request("https://x/proposals", { method, body, headers: { authorization: `Bearer ${key}` } }), env, { waitUntil: () => {} });
+  return { status: answer.status, waiting: answer.ok ? (await answer.json()).waiting : undefined, refreshes };
+}
 const save = (db, found) => ask(db, { method: "POST", body: JSON.stringify({ ...nothing, ...found }) }).then((answer) => answer.json());
 
 test("gives back exactly what was saved", async () => {
   const db = database();
-  await save(db, { incidents: [incident], filings: [filing], proposals: [{ file: "a.json", content: "{}", verdict: "published" }] });
+  await save(db, { incidents: [incident], filings: [filing] });
   assert.deepEqual(await (await ask(db)).json(), {
-    incidents: [incident], filings: [filing.original], withdrawn: [], final: [], proposals: { "a.json": { content: "{}", verdict: "published" } },
+    incidents: [incident], filings: [filing.original], withdrawn: [], final: [], proposals: {}, checked: null,
   });
+});
+
+test("a proposal waits until it's judged, and starts a refresh only when it's new", async () => {
+  const db = database();
+  const name = `${today}/kham-1`;
+  assert.deepEqual(await propose(db, [proposal]), { status: 200, waiting: [name], refreshes: 1 });
+  const { proposals, incidents } = await (await ask(db)).json();
+  assert.deepEqual([JSON.parse(proposals[name].content), proposals[name].verdict, incidents], [proposal, "waiting", []]);
+  await save(db, { proposals: [{ name, content: proposals[name].content, verdict: "published" }] });
+  assert.deepEqual(await propose(db, [proposal]), { status: 200, waiting: [], refreshes: 0 });
+  assert.equal((await (await ask(db)).json()).proposals[name].verdict, "published");
+});
+
+test("a verdict never lands on a proposal that changed while it was judged", async () => {
+  const db = database();
+  const name = `${today}/kham-1`;
+  await propose(db, [proposal]);
+  const judged = (await (await ask(db)).json()).proposals[name].content;
+  assert.equal((await propose(db, [{ ...proposal, summary: "更正。" }])).refreshes, 1);
+  await save(db, { proposals: [{ name, content: judged, verdict: "published" }] });
+  assert.equal((await (await ask(db)).json()).proposals[name].verdict, "waiting");
+});
+
+test("a quiet day is remembered and starts nothing", async () => {
+  const db = database();
+  assert.deepEqual(await propose(db, []), { status: 200, waiting: [], refreshes: 0 });
+  const { checked } = await (await ask(db)).json();
+  assert.ok(Math.abs(Date.now() - Date.parse(checked)) < 60_000);
+});
+
+test("the morning task's key only proposes, and the data job's key doesn't", async () => {
+  const db = { batch: () => assert.fail("reached the database") };
+  assert.equal((await ask(db, {}, "p")).status, 401);
+  assert.equal((await propose(db, [proposal], { key: "k" })).status, 401);
+  assert.equal((await propose(db, [], { method: "GET" })).status, 405);
+});
+
+test("takes nothing that isn't a short list of named proposals", async () => {
+  const db = { batch: () => assert.fail("reached the database") };
+  const unusable = [proposal, null, [null], [{}], [{ id: "../x" }], [{ ...proposal, summary: "長".repeat(16_000) }], Array(21).fill(proposal)];
+  for (const proposals of unusable) assert.equal((await propose(db, proposals)).status, 400);
 });
 
 test("a correction replaces the incident and keeps the earlier version", async () => {

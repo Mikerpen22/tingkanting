@@ -28,30 +28,29 @@ Every phone reads `feed.json`, so apps already installed must be able to read ea
 ## How data gets there
 
 ```
-exchanges, police ──────────────┐
-morning task ─► inbox ─► claims.py ─► build.py ─► database
-                                         └──────► files on three networks ─► phones
+exchanges, police ─► build.py ─► database ─► files on three networks ─► phones
+                        ▲            ▲
+                    claims.py ◄── proposals ◄── morning task
 ```
 
-Code, data and proposals live in three places, so none of them can break the others:
+Code lives in this repository, and facts live in `database/`, a Cloudflare D1 (SQLite) database. Neither can break the other. The database has two keys:
 
-| Place | What it holds | Who can write |
+| Key | Who has it | What it can do |
 | --- | --- | --- |
-| This repository | The code | The owner |
-| `database/`, a Cloudflare D1 (SQLite) database | Incidents, filings, what we took back, and every earlier version | The data job, and the owner |
-| [tingkanting-incidents](https://github.com/Mikerpen22/tingkanting-incidents), the inbox | Proposals nobody has checked yet | The morning task |
+| `KEY` | `refresh.yml` | Read everything, and save incidents, filings and verdicts |
+| `PROPOSAL_KEY` | The morning task | Add a proposal, and nothing else. It can't read, publish or change a verdict |
 
-Phones never talk to the database. They read files made from it, so a flood of visitors can't reach it, and phones keep working when it's down.
+Phones never talk to the database. They all want the same small answer, so it's made once and handed out as a file. A flood of visitors can't reach the database, phones keep working when it's down, and nobody learns which companies a person uses.
 
 ## When it runs
 
-A small Cloudflare Worker in `clock/` starts `refresh.yml` at 05:20, 07:20, 12:20 and 18:20, Taipei time. The exchanges publish once a day, at about 05:00. A change here that reaches `main` starts it too.
+A small Cloudflare Worker in `clock/` starts `refresh.yml` at 05:20, 07:20, 12:20 and 18:20, Taipei time. The exchanges publish once a day, at about 05:00. A new proposal starts it at once, and so does a change here that reaches `main`.
 
 `refresh.yml` runs `build.py`, which saves what's new, makes the files, and publishes to GitHub Pages only if something changed. `cloudflare.py` puts the same files on Cloudflare after every run, so a failed upload is put right by the next one. Then `check.py` fetches them from every network, as a phone would.
 
 ## The morning task
 
-A Claude task in the cloud follows [`morning.md`](morning.md) at 06:30. It reads the news, because a company that isn't listed on an exchange files nothing. It puts proposals in the inbox, and that's all it can do. It has no key to the database and can't change this repository.
+A Claude task in the cloud follows [`morning.md`](morning.md) at 06:30. It reads the news, because a company that isn't listed on an exchange files nothing. It sends proposals to the database, and that's all it can do. Claude's servers add its key to the request on the way out, so the task never sees it and no web page can talk it into giving it away. It can't change this repository.
 
 `claims.py` decides. It opens the article a proposal cites and publishes the incident only if all of this holds:
 
@@ -85,7 +84,7 @@ It's gone from the public files within a few minutes, and from each phone at its
 | The police's list, the database or publishing fails, or a proposal is refused | `refresh.yml` assigns the owner an issue called 資料更新失敗, at most one a day |
 | The exchange's files stop coming | The same, once the last good one is over two days old. A single miss is only in the log, because the exchange turns away about one of GitHub's machines in 16 and the next run gets another |
 | The clock stops | The spare `schedule` in `refresh.yml` finds no run from the clock for a day, and does the same |
-| The morning task stops | `build.py` finds `checked.json` more than 30 hours old, and does the same |
+| The morning task stops | `build.py` sees that it hasn't reported for 30 hours, and does the same |
 | Phones stop getting new data | The morning task reads the public feed, and sends the owner a notification |
 
 A source that fails or looks wrong changes nothing: its last good part stays. If the database has lost an incident, nothing is published.
@@ -102,24 +101,34 @@ A phone that can't reach one network tries the next:
 
 From Chunghwa Telecom, Cloudflare's free plan answers from the US, about 0.3 seconds later than GitHub. On the other networks we measured it's the fastest. If all three are down, a phone keeps what it has and asks the exchanges directly. It uses a blocklist only if the SHA-256 matches.
 
-The database answers only to its key, and its address isn't published. The clock has no address at all.
+The database answers only to its keys, and its address isn't published. The clock has no address at all: only the database's Worker can call it.
 
 ## Set it up
 
 ```sh
-cd Hosted/database
+cd Hosted/clock
+npx wrangler@4 deploy
+npx wrangler@4 secret put GITHUB_TOKEN   # fine-grained, this repository only, Actions: read and write
+
+cd ../database
 npx wrangler@4 d1 create tingkanting
 npx wrangler@4 d1 execute tingkanting --remote --file schema.sql
+npx wrangler@4 d1 execute tingkanting --remote --command "INSERT INTO checks DEFAULT VALUES"
 npx wrangler@4 deploy
 key=$(openssl rand -hex 32)
 printf %s "$key" | npx wrangler@4 secret put KEY
 printf %s "$key" | gh secret set DATABASE_KEY
 gh secret set DATABASE_URL               # the address that deploy printed
-
-cd ../clock
-npx wrangler@4 deploy
-npx wrangler@4 secret put GITHUB_TOKEN   # fine-grained, this repository only, Actions: read and write
+key=$(openssl rand -hex 32)
+printf %s "$key" | npx wrangler@4 secret put PROPOSAL_KEY
+printf %s "$key" | pbcopy                # for the morning task, below
 ```
+
+The morning task is a scheduled task at [claude.ai/code/routines](https://claude.ai/code/routines) that follows `morning.md`. Give it a cloud environment of its own:
+
+- Network access is limited to the hosts in `newsrooms.json`, `news.google.com`, `raw.githubusercontent.com`, `mikerpen22.github.io` and the database's address.
+- The environment variable `PROPOSALS_URL` is the database's address with `/proposals` at the end.
+- A network secret for the database's address holds `PROPOSAL_KEY`, as a Bearer token. Don't use an environment variable for it, because the task could read that.
 
 For the copy on Cloudflare, make an empty Worker called `tingkanting`, give it your address under Domains, and change that address in `Feed.swift` and `check.py`. Then make an account API token with the role Workers Editor, limited to that one Worker:
 
@@ -133,7 +142,7 @@ The clock's token can start and stop runs. It can't change code. In a copy of th
 ## Run it locally
 
 ```sh
-DATABASE_URL=… DATABASE_KEY=… python3 Hosted/build.py .build/data ../tingkanting-incidents
+DATABASE_URL=… DATABASE_KEY=… python3 Hosted/build.py .build/data
 ```
 
 It saves to the real database, so use one of your own to experiment. It needs only Python 3. `Scripts/verify.sh` runs all of the tests here.

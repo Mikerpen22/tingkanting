@@ -29,13 +29,17 @@ CREATE TABLE withdrawals (
   at TEXT NOT NULL DEFAULT (datetime('now'))
 ) STRICT;
 
--- What the morning task proposed, and what we decided.
+-- What the morning task proposed, and what we decided: waiting, published, or why not.
 CREATE TABLE proposals (
-  file TEXT PRIMARY KEY,
+  -- The day it came and the incident's id: 2026-12-24/ikea-20261111.
+  name TEXT PRIMARY KEY,
   content TEXT NOT NULL,
   verdict TEXT NOT NULL,
   at TEXT NOT NULL DEFAULT (datetime('now'))
 ) STRICT;
+
+-- Each time the morning task finished, quiet days too. If these stop, so has the task.
+CREATE TABLE checks (at TEXT NOT NULL DEFAULT (datetime('now'))) STRICT;
 
 -- Every earlier version of an incident, so a mistake can be traced and undone.
 CREATE TABLE history (

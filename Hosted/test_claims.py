@@ -2,8 +2,6 @@
 import datetime
 import http.client
 import json
-import pathlib
-import tempfile
 import unittest
 import unittest.mock
 
@@ -25,7 +23,7 @@ OLD = {**claims.for_phones(CLAIM), "id": "old-20261201", "company": "舊公司",
 
 class ClaimTests(unittest.TestCase):
     def verdicts(self, *proposed, page=PAGE, **state):
-        proposals = {f"2026-12-23/{number}.json": claim if isinstance(claim, str) else json.dumps(claim) for number, claim in enumerate(proposed)}
+        proposals = {f"2026-12-23/{number}": claim if isinstance(claim, str) else json.dumps(claim) for number, claim in enumerate(proposed)}
         accepted, verdicts = claims.review(proposals, {**EMPTY, **state}, NOW, lambda url: claims.plain(page))
         self.assertEqual(len(accepted), sum(verdict == claims.PUBLISHED for verdict in verdicts.values()))
         return [verdicts.get(name) for name in proposals]
@@ -131,7 +129,7 @@ class ClaimTests(unittest.TestCase):
         accepted, verdicts = claims.review({"a": json.dumps(OLD)}, {**EMPTY, "incidents": [OLD]}, NOW, None)
         self.assertEqual((accepted, verdicts), ([], {"a": claims.PUBLISHED}))
 
-    def test_a_damaged_file_stops_only_itself(self):
+    def test_a_damaged_proposal_stops_only_itself(self):
         *damaged, fine = self.verdicts("{", "[" * 15_000, "3", CLAIM)
         self.assertNotIn(claims.PUBLISHED, damaged)
         self.assertEqual(fine, claims.PUBLISHED)
@@ -166,15 +164,16 @@ class ClaimTests(unittest.TestCase):
 
     def test_the_owner_has_the_last_word(self):
         edited = {**claims.for_phones(CLAIM), "summary": "手動更正。"}
-        published = {"2026-12-23/0.json": {"content": json.dumps(CLAIM), "verdict": claims.PUBLISHED}}
-        accepted, _ = claims.review({"2026-12-23/0.json": json.dumps(CLAIM)}, {**EMPTY, "incidents": [edited], "proposals": published}, NOW, None)
+        published = {"2026-12-23/0": {"content": json.dumps(CLAIM), "verdict": claims.PUBLISHED}}
+        accepted, _ = claims.review({"2026-12-23/0": json.dumps(CLAIM)}, {**EMPTY, "incidents": [edited], "proposals": published}, NOW, None)
         self.assertEqual(accepted, [])
         self.assertIn("by hand", self.verdicts(CLAIM, incidents=[edited], final=[CLAIM["id"]])[0])
 
     def test_an_older_proposal_never_undoes_a_newer_one(self):
         self.assertEqual(self.verdicts({**CLAIM, "summary": "舊的說法。"}, CLAIM), [None, claims.PUBLISHED])
-        _, verdicts = claims.review({"2026-12-23/kham.json": "{}", "2026-12-23/kham-2.json": "{}"}, EMPTY, NOW, None)
-        self.assertEqual(list(verdicts), ["2026-12-23/kham-2.json", "2026-12-23/kham.json"])
+        later = {**CLAIM, "summary": "會員系統遭入侵。"}
+        _, verdicts = claims.review({"2026-12-22/kham": json.dumps(CLAIM), "2026-12-23/kham": json.dumps(later)}, EMPTY, NOW, lambda url: claims.plain(PAGE))
+        self.assertEqual(verdicts, {"2026-12-23/kham": claims.PUBLISHED})
 
     def test_a_source_that_breaks_off_stops_only_its_own_claim(self):
         def broken(url):
@@ -197,17 +196,10 @@ class ClaimTests(unittest.TestCase):
         bank = {**CLAIM, "company": "國泰世華", "organisationID": "cathaybk", "proof": ["國泰世華今天表示，姓名、電話外洩。"], "summary": "資料外洩。"}
         self.assertIn("old-20261201", self.verdicts(bank, incidents=[{**OLD, "company": "國泰世華銀行", "organisationID": "cathaybk"}])[0])
 
-    def test_reads_only_proposals_in_the_inbox(self):
-        with tempfile.TemporaryDirectory() as folder:
-            inbox, secret = pathlib.Path(folder, "inbox"), pathlib.Path(folder, "secret")
-            (inbox / "proposals/2026-12-23/folder.json").mkdir(parents=True)
-            (inbox / "proposals/2026-12-01").mkdir()
-            secret.mkdir()
-            for path in [secret / "key.json", inbox / "proposals/2026-12-23/a.json", inbox / "proposals/2026-12-01/old.json"]:
-                path.write_text("{}")
-            (inbox / "proposals/2026-12-22").symlink_to(secret)
-            (inbox / "proposals/2026-12-23/key.json").symlink_to(secret / "key.json")
-            self.assertEqual(claims.open_proposals(inbox, NOW), {"2026-12-23/a.json": "{}"})
+    def test_judges_the_latest_proposals_only(self):
+        days = {f"2026-12-{day}/{number:02}": {"content": "{}", "verdict": "waiting"} for day in (1, 20, 21, 23) for number in range(12)}
+        waiting = list(claims.open_proposals(days, NOW))
+        self.assertEqual((len(waiting), waiting[0], waiting[-1]), (claims.MOST_OPEN, "2026-12-21/04", "2026-12-23/11"))
 
     def test_never_takes_the_place_of_a_filing(self):
         self.assertIn("belongs to a filing", self.verdicts({**CLAIM, "id": "6950-1151217-60829"})[0])

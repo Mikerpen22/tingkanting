@@ -15,14 +15,14 @@ OUT = {
     "id": "old-1", "company": "舊公司", "organisationID": None, "date": f"{NOW - datetime.timedelta(days=9):%Y-%m-%d}T00:00:00+08:00",
     "summary": "會員資料外洩。", "exposed": [], "deniesLeak": False, "source": "https://www.cna.com.tw/1",
 }
-KNOWN = {"incidents": [OUT], "withdrawn": [], "filings": [], "proposals": {}, "final": []}
+KNOWN = {"incidents": [OUT], "withdrawn": [], "filings": [], "proposals": {}, "final": [], "checked": f"{NOW:%Y-%m-%dT%H:%M:%S%z}"}
 LAST_GOOD = {"changed": "2026-12-22T05:37:00+08:00", "breaches": [OUT], "withdrawn": [], "filings": [],
              "exchanges": {market: f"{NOW - datetime.timedelta(days=1):%Y-%m-%d}T00:00:00+08:00" for market in "LO"}, "blocklist": "0" * 64}
 DOWN = mock.Mock(side_effect=OSError("down"))
 
 
 class BuildTests(unittest.TestCase):
-    def run_build(self, fetch=DOWN, before=LAST_GOOD, known=KNOWN, checked=NOW, proposal=None):
+    def run_build(self, fetch=DOWN, before=LAST_GOOD, known=KNOWN):
         """Runs the job against a pretend database. Returns why it failed, the feed, and what it saved."""
         saved = {}
 
@@ -32,17 +32,12 @@ class BuildTests(unittest.TestCase):
                     "filings": known["filings"] + [filing["original"] for filing in saved.get("filings", [])]}
 
         with tempfile.TemporaryDirectory() as folder, mock.patch("build.fetch", fetch), mock.patch("build.database", database), mock.patch("builtins.print"):
-            out, inbox = pathlib.Path(folder, "data"), pathlib.Path(folder, "inbox")
-            day = inbox / "proposals" / f"{NOW:%Y-%m-%d}"
-            day.mkdir(parents=True)
+            out = pathlib.Path(folder, "data")
             out.mkdir()
-            (inbox / "checked.json").write_text(json.dumps({"at": checked.isoformat()}))
-            if proposal:
-                (day / "a.json").write_text(proposal)
             if before:
                 (out / "feed.json").write_text(json.dumps(before))
             with self.assertRaises(SystemExit) as end:
-                build.main(out, inbox)
+                build.main(out)
             path = out / "feed.json"
             return end.exception.code or "", json.loads(path.read_text()) if path.exists() else None, saved
 
@@ -103,15 +98,19 @@ class BuildTests(unittest.TestCase):
         self.assertEqual((feed["breaches"], feed["withdrawn"]), ([], ["old-1"]))
 
     def test_a_refused_proposal_is_saved_and_reported_once(self):
-        failures, feed, saved = self.run_build(proposal="{")
+        name = f"{NOW:%Y-%m-%d}/a-1"
+        failures, feed, saved = self.run_build(known={**KNOWN, "proposals": {name: {"content": "{}", "verdict": "waiting"}}})
         self.assertEqual(feed["breaches"], [OUT])
-        file, verdict = saved["proposals"][0]["file"], saved["proposals"][0]["verdict"]
-        self.assertIn(f"{file}: {verdict}", failures)
-        self.assertNotIn(file, self.run_build(proposal="{", known={**KNOWN, "proposals": {file: {"content": "{", "verdict": verdict}}})[0])
+        verdict = saved["proposals"][0]["verdict"]
+        self.assertEqual(saved["proposals"], [{"name": name, "content": "{}", "verdict": verdict}])
+        self.assertIn(f"{name}: {verdict}", failures)
+        self.assertNotIn(name, self.run_build(known={**KNOWN, "proposals": {name: {"content": "{}", "verdict": verdict}}})[0])
 
     def test_says_when_the_morning_task_stops(self):
         self.assertNotIn("morning task", self.run_build()[0])
-        self.assertIn("morning task", self.run_build(checked=NOW - datetime.timedelta(hours=31))[0])
+        # The database keeps UTC.
+        checked = (NOW - datetime.timedelta(hours=31)).astimezone(datetime.timezone.utc)
+        self.assertIn("morning task", self.run_build(known={**KNOWN, "checked": f"{checked:%Y-%m-%dT%H:%M:%SZ}"})[0])
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Save what's new in the database, and make the files that phones read. Usage: python3 build.py PUBLISHED_DIR INBOX_DIR
+"""Save what's new in the database, and make the files that phones read. Usage: python3 build.py PUBLISHED_DIR
 
 It needs DATABASE_URL and DATABASE_KEY. A source that fails or looks wrong changes nothing, and the run ends with an
 error, unless it's an exchange whose last file is recent. The files are feed.json, and a blocklist named by its hash.
@@ -116,12 +116,12 @@ def blocklist(out):
     return struct.pack(f"<{len(hashes)}Q", *hashes)
 
 
-def silence(inbox, now):
-    checked = datetime.datetime.fromisoformat(json.loads((inbox / "checked.json").read_text(encoding="utf-8"))["at"])
-    return [f"the morning task last looked at the news at {checked:%m-%d %H:%M}"] if now - checked > LONGEST_SILENCE else []
+def silence(checked, now):
+    last = datetime.datetime.fromisoformat(checked).astimezone(claims.TAIPEI)
+    return [f"the morning task last looked at the news at {last:%m-%d %H:%M}"] if now - last > LONGEST_SILENCE else []
 
 
-def main(out, inbox):
+def main(out):
     out.mkdir(parents=True, exist_ok=True)
     path = out / "feed.json"
     last = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -142,16 +142,16 @@ def main(out, inbox):
     made = last.get("exchanges", {})
     markets = {market: attempt(market, lambda market=market: filings(market), ([], made.get(market)), made.get(market)) for market in MARKETS}
     sites = attempt("blocklist", lambda: blocklist(out), None)
-    failures += attempt("inbox", lambda: silence(inbox, now), [])
-    proposals = claims.open_proposals(inbox, now)
+    failures += silence(known["checked"], now)
+    proposals = claims.open_proposals(known["proposals"], now)
     accepted, verdicts = claims.review(proposals, known, now)
     # Said once. The same verdict again is no news.
-    failures += [f"{file}: {verdict}" for file, verdict in verdicts.items()
-                 if verdict not in (claims.PUBLISHED, known["proposals"].get(file, {}).get("verdict"))]
+    failures += [f"{name}: {verdict}" for name, verdict in verdicts.items()
+                 if verdict not in (claims.PUBLISHED, known["proposals"][name]["verdict"])]
     known = database({
         "incidents": accepted,
         "filings": [filing for found, _ in markets.values() for filing in found],
-        "proposals": [{"file": file, "content": proposals[file], "verdict": verdict} for file, verdict in verdicts.items()],
+        "proposals": [{"name": name, "content": proposals[name], "verdict": verdict} for name, verdict in verdicts.items()],
     })
 
     feed = {
@@ -180,4 +180,4 @@ def main(out, inbox):
 
 
 if __name__ == "__main__":
-    main(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]))
+    main(pathlib.Path(sys.argv[1]))

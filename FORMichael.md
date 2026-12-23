@@ -83,7 +83,7 @@ Think of a bakery. There's a kitchen in the back, where the recipes and the ledg
 
 **The kitchen is a small database.** It's D1, Cloudflare's SQLite. It holds the incidents, the filings, what we took back and why, every proposal and what we decided, and every earlier version of a story. Only the data job has the key, and phones don't know it exists.
 
-**The supplier leaves goods at the back door.** Every morning at 06:30 a Claude task reads the news and leaves proposals in a separate public repository, the inbox. It can't get into the kitchen and it can't touch the code.
+**The supplier rings at the hatch.** Every morning at 06:30 a Claude task reads the news and pushes proposals through a hatch in the kitchen wall. The hatch has its own key, and that key opens nothing else. The supplier can't look in, can't change a price and can't touch the code. It never even holds the key, because Claude's servers add it to the parcel on the way. A delivery starts the job at once, so a proven story goes out right away instead of at the next bell.
 
 **The job checks every delivery.** Each proposal must quote its article. `claims.py` opens the article itself and looks for those exact words. One sentence must name the company and say what happened to it. The quotes must cover every kind of data and every number in the claim. If they don't, the claim stays at the door and you hear why.
 
@@ -287,7 +287,9 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 
 **How good engineers work, as seen here:** they name the thing that must never happen before writing code, they reproduce a bug before fixing it, and they say what they didn't check.
 
-**Facts and code change for different reasons, so keep them apart.** We put incidents in the code repository because it was there. Every fact then needed a code review, and anyone who could add a fact could change the code. Splitting them took three small places instead of one: a repository for code, a database for facts, and an inbox for things nobody has checked. Ask who may write to a file before you ask where to put it.
+**Facts and code change for different reasons, so keep them apart.** We put incidents in the code repository because it was there. Every fact then needed a code review, and anyone who could add a fact could change the code. So code stayed in the repository and facts moved to a database. Ask who may write to something before you ask where to put it.
+
+**Keep a file where everyone reads the same thing, and a database where things change.** You asked twice whether files were right, and you were half right both times, which is more than I was. Phones should get a file: everyone wants the same 26 KB, a file can be copied to three networks, and it can't be knocked over. But the proposals were files too, in a public repository used as a letterbox, and that was only habit. They get written, judged and looked up again, which is a table's job. Moving them took away a clone, a commit, a push and a second repository, and a story no longer waits for the next bell.
 
 **Don't ask the author if the quote is real.** The first plan had a model write a claim and another model approve it. Two polite colleagues will happily agree on the same mistake. So the last word belongs to a dull little program that opens the article and looks for the sentence. A model is good at reading the news. A string comparison is good at not being talked into things.
 

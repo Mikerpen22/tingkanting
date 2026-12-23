@@ -1,6 +1,6 @@
 name: Refresh
 on:
-  # Only a spare. Hosted/clock starts this on time. GitHub's timer runs hours late and skips about half its turns.
+  # Only a spare. Hosted/clock starts this on time, and when there's a new proposal. GitHub's timer runs hours late and skips about half its turns.
   schedule: [{ cron: "37 */6 * * *" }]
   workflow_dispatch:
   push:
@@ -18,8 +18,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 Hosted/test_build.py && python3 Hosted/test_claims.py && python3 Hosted/test_cloudflare.py
-      # Without it, the rest of the data still goes out and the run ends with an error.
-      - run: git clone --quiet --depth 1 https://github.com/Mikerpen22/tingkanting-incidents inbox || true
       # The published branch holds one commit. Keeping every copy of the blocklist would add up.
       - env: { DATABASE_URL: "${{ secrets.DATABASE_URL }}", DATABASE_KEY: "${{ secrets.DATABASE_KEY }}" }
         run: |
@@ -33,7 +31,7 @@ jobs:
           cp -R Hosted/site/. public/
           sed -i "s/{year}/$(TZ=Asia/Taipei date +%Y)/g" public/index.html
           failed=0
-          python3 Hosted/build.py public/data inbox || failed=1
+          python3 Hosted/build.py public/data || failed=1
           cd public
           touch .nojekyll
           tree=$(git add -A && git write-tree)
