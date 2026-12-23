@@ -51,7 +51,7 @@ Put them in one list, `/tmp/code/proposals.json`. On a quiet day the list is emp
 
 | Field | What goes in it |
 | --- | --- |
-| `id` | Letters, digits and hyphens: the company in English, then the day |
+| `id` | Letters, digits and hyphens: the company in English, then the day. Use each one once |
 | `company` | The name as the article's sentence has it, up to 20 characters. Add 台灣 only if the sentence does |
 | `organisationID` | Its `id` in `directory.json` if it's there, otherwise `null` |
 | `date` | The day it became known |
@@ -65,17 +65,17 @@ Put them in one list, `/tmp/code/proposals.json`. On a quiet day the list is emp
 
 Run `python3 Hosted/claims.py proposals.json` in `/tmp/code`. It's the same check that decides what is published. Fix what is wrong with a proposal. If the article doesn't support it, take it out. Never stretch a quote to get it through.
 
-Then start one new agent for all of them. Give it the list and the articles' addresses, not your reasons. Ask it to read each article and try to prove the proposal wrong: the wrong company, a parent blamed for a subsidiary, a leak abroad that didn't reach people in Taiwan, something that isn't confirmed, a denial left out, a summary that says more than the article. Take out what it can show is wrong.
+Then start one new agent for all of them. Give it the list and the articles' addresses, not your reasons. Ask it to read each article and try to prove the proposal wrong: the wrong company, a parent blamed for a subsidiary, a leak abroad that didn't reach people in Taiwan, something that isn't confirmed, a denial left out, a company that only commented on someone else's breach, a summary that says more than the article. Take out what it can show is wrong. If you changed anything, run `claims.py` again.
 
 ## 5. Send them
 
+If `news.py`, the public feed or most of the newsrooms didn't open, send nothing at all, not even the empty list. Then you couldn't finish, so go to step 6.
+
 ```sh
-curl -fsS "$PROPOSALS_URL" -H 'content-type: application/json' --data @proposals.json
+curl -fsS "$PROPOSALS_URL" -H 'content-type: application/json' --data @/tmp/code/proposals.json
 ```
 
-Send the empty list on a quiet day too, because that's how we know that you looked. The key is added to the request after it leaves you, so you never see one and never need one. The answer lists what is `waiting`, and publishing starts by itself. Sending the same list again changes nothing. If it fails twice, you couldn't finish.
-
-If you couldn't open the newsrooms or the public feed, send nothing at all.
+Send the empty list on a quiet day too, because that's how we know that you looked. The key is added to the request after it leaves you, so you never see one and never need one. The answer lists what is `waiting`, and publishing starts by itself. Sending the same list again changes nothing, and neither does a new version of a proposal you sent today: send that one tomorrow. If it fails twice, you couldn't finish.
 
 ## 6. Look at it as a phone does
 

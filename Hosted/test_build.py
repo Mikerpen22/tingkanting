@@ -102,14 +102,21 @@ class BuildTests(unittest.TestCase):
         failures, feed, saved = self.run_build(known={**KNOWN, "proposals": {name: {"content": "{}", "verdict": "waiting"}}})
         self.assertEqual(feed["breaches"], [OUT])
         verdict = saved["proposals"][0]["verdict"]
-        self.assertEqual(saved["proposals"], [{"name": name, "content": "{}", "verdict": verdict}])
+        self.assertEqual(saved["proposals"], [{"name": name, "verdict": verdict}])
         self.assertIn(f"{name}: {verdict}", failures)
         self.assertNotIn(name, self.run_build(known={**KNOWN, "proposals": {name: {"content": "{}", "verdict": verdict}}})[0])
+
+    def test_a_replaced_proposal_is_saved_without_an_alarm(self):
+        older, newer = f"{NOW - datetime.timedelta(days=1):%Y-%m-%d}/a-1", f"{NOW:%Y-%m-%d}/a-1"
+        proposals = {older: {"content": "{}", "verdict": "waiting"}, newer: {"content": "{}", "verdict": "published"}}
+        failures, _, saved = self.run_build(known={**KNOWN, "proposals": proposals})
+        self.assertEqual([one["name"] for one in saved["proposals"]], [older])
+        self.assertNotIn(older, failures)
 
     def test_says_when_the_morning_task_stops(self):
         self.assertNotIn("morning task", self.run_build()[0])
         # The database keeps UTC.
-        checked = (NOW - datetime.timedelta(hours=31)).astimezone(datetime.timezone.utc)
+        checked = (NOW - datetime.timedelta(hours=29)).astimezone(datetime.timezone.utc)
         self.assertIn("morning task", self.run_build(known={**KNOWN, "checked": f"{checked:%Y-%m-%dT%H:%M:%SZ}"})[0])
 
 

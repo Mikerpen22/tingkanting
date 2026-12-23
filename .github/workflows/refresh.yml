@@ -7,12 +7,13 @@ on:
     branches: [main]
     paths: ["Hosted/**", ".github/workflows/refresh.yml"]
 permissions: {}
+# For the whole run, so one that a newer run replaces while it waits doesn't raise the alarm.
+concurrency: { group: refresh }
 jobs:
   refresh:
     # The clock's key could start a run on any branch.
     if: github.ref == 'refs/heads/main'
     permissions: { contents: write, actions: write }
-    concurrency: { group: refresh }
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -48,11 +49,11 @@ jobs:
         env: { CLOUDFLARE_ACCOUNT: "${{ secrets.CLOUDFLARE_ACCOUNT }}", CLOUDFLARE_KEY: "${{ secrets.CLOUDFLARE_KEY }}" }
       - if: "!cancelled()"
         run: python3 Hosted/check.py public/data
-      # The clock starts four runs a day. If it stops, this spare timer is what notices.
+      # The clock starts four runs a day. If it stops, this spare timer is what notices. One run doesn't count, because a new proposal starts one too.
       - if: always() && github.event_name == 'schedule'
         run: |
-          started=$(gh run list --workflow refresh.yml --event workflow_dispatch --created ">$(date -u -d '1 day ago' +%FT%TZ)" --limit 1 --json databaseId --jq length)
-          if [ "$started" = 0 ]; then echo "::error::The clock hasn't started a run for a day"; exit 1; fi
+          started=$(gh run list --workflow refresh.yml --event workflow_dispatch --created ">$(date -u -d '1 day ago' +%FT%TZ)" --limit 2 --json databaseId --jq length)
+          if [ "$started" -lt 2 ]; then echo "::error::The clock hasn't started a run for a day"; exit 1; fi
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
       # GitHub switches a schedule off after 60 days without a commit. Enabling it again restarts that clock.
       - if: always()
@@ -62,9 +63,8 @@ jobs:
   # GitHub emails whoever started a run, and here that is a bot. An issue assigned to the owner reaches them instead, once a day.
   alarm:
     needs: refresh
-    if: "!cancelled() && needs.refresh.result != 'success'"
+    if: "!cancelled() && needs.refresh.result != 'success' && needs.refresh.result != 'skipped'"
     permissions: { issues: write }
-    concurrency: { group: alarm }
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

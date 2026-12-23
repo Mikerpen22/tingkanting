@@ -18,7 +18,7 @@ import urllib.request
 
 HERE = pathlib.Path(__file__).parent
 FEED = "https://mikerpen22.github.io/tingkanting/data/feed.json"
-PUBLISHED = "published"
+WAITING, PUBLISHED, REPLACED = "waiting", "published", "a newer one is out"
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 # The app shows an incident for 120 days.
 KEEP = datetime.timedelta(days=120)
@@ -30,6 +30,8 @@ MOST_A_DAY, MOST_OPEN = 10, 20
 LONGEST_COMPANY, LONGEST_SUMMARY, SHORTEST_PROOF, LARGEST_PAGE = 20, 60, 12, 4_000_000
 # A newsroom that doesn't answer can take minutes. After this many seconds the rest wait for the next run, so this one still finishes.
 LONGEST_READING = 300
+# The database takes no more than this.
+LARGEST_PROPOSAL = 4_000
 # What the app needs. It drops the whole feed over one bad entry, and with it every correction.
 FIELDS = {"id", "company", "organisationID", "date", "summary", "exposed", "deniesLeak", "source"}
 # The words an article uses for each kind of data the app knows.
@@ -160,6 +162,8 @@ def shape(claim):
     datetime.datetime.fromisoformat(claim["date"])
     if not 0 < len(claim["company"]) <= LONGEST_COMPANY or not 0 < len(claim["summary"]) <= LONGEST_SUMMARY:
         return f"company takes up to {LONGEST_COMPANY} characters and summary up to {LONGEST_SUMMARY}"
+    if len(json.dumps(claim, ensure_ascii=False)) > LARGEST_PROPOSAL:
+        return f"longer than {LARGEST_PROPOSAL} characters, so quote less"
 
 
 def unproven(claim, others, decided, now, read):
@@ -175,7 +179,7 @@ def unproven(claim, others, decided, now, read):
         return "company and summary only report: no links, no phone numbers, nothing to do"
     if not words(claim["company"]) or min(map(len, words(claim["company"]))) < 2:
         return "company isn't a name"
-    if claim["organisationID"] and not is_known(claim):
+    if claim["organisationID"] is not None and not is_known(claim):
         return "organisationID is another organisation"
     if not quotes or min(map(len, quotes)) < SHORTEST_PROOF:
         return f"proof must quote the article, at least {SHORTEST_PROOF} characters each"
@@ -223,27 +227,26 @@ def keeps(was, claim):
 def review(proposals, state, now, read=article):
     """What to publish and why the rest waits. `proposals` holds the text of each one, `state` what's in the database."""
     out = {breach["id"]: breach for breach in state["incidents"]}
-    done = {name for name, text in proposals.items() if state["proposals"].get(name) == {"content": text, "verdict": PUBLISHED}}
-    accepted, verdicts, newer = {}, {}, set()
+    done = {name for name, one in state["proposals"].items() if one["verdict"] == PUBLISHED}
+    accepted, verdicts = {}, {}
     stop = time.monotonic() + LONGEST_READING
     # The latest first, so an older one with the same id can't undo it.
     for name, text in sorted(proposals.items(), reverse=True):
+        if any(other > name and other.split("/")[-1] == name.split("/")[-1] for other in done):
+            verdicts[name] = REPLACED
+            continue
         try:
             claim = json.loads(text)
             wrong = shape(claim)
         except (ValueError, RecursionError) as error:
             wrong = f"unreadable: {error}"
-        if not wrong and claim["id"] in newer:
-            continue
-        if not wrong:
-            newer.add(claim["id"])
-        if not wrong and name not in done and for_phones(claim) != out.get(claim["id"]):
+        if not wrong and claim["id"] in state["withdrawn"]:
+            wrong = "we took this one back"
+        if not wrong and for_phones(claim) != out.get(claim["id"]):
             was = out.get(claim["id"])
             others = [breach for breach in out.values() if breach["id"] != claim["id"]]
             today = [other for other in done if other.split("/")[0] == name.split("/")[0]]
-            if claim["id"] in state["withdrawn"]:
-                wrong = "we took this one back"
-            elif claim["id"] in state["final"]:
+            if claim["id"] in state["final"]:
                 wrong = "the owner changed this one by hand"
             elif was and not keeps(was, claim):
                 wrong = "a change keeps the company, the day, everything that leaked, and the denial if nothing did"
@@ -258,16 +261,18 @@ def review(proposals, state, now, read=article):
                 wrong = unproven(claim, others, {*state["withdrawn"], *state["final"]}, now, read)
             if not wrong:
                 out[claim["id"]] = accepted[claim["id"]] = for_phones(claim)
-                done.add(name)
+        if not wrong:
+            done.add(name)
         verdicts[name] = wrong or PUBLISHED
     return list(accepted.values()), verdicts
 
 
 def open_proposals(proposals, now):
-    """The text of the latest proposals, by name."""
+    """The text of those still to judge, by name. New ones come before those that were refused, whose source may have been down."""
     days = {f"{now - datetime.timedelta(days=ago):%Y-%m-%d}" for ago in range(OPEN_FOR.days)}
-    names = sorted(name for name in proposals if name.split("/")[0] in days)
-    return {name: proposals[name]["content"] for name in names[-MOST_OPEN:]}
+    names = [name for name, one in proposals.items() if name.split("/")[0] in days and one["verdict"] not in (PUBLISHED, REPLACED)]
+    latest = sorted(names, key=lambda name: (proposals[name]["verdict"] == WAITING, name))[-MOST_OPEN:]
+    return {name: proposals[name]["content"] for name in latest}
 
 
 def main(path):

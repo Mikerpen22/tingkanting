@@ -26,8 +26,8 @@ DOMAINS = {"網域": 176455, "網址": 160055}
 LARGEST_FILE = 50_000_000
 # What a source can throw when it's down, cut short or serving something else.
 UNREADABLE = (OSError, ValueError, LookupError, TypeError, csv.Error, http.client.HTTPException)
-# The morning task looks at the news every day. A little over a day without it means that it stopped.
-LONGEST_SILENCE = datetime.timedelta(hours=30)
+# The morning task looks at the news at 06:30 every day. If it stops, the run at 12:20 the next day notices.
+LONGEST_SILENCE = datetime.timedelta(hours=28)
 # The exchange makes one file a day, and turns away about one of GitHub's machines in 16. The next run gets another machine.
 LONGEST_WITHOUT_FILE = datetime.timedelta(days=2)
 # Wider than the app's own rule, which makes the final call.
@@ -147,11 +147,11 @@ def main(out):
     accepted, verdicts = claims.review(proposals, known, now)
     # Said once. The same verdict again is no news.
     failures += [f"{name}: {verdict}" for name, verdict in verdicts.items()
-                 if verdict not in (claims.PUBLISHED, known["proposals"][name]["verdict"])]
+                 if verdict not in (claims.PUBLISHED, claims.REPLACED, known["proposals"][name]["verdict"])]
     known = database({
         "incidents": accepted,
         "filings": [filing for found, _ in markets.values() for filing in found],
-        "proposals": [{"name": name, "content": proposals[name], "verdict": verdict} for name, verdict in verdicts.items()],
+        "proposals": [{"name": name, "verdict": verdict} for name, verdict in verdicts.items()],
     })
 
     feed = {

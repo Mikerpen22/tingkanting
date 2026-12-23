@@ -9,31 +9,29 @@ const READ = {
   filings: "SELECT original FROM filings WHERE filed > date('now', '-90 days') ORDER BY id DESC",
   withdrawn: "SELECT id FROM withdrawals ORDER BY id",
   final: "SELECT id FROM incidents WHERE final = 1",
-  proposals: "SELECT name, content, verdict FROM proposals WHERE at > datetime('now', '-7 days')",
-  checked: "SELECT strftime('%Y-%m-%dT%H:%M:%SZ', max(at)) AS at FROM checks",
+  proposals: "SELECT name, content, verdict FROM proposals WHERE at > datetime('now', '-4 days')",
+  checked: "SELECT strftime('%Y-%m-%dT%H:%M:%SZ', at) AS at FROM last_check",
 };
 
 const WRITE = {
+  // The owner may have changed one by hand since it was judged.
   incidents: `INSERT INTO incidents (id, company, organisation, date, summary, exposed, denies_leak, source)
     SELECT value->>'id', value->>'company', value->>'organisationID', value->>'date', value->>'summary', value->'exposed', value->>'deniesLeak', value->>'source'
     FROM json_each(?) WHERE true
     ON CONFLICT (id) DO UPDATE SET company = excluded.company, organisation = excluded.organisation, date = excluded.date,
-      summary = excluded.summary, exposed = excluded.exposed, denies_leak = excluded.denies_leak, source = excluded.source`,
+      summary = excluded.summary, exposed = excluded.exposed, denies_leak = excluded.denies_leak, source = excluded.source
+      WHERE final = 0`,
   filings: `INSERT INTO filings
     SELECT value->>'id', value->>'filed', value->>'company', value->'original' FROM json_each(?) WHERE true
     ON CONFLICT (id) DO NOTHING`,
-  // Only on the text that was judged. A newer one may have come in since.
-  proposals: `UPDATE proposals SET verdict = judged.value->>'verdict' FROM json_each(?) AS judged
-    WHERE name = judged.value->>'name' AND content = judged.value->>'content'`,
+  proposals: "UPDATE proposals SET verdict = judged.value->>'verdict' FROM json_each(?) AS judged WHERE name = judged.value->>'name'",
 };
 
-// The same proposal again changes nothing. A different one under the same name has to prove itself again.
+// A proposal can't be replaced, so what was judged is what goes out. The schema refuses more than 20 a day.
 const PROPOSE = `INSERT INTO proposals (name, content, verdict)
   SELECT date('now', '+8 hours') || '/' || (value->>'id'), value, 'waiting' FROM json_each(?) WHERE true
-  ON CONFLICT (name) DO UPDATE SET content = excluded.content, verdict = 'waiting', at = datetime('now') WHERE content != excluded.content
-  RETURNING name`;
-const MOST_PROPOSALS = 20;
-const LARGEST_PROPOSAL = 16_000;
+  ON CONFLICT (name) DO NOTHING RETURNING name`;
+const LARGEST_PROPOSAL = 4_000;
 
 async function read(database) {
   const names = Object.keys(READ);
@@ -53,12 +51,12 @@ async function read(database) {
 async function propose(request, { DATABASE, CLOCK }, context) {
   if (request.method !== "POST") return new Response(null, { status: 405 });
   const proposals = await request.json().catch(() => null);
-  const isUsable = Array.isArray(proposals) && proposals.length <= MOST_PROPOSALS
-    && proposals.every((one) => /^[A-Za-z0-9-]{3,60}$/.test(one?.id ?? "") && JSON.stringify(one).length <= LARGEST_PROPOSAL);
+  const isUsable = Array.isArray(proposals) && proposals.every((one) =>
+    typeof one?.id === "string" && /^[A-Za-z0-9-]{3,60}$/.test(one.id) && JSON.stringify(one).length <= LARGEST_PROPOSAL);
   if (!isUsable) return new Response(null, { status: 400 });
   const [{ results }] = await DATABASE.batch([
     DATABASE.prepare(PROPOSE).bind(JSON.stringify(proposals)),
-    DATABASE.prepare("INSERT INTO checks DEFAULT VALUES"),
+    DATABASE.prepare("UPDATE last_check SET at = datetime('now')"),
   ]);
   // They're saved, so if this fails the next refresh on the clock takes them.
   if (results.length) context.waitUntil(CLOCK.fetch("https://clock/"));

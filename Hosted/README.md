@@ -38,7 +38,7 @@ Code lives in this repository, and facts live in `database/`, a Cloudflare D1 (S
 | Key | Who has it | What it can do |
 | --- | --- | --- |
 | `KEY` | `refresh.yml` | Read everything, and save incidents, filings and verdicts |
-| `PROPOSAL_KEY` | The morning task | Add a proposal, and nothing else. It can't read, publish or change a verdict |
+| `PROPOSAL_KEY` | The morning task | Add a proposal, at most 20 a day. It can't read, publish, or change one that's in |
 
 Phones never talk to the database. They all want the same small answer, so it's made once and handed out as a file. A flood of visitors can't reach the database, phones keep working when it's down, and nobody learns which companies a person uses.
 
@@ -63,7 +63,7 @@ A Claude task in the cloud follows [`morning.md`](morning.md) at 06:30. It reads
 - It isn't about a filing. Those reach phones on their own.
 - A change to a published incident only adds. The company, the day and everything that leaked stay.
 
-At most 10 go out for one day. No person reads them first. The program can check that the quotes are real. It can't check that the summary, which a model writes, is fair to the whole article.
+At most 10 go out for one day. No person reads them first. The program can check that the quotes are real. It can't check that the summary, which a model writes, is fair to the whole article, or that a company in the same sentence as a breach is the one that was hit. The morning task has a second agent look for that.
 
 ## Correct something
 
@@ -83,8 +83,8 @@ It's gone from the public files within a few minutes, and from each phone at its
 | --- | --- |
 | The police's list, the database or publishing fails, or a proposal is refused | `refresh.yml` assigns the owner an issue called 資料更新失敗, at most one a day |
 | The exchange's files stop coming | The same, once the last good one is over two days old. A single miss is only in the log, because the exchange turns away about one of GitHub's machines in 16 and the next run gets another |
-| The clock stops | The spare `schedule` in `refresh.yml` finds no run from the clock for a day, and does the same |
-| The morning task stops | `build.py` sees that it hasn't reported for 30 hours, and does the same |
+| The clock stops | The spare `schedule` in `refresh.yml` finds fewer than two started runs in a day, and does the same |
+| The morning task stops | `build.py` sees that it hasn't reported for 28 hours, and does the same |
 | Phones stop getting new data | The morning task reads the public feed, and sends the owner a notification |
 
 A source that fails or looks wrong changes nothing: its last good part stays. If the database has lost an incident, nothing is published.
@@ -113,7 +113,6 @@ npx wrangler@4 secret put GITHUB_TOKEN   # fine-grained, this repository only, A
 cd ../database
 npx wrangler@4 d1 create tingkanting
 npx wrangler@4 d1 execute tingkanting --remote --file schema.sql
-npx wrangler@4 d1 execute tingkanting --remote --command "INSERT INTO checks DEFAULT VALUES"
 npx wrangler@4 deploy
 key=$(openssl rand -hex 32)
 printf %s "$key" | npx wrangler@4 secret put KEY

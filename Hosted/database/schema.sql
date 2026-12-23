@@ -29,7 +29,7 @@ CREATE TABLE withdrawals (
   at TEXT NOT NULL DEFAULT (datetime('now'))
 ) STRICT;
 
--- What the morning task proposed, and what we decided: waiting, published, or why not.
+-- What the morning task proposed, and what we decided: waiting, published, or why not. What it says never changes.
 CREATE TABLE proposals (
   -- The day it came and the incident's id: 2026-12-24/ikea-20261111.
   name TEXT PRIMARY KEY,
@@ -37,9 +37,15 @@ CREATE TABLE proposals (
   verdict TEXT NOT NULL,
   at TEXT NOT NULL DEFAULT (datetime('now'))
 ) STRICT;
+-- A busy day has about four. More would keep the data job from finishing.
+CREATE TRIGGER too_many_proposals AFTER INSERT ON proposals
+WHEN (SELECT count(*) FROM proposals WHERE name LIKE substr(new.name, 1, 11) || '%') > 20 BEGIN
+  SELECT RAISE(ABORT, 'No more than 20 proposals a day.');
+END;
 
--- Each time the morning task finished, quiet days too. If these stop, so has the task.
-CREATE TABLE checks (at TEXT NOT NULL DEFAULT (datetime('now'))) STRICT;
+-- When the morning task last finished, quiet days too. One row. If it stays the same, the task has stopped.
+CREATE TABLE last_check (at TEXT NOT NULL) STRICT;
+INSERT INTO last_check VALUES (datetime('now'));
 
 -- Every earlier version of an incident, so a mistake can be traced and undone.
 CREATE TABLE history (

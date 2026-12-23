@@ -52,9 +52,9 @@ const save = (db, found) => ask(db, { method: "POST", body: JSON.stringify({ ...
 
 test("gives back exactly what was saved", async () => {
   const db = database();
-  await save(db, { incidents: [incident], filings: [filing] });
+  const saved = await save(db, { incidents: [incident], filings: [filing] });
   assert.deepEqual(await (await ask(db)).json(), {
-    incidents: [incident], filings: [filing.original], withdrawn: [], final: [], proposals: {}, checked: null,
+    incidents: [incident], filings: [filing.original], withdrawn: [], final: [], proposals: {}, checked: saved.checked,
   });
 });
 
@@ -64,23 +64,31 @@ test("a proposal waits until it's judged, and starts a refresh only when it's ne
   assert.deepEqual(await propose(db, [proposal]), { status: 200, waiting: [name], refreshes: 1 });
   const { proposals, incidents } = await (await ask(db)).json();
   assert.deepEqual([JSON.parse(proposals[name].content), proposals[name].verdict, incidents], [proposal, "waiting", []]);
-  await save(db, { proposals: [{ name, content: proposals[name].content, verdict: "published" }] });
+  await save(db, { proposals: [{ name, verdict: "published" }] });
   assert.deepEqual(await propose(db, [proposal]), { status: 200, waiting: [], refreshes: 0 });
   assert.equal((await (await ask(db)).json()).proposals[name].verdict, "published");
 });
 
-test("a verdict never lands on a proposal that changed while it was judged", async () => {
+test("nobody can change a proposal once it's in", async () => {
   const db = database();
-  const name = `${today}/kham-1`;
   await propose(db, [proposal]);
-  const judged = (await (await ask(db)).json()).proposals[name].content;
-  assert.equal((await propose(db, [{ ...proposal, summary: "更正。" }])).refreshes, 1);
-  await save(db, { proposals: [{ name, content: judged, verdict: "published" }] });
-  assert.equal((await (await ask(db)).json()).proposals[name].verdict, "waiting");
+  const before = (await (await ask(db)).json()).proposals;
+  assert.deepEqual(await propose(db, [{ ...proposal, summary: "換掉。" }]), { status: 200, waiting: [], refreshes: 0 });
+  assert.deepEqual((await (await ask(db)).json()).proposals, before);
+});
+
+test("takes 20 proposals a day and no more, however they're sent", async () => {
+  const db = database();
+  const many = Array.from({ length: 21 }, (_, number) => ({ ...proposal, id: `kham-${number}` }));
+  await assert.rejects(propose(db, many), /20 proposals/);
+  assert.equal((await propose(db, many.slice(0, 20))).waiting.length, 20);
+  await assert.rejects(propose(db, many.slice(20)), /20 proposals/);
+  assert.deepEqual(await propose(db, many.slice(0, 20)), { status: 200, waiting: [], refreshes: 0 });
 });
 
 test("a quiet day is remembered and starts nothing", async () => {
   const db = database();
+  db.sqlite.exec("UPDATE last_check SET at = '2026-01-01 00:00:00'");
   assert.deepEqual(await propose(db, []), { status: 200, waiting: [], refreshes: 0 });
   const { checked } = await (await ask(db)).json();
   assert.ok(Math.abs(Date.now() - Date.parse(checked)) < 60_000);
@@ -95,7 +103,7 @@ test("the morning task's key only proposes, and the data job's key doesn't", asy
 
 test("takes nothing that isn't a short list of named proposals", async () => {
   const db = { batch: () => assert.fail("reached the database") };
-  const unusable = [proposal, null, [null], [{}], [{ id: "../x" }], [{ ...proposal, summary: "長".repeat(16_000) }], Array(21).fill(proposal)];
+  const unusable = [proposal, null, [null], [{}], [{ id: "../x" }], [{ id: 1234 }], [{ ...proposal, summary: "長".repeat(4_000) }]];
   for (const proposals of unusable) assert.equal((await propose(db, proposals)).status, 400);
 });
 
@@ -131,7 +139,8 @@ test("remembers what the owner changed by hand", async () => {
   const db = database();
   await save(db, { incidents: [incident] });
   db.sqlite.exec("UPDATE incidents SET summary = '手動更正。', final = 1 WHERE id = 'kham-1'");
-  const { incidents, final } = await (await ask(db)).json();
+  // A refresh that began before the change saves what it judged by then.
+  const { incidents, final } = await save(db, { incidents: [incident] });
   assert.deepEqual([incidents[0].summary, final], ["手動更正。", ["kham-1"]]);
 });
 

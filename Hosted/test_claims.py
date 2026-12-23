@@ -76,6 +76,7 @@ class ClaimTests(unittest.TestCase):
             ("unreadable", {"date": "2026-13-45T00:00:00+08:00"}),
             ("exposed may only", {"exposed": ["blood"]}),
             ("the fields", {"note": "x"}),
+            ("longer than", {"proof": [quote * 100]}),
         ]
         for reason, change in wrong:
             with self.subTest(change):
@@ -125,6 +126,9 @@ class ClaimTests(unittest.TestCase):
     def test_a_change_to_a_published_incident_needs_proof_too(self):
         self.assertIn("must quote", self.verdicts({**OLD, "summary": "換了說法。"}, incidents=[OLD])[0])
 
+    def test_a_name_without_an_organisation_is_null_and_never_empty(self):
+        self.assertIn("another organisation", self.verdicts({**CLAIM, "organisationID": ""})[0])
+
     def test_the_same_incident_again_changes_nothing(self):
         accepted, verdicts = claims.review({"a": json.dumps(OLD)}, {**EMPTY, "incidents": [OLD]}, NOW, None)
         self.assertEqual((accepted, verdicts), ([], {"a": claims.PUBLISHED}))
@@ -136,6 +140,7 @@ class ClaimTests(unittest.TestCase):
 
     def test_never_brings_back_what_we_took_back(self):
         self.assertIn("took", self.verdicts(CLAIM, withdrawn=[CLAIM["id"]])[0])
+        self.assertIn("took", self.verdicts(CLAIM, incidents=[claims.for_phones(CLAIM)], withdrawn=[CLAIM["id"]])[0])
         # Nor under another id, or a shorter name.
         again = {**CLAIM, "id": "kham-2"}
         self.assertIn("already covers", self.verdicts(again, incidents=[CLAIM], withdrawn=[CLAIM["id"]])[0])
@@ -164,16 +169,18 @@ class ClaimTests(unittest.TestCase):
 
     def test_the_owner_has_the_last_word(self):
         edited = {**claims.for_phones(CLAIM), "summary": "手動更正。"}
-        published = {"2026-12-23/0": {"content": json.dumps(CLAIM), "verdict": claims.PUBLISHED}}
-        accepted, _ = claims.review({"2026-12-23/0": json.dumps(CLAIM)}, {**EMPTY, "incidents": [edited], "proposals": published}, NOW, None)
-        self.assertEqual(accepted, [])
         self.assertIn("by hand", self.verdicts(CLAIM, incidents=[edited], final=[CLAIM["id"]])[0])
 
     def test_an_older_proposal_never_undoes_a_newer_one(self):
-        self.assertEqual(self.verdicts({**CLAIM, "summary": "舊的說法。"}, CLAIM), [None, claims.PUBLISHED])
+        def judge(proposed, **state):
+            texts = {name: json.dumps(claim) for name, claim in proposed.items()}
+            return claims.review(texts, {**EMPTY, **state}, NOW, lambda url: claims.plain(PAGE))[1]
+        older, newer = "2026-12-22/kham", "2026-12-23/kham"
         later = {**CLAIM, "summary": "會員系統遭入侵。"}
-        _, verdicts = claims.review({"2026-12-22/kham": json.dumps(CLAIM), "2026-12-23/kham": json.dumps(later)}, EMPTY, NOW, lambda url: claims.plain(PAGE))
-        self.assertEqual(verdicts, {"2026-12-23/kham": claims.PUBLISHED})
+        self.assertEqual(judge({older: CLAIM, newer: later}), {older: claims.REPLACED, newer: claims.PUBLISHED})
+        self.assertEqual(judge({older: CLAIM}, proposals={newer: {"content": "", "verdict": claims.PUBLISHED}}), {older: claims.REPLACED})
+        # One that's refused replaces nothing.
+        self.assertEqual(judge({older: CLAIM, newer: {**later, "proof": []}})[older], claims.PUBLISHED)
 
     def test_a_source_that_breaks_off_stops_only_its_own_claim(self):
         def broken(url):
@@ -190,16 +197,23 @@ class ClaimTests(unittest.TestCase):
                 for number in range(claims.MOST_A_DAY + 2)]
         page = "<br>".join(claim["proof"][0] for claim in many)
         self.assertEqual(self.verdicts(*many, page=page).count(claims.PUBLISHED), claims.MOST_A_DAY)
+        earlier = {f"2026-12-23/earlier-{number}": {"content": "", "verdict": claims.PUBLISHED} for number in range(claims.MOST_A_DAY - 1)}
+        self.assertEqual(self.verdicts(*many, page=page, proposals=earlier).count(claims.PUBLISHED), 1)
 
     def test_holds_a_second_report_of_the_same_incident(self):
         self.assertIn("old-20261201", self.verdicts(CLAIM, incidents=[{**OLD, "company": "寬宏售票"}])[0])
         bank = {**CLAIM, "company": "國泰世華", "organisationID": "cathaybk", "proof": ["國泰世華今天表示，姓名、電話外洩。"], "summary": "資料外洩。"}
         self.assertIn("old-20261201", self.verdicts(bank, incidents=[{**OLD, "company": "國泰世華銀行", "organisationID": "cathaybk"}])[0])
 
-    def test_judges_the_latest_proposals_only(self):
-        days = {f"2026-12-{day}/{number:02}": {"content": "{}", "verdict": "waiting"} for day in (1, 20, 21, 23) for number in range(12)}
-        waiting = list(claims.open_proposals(days, NOW))
-        self.assertEqual((len(waiting), waiting[0], waiting[-1]), (claims.MOST_OPEN, "2026-12-21/04", "2026-12-23/11"))
+    def test_judges_new_proposals_before_refused_ones_and_settled_ones_never(self):
+        def day(number, verdict, names="ab"):
+            return {f"2026-12-{number}/{name}": {"content": "{}", "verdict": verdict} for name in names}
+        proposals = {**day(20, claims.WAITING), **day(21, claims.WAITING), **day(22, claims.PUBLISHED), **day(23, claims.REPLACED, "cd"),
+                     **day(23, "couldn't read the source", "efghijklmnopqrstuvwxyz")}
+        chosen = claims.open_proposals(proposals, NOW)
+        self.assertEqual(len(chosen), claims.MOST_OPEN)
+        self.assertEqual([name for name in chosen if name < "2026-12-23"], ["2026-12-21/a", "2026-12-21/b"])
+        self.assertEqual(claims.open_proposals({**day(22, claims.PUBLISHED), **day(23, claims.REPLACED)}, NOW), {})
 
     def test_never_takes_the_place_of_a_filing(self):
         self.assertIn("belongs to a filing", self.verdicts({**CLAIM, "id": "6950-1151217-60829"})[0])

@@ -81,9 +81,9 @@ Think of a bakery. There's a kitchen in the back, where the recipes and the ledg
 
 **The counter is files.** Three companies hand them out. Cloudflare serves the feed, at `tingkanting.withallab.com`. jsDelivr, a free network for open-source files, serves the big list. GitHub Pages has both, in case. If all three go down, the app keeps the list it has and asks the exchanges itself, and checking a message never needed the internet at all.
 
-**The kitchen is a small database.** It's D1, Cloudflare's SQLite. It holds the incidents, the filings, what we took back and why, every proposal and what we decided, and every earlier version of a story. Only the data job has the key, and phones don't know it exists.
+**The kitchen is a small database.** It's D1, Cloudflare's SQLite. It holds the incidents, the filings, what we took back and why, every proposal and what we decided, and every earlier version of a story. Only the data job can open the door, and phones don't know it exists.
 
-**The supplier rings at the hatch.** Every morning at 06:30 a Claude task reads the news and pushes proposals through a hatch in the kitchen wall. The hatch has its own key, and that key opens nothing else. The supplier can't look in, can't change a price and can't touch the code. It never even holds the key, because Claude's servers add it to the parcel on the way. A delivery starts the job at once, so a proven story goes out right away instead of at the next bell.
+**The supplier rings at the hatch.** Every morning at 06:30 a Claude task reads the news and pushes proposals through a hatch in the kitchen wall. The hatch has its own key, and that key opens nothing else. It takes 20 parcels a day, and once a parcel is through, nobody can swap what's in it. The supplier can't look in, can't change a price and can't touch the code. It never even holds the key, because Claude's servers add it to the parcel on the way. A delivery starts the job at once, so a proven story goes out right away instead of at the next bell.
 
 **The job checks every delivery.** Each proposal must quote its article. `claims.py` opens the article itself and looks for those exact words. One sentence must name the company and say what happened to it. The quotes must cover every kind of data and every number in the claim. If they don't, the claim stays at the door and you hear why.
 
@@ -95,10 +95,10 @@ Four alarms watch each other, and none of them needs your email address:
 | :--- | :--- |
 | A source, the database or publishing | The job, which assigns you an issue called 資料更新失敗 |
 | The clock that starts the job four times a day | GitHub's own unreliable timer, which is good enough to ask "has the clock been here today?" |
-| The morning task | The job, when nobody has read the news for 30 hours |
+| The morning task | The job, when nobody has read the news for 28 hours |
 | All of GitHub's side | The morning task, which reads the feed as a phone would and sends you a notification |
 
-The clock is a 17-line Worker on your Cloudflare account. It has no web address, so nobody else can ring it. Its key can start and stop jobs in this one repository and can't change a line of code.
+The clock is a tiny Worker on your Cloudflare account. It has no web address. It rings four times a day, and when the hatch tells it that something new came in. Nobody else can reach it. Its key can start and stop jobs in this one repository and can't change a line of code.
 
 The list's file name is the fingerprint of its contents (SHA-256). A phone compares names and downloads only when it sees a new one. If the bytes don't match the name, it throws them away and tries the next network.
 
@@ -109,6 +109,16 @@ The list's file name is the fingerprint of its contents (SHA-256). A phone compa
 | The scam-site list | 1.08 MB every day | 1.08 MB when it changes |
 
 GitHub Pages asks sites to stay under about 100 GB a month. At four visits a day, that was room for about 3,000 phones. Now it's about 200,000, counting a list of 53 incidents that changes twice a day.
+
+What does it cost? Nothing, apart from Apple's yearly fee and your domain. The kitchen does the same work for ten phones as for a million, because no phone ever walks in: about nine runs a day, under a minute each. Only the counter gets busier.
+
+| Phones | News, from Cloudflare, each month | Scam-site list, from jsDelivr, each time it changes | What gives first |
+| ---: | ---: | ---: | :--- |
+| 1,000 | 0.5 GB | 1 GB | Nothing |
+| 100,000 | 48 GB | 108 GB | GitHub, as the spare for the list |
+| 1,000,000 | 480 GB | 1.1 TB | jsDelivr is free for open source, but might object |
+
+The police change the list about once a month. If jsDelivr ever says no, phones already ask Cloudflare next, and Cloudflare serves files free and without a limit.
 
 Why files, when there's a database? Because everyone gets the same answer. Asking the database would be like phoning the newsroom to have today's front page read out, once per reader. We print it instead. If the newsroom's phones go down, the paper is still on the doorstep.
 
@@ -296,6 +306,8 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 **Passing for the wrong reason is failing.** The first tests of the claim checker were all green, because every bad example was refused. When we looked, several were refused by some other rule than the one being tested. Now each test names the exact reason it expects.
 
 **Hire someone to break it.** We asked a different AI model, Neon, to attack the app and then the claim checker. It never doubted what we were proud of. It asked what we hadn't. A search page repeats whatever is in its address, so a made-up sentence about a bank could be "found" on a real newspaper's site. 「台灣 國泰世華銀行」 counted as named in any article with the word 台灣. One proposal with the wrong shape stopped every update for three days. All ten of our own tests had passed. Your tests check what you thought of. Someone else's attack checks the rest.
+
+**"Add only" has to mean it.** The morning task's key could only add proposals, and we said so in three documents. Neon showed what "add" hid. Send a proposal again with one word changed, and it replaced the first, even one already published. That reset the day's count, so the limit of ten a day wasn't a limit. Our first idea was more rules about what may be replaced. The better one was that nothing may. The database now refuses a second version and a 21st proposal by itself, and the code got shorter.
 
 **Fix the class, not the case.** The easy answer to the search page was a list of search addresses to refuse. The better one was a single rule: an address may hold only plain letters. A page can't repeat a Chinese sentence that its address can't carry. Each time a fix starts to look like a list of bad examples, look for the property they share.
 
