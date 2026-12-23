@@ -80,7 +80,8 @@ It's gone from the public files within a few minutes, and from each phone at its
 
 | What | Who notices |
 | --- | --- |
-| A source, the database or publishing fails, or a proposal is refused | `refresh.yml` assigns the owner an issue called 資料更新失敗, at most one a day |
+| The police's list, the database or publishing fails, or a proposal is refused | `refresh.yml` assigns the owner an issue called 資料更新失敗, at most one a day |
+| The exchange's files stop coming | The same, once the last good one is over two days old. A single miss is only in the log, because the exchange turns away about one of GitHub's machines in 16 and the next run gets another |
 | The clock stops | The spare `schedule` in `refresh.yml` finds no run from the clock for a day, and does the same |
 | The morning task stops | `build.py` finds `checked.json` more than 30 hours old, and does the same |
 | Phones stop getting new data | The morning task reads the public feed, and sends the owner a notification |

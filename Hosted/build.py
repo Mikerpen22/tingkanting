@@ -2,7 +2,7 @@
 """Save what's new in the database, and make the files that phones read. Usage: python3 build.py PUBLISHED_DIR INBOX_DIR
 
 It needs DATABASE_URL and DATABASE_KEY. A source that fails or looks wrong changes nothing, and the run ends with an
-error. The files are feed.json, and a blocklist named by its hash.
+error, unless it's an exchange whose last file is recent. The files are feed.json, and a blocklist named by its hash.
 """
 import csv
 import datetime
@@ -28,6 +28,8 @@ LARGEST_FILE = 50_000_000
 UNREADABLE = (OSError, ValueError, LookupError, TypeError, csv.Error, http.client.HTTPException)
 # The morning task looks at the news every day. A little over a day without it means that it stopped.
 LONGEST_SILENCE = datetime.timedelta(hours=30)
+# The exchange makes one file a day, and turns away about one of GitHub's machines in 16. The next run gets another machine.
+LONGEST_WITHOUT_FILE = datetime.timedelta(days=2)
 # Wider than the app's own rule, which makes the final call.
 SECURITY = re.compile("駭客|攻擊|勒索|資安|資通安全|資訊安全|個資|個人資料|客戶資料|外洩")
 # Hosting, mail, social and link-shortening services that many honest sites share. Listing one would flag all of them.
@@ -65,7 +67,7 @@ def table(text, column):
     reader = csv.DictReader(io.StringIO(text))
     rows = list(reader)
     if column not in (reader.fieldnames or []) or any(None in row or None in row.values() for row in rows):
-        raise ValueError(f"not a complete table with {column}")
+        raise ValueError(f"not a complete table with {column}. It starts {text[:80]!r}")
     return rows
 
 
@@ -126,15 +128,19 @@ def main(out, inbox):
     now = datetime.datetime.now(claims.TAIPEI)
     failures = []
 
-    def attempt(name, work, otherwise):
+    def attempt(name, work, otherwise, last_good=None):
         try:
             return work()
         except UNREADABLE as error:
-            failures.append(f"{name}: {error}")
+            if last_good and now - datetime.datetime.fromisoformat(last_good) <= LONGEST_WITHOUT_FILE:
+                print(f"{name}: {error}")
+            else:
+                failures.append(f"{name}: {error}")
             return otherwise
 
     known = database()
-    markets = {market: attempt(market, lambda market=market: filings(market), ([], last.get("exchanges", {}).get(market))) for market in MARKETS}
+    made = last.get("exchanges", {})
+    markets = {market: attempt(market, lambda market=market: filings(market), ([], made.get(market)), made.get(market)) for market in MARKETS}
     sites = attempt("blocklist", lambda: blocklist(out), None)
     failures += attempt("inbox", lambda: silence(inbox, now), [])
     proposals = claims.open_proposals(inbox, now)
@@ -153,7 +159,7 @@ def main(out, inbox):
                            key=lambda breach: (breach["date"], breach["id"]), reverse=True),
         "withdrawn": known["withdrawn"],
         "filings": known["filings"],
-        "exchanges": {market: made for market, (_, made) in markets.items() if made},
+        "exchanges": {market: date for market, (_, date) in markets.items() if date},
         "blocklist": hashlib.sha256(sites).hexdigest() if sites else last.get("blocklist"),
     }
     kept = {breach["id"] for breach in feed["breaches"]} | set(feed["withdrawn"])

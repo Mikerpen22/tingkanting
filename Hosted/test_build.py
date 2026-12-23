@@ -17,7 +17,7 @@ OUT = {
 }
 KNOWN = {"incidents": [OUT], "withdrawn": [], "filings": [], "proposals": {}, "final": []}
 LAST_GOOD = {"changed": "2026-12-22T05:37:00+08:00", "breaches": [OUT], "withdrawn": [], "filings": [],
-             "exchanges": {"L": "2026-12-22T00:00:00+08:00", "O": "2026-12-22T00:00:00+08:00"}, "blocklist": "0" * 64}
+             "exchanges": {market: f"{NOW - datetime.timedelta(days=1):%Y-%m-%d}T00:00:00+08:00" for market in "LO"}, "blocklist": "0" * 64}
 DOWN = mock.Mock(side_effect=OSError("down"))
 
 
@@ -69,10 +69,17 @@ class BuildTests(unittest.TestCase):
         failures, feed, saved = self.run_build(fetch)
         self.assertEqual([filing["id"] for filing in saved["filings"]], ["2412-1151222-90000"])
         self.assertEqual([row["公司代號"] for row in feed["filings"]], ["2412"])
-        self.assertEqual(feed["exchanges"], {"L": "2026-12-23T00:00:00+08:00", "O": "2026-12-22T00:00:00+08:00"})
+        self.assertEqual(feed["exchanges"], {**LAST_GOOD["exchanges"], "L": "2026-12-23T00:00:00+08:00"})
         self.assertEqual(feed["blocklist"], LAST_GOOD["blocklist"])
         self.assertGreater(feed["changed"], LAST_GOOD["changed"])
         self.assertIn("blocklist: down", failures)
+
+    def test_a_missed_exchange_file_is_an_alarm_only_once_the_last_one_is_old(self):
+        self.assertNotIn("L: down", self.run_build()[0])
+        old = {**LAST_GOOD["exchanges"], "L": f"{NOW - datetime.timedelta(days=3):%Y-%m-%d}T00:00:00+08:00"}
+        failures = self.run_build(before={**LAST_GOOD, "exchanges": old})[0]
+        self.assertIn("L: down", failures)
+        self.assertNotIn("O: down", failures)
 
     def test_a_feed_with_nothing_new_stays_as_it_was(self):
         self.assertEqual(self.run_build()[1], LAST_GOOD)
