@@ -175,6 +175,10 @@ struct RiskTests {
         #expect(try filing(subject) == nil)
     }
 
+    @Test func settingUpATeamDoesNotHideTheAttackItAnswers() throws {
+        #expect(try filing("公告本公司遭受網路攻擊，已成立應變小組") != nil)
+    }
+
     @Test func grandchildAndMultiSubsidiaryFilingsNeverBlameTheParentOrBank() throws {
         let grandchild = try #require(try filing("代孫公司中華資安公告遭受網路攻擊", code: "2412", name: "中華電"))
         #expect(grandchild.organisationID == nil && grandchild.company != "中華電信" && grandchild.company != "中華電")
