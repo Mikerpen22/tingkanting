@@ -215,6 +215,38 @@ class ClaimTests(unittest.TestCase):
         ours = {**claims.for_phones(CLAIM), "id": "6950-1151217-60829"}
         self.assertEqual(self.verdicts({**CLAIM, "id": ours["id"], "summary": "會員系統遭入侵。"}, incidents=[ours]), [claims.PUBLISHED])
 
+    def test_refuses_third_party_warnings_trends_rebuttals_and_parent_blame(self):
+        cases = [
+            ("name the company", {"company": "國泰世華", "organisationID": "cathaybk", "exposed": [], "summary": "系統遭入侵。",
+                                  "proof": ["國泰世華銀行表示，近日某電商平台遭駭客入侵，請民眾留意。"]}),
+            ("name the company", {"company": "中華電信", "organisationID": "cht", "exposed": ["name", "phone", "password"], "summary": "姓名、電話與密碼外洩。",
+                                  "proof": ["中華電信資安團隊指出，今年駭客攻擊與資料外洩案件大增，姓名、電話與密碼最常遭竊取。"]}),
+            ("name the company", {"company": "國泰世華銀行", "organisationID": "cathaybk", "exposed": [], "summary": "系統遭入侵。",
+                                  "proof": ["媒體報導國泰世華銀行遭駭客入侵，國泰世華銀行嚴正澄清絕無此事。"]}),
+            ("name the company", {"company": "國泰金控", "organisationID": None, "exposed": [], "summary": "系統遭入侵。",
+                                  "proof": ["國泰金控旗下國泰證券系統遭駭客入侵，國泰金控表示已通報主管機關。"]}),
+            (claims.PUBLISHED, {"company": "國泰證券", "organisationID": None, "exposed": [], "summary": "系統遭入侵。",
+                                "proof": ["國泰金控旗下國泰證券系統遭駭客入侵，國泰金控表示已通報主管機關。"]}),
+        ]
+        for reason, change in cases:
+            with self.subTest(change["proof"][0]):
+                self.assertIn(reason, self.verdicts({**CLAIM, **change}, page="".join(change["proof"]))[0])
+
+    def test_refuses_mid_sentence_bracket_quotes_scam_summaries_and_script_smuggling(self):
+        denied_page = "<p>本公司嚴正否認並無發生(網傳)寬宏售票會員系統遭駭客入侵並外洩姓名。</p>"
+        self.assertIn("whole sentences", self.verdicts({
+            **CLAIM, "exposed": ["name"], "summary": "會員姓名外洩。",
+            "proof": ["寬宏售票會員系統遭駭客入侵並外洩姓名。"],
+        }, page=denied_page)[0])
+
+        self.assertIn("only report", self.verdicts({
+            **CLAIM, "exposed": [], "summary": "系統遭駭，快上cathay-check.top查詢或加賴id:twbankvip領補償。",
+        })[0])
+
+        script_page = "<script>var s='</script><p>寬宏售票今日公告，會員系統遭不明人士入侵，約 1,200 名會員的姓名、手機號碼外洩。</p>';</script><p>一般新聞。</p>"
+        self.assertIn("doesn't say", self.verdicts(CLAIM, page=script_page)[0])
+        self.assertIn("一般新聞", claims.plain(script_page))
+
 
 if __name__ == "__main__":
     unittest.main()

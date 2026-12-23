@@ -5,7 +5,7 @@ Whoever proposes one, a person or a model, isn't believed. It goes out only if t
 word. The inbox is the tingkanting-incidents repository: proposals/<day>/<id>.json.
 """
 import datetime
-import html
+import html.parser
 import http.client
 import json
 import pathlib
@@ -39,26 +39,102 @@ EXPOSURES = {
     "photo": "照片|大頭照",
 }
 HAPPENED = re.compile("外洩|外流|洩漏|洩露|流出|駭|入侵|侵入|攻擊|勒索|竊取|偷|未經授權|未授權|擅自|盜[取走]|[不非違][當法](取得|存取)")
-# A clause with one of these tells what did not leak, or warns, or says that it failed.
-NOT_A_REPORT = re.compile("(?<!有)無(?![印法從])|未(?![經授知能])|沒有|並非|不[含包涉會致]|不影響"
-                          "|[假偽仿]冒|冒用|冒名|佯稱|詐騙|釣魚|勿|提醒|呼籲|防止|防範|避免|預防|阻擋|擋下|演練|模擬|母公司")
+# A clause with one of these tells what did not leak, warns, reports general trends, repeats an unconfirmed claim, or says it failed.
+NOT_A_REPORT = re.compile(
+    "(?<!有)無(?![印法從])|未(?![經授知能])|沒有|並非|不[含包涉會致]|不影響"
+    "|[假偽仿]冒|冒用|冒名|佯稱|詐騙|釣魚|勿|提醒|呼籲|留意|警覺|防止|防範|避免|預防|阻擋|擋下|演練|模擬|母公司"
+    "|媒體報導|網傳|外傳|傳聞|謠傳|案件(?:大增|增加|攀升|頻傳|數)|大增|攀升|趨勢|多起|最常|常見|頻傳"
+)
+# A sentence denying that the incident happened at all, rather than only denying a data leak.
+REFUTED = re.compile("澄清|絕無此事|並無此事|無此事|並非事實|不實|子虛烏有|誤傳|謠言|並無發生|未發生|否認.{0,6}(?:遭|被|發生|駭|入侵|攻擊)")
+# A security team or researcher commenting on threats isn't reporting a breach at its own company.
+ADVISOR = re.compile("資安團隊|資安研究|研究團隊|研究單位|研究報告|調查報告|資安報告|資安專家|專家|分析師|實驗室|威脅情報")
+SPEAKS = re.compile("表示|指出|公告|證實|坦承|發布|聲明|承認|說明|重訊|重大訊息")
+OTHER_VICTIM = re.compile("某|另[一外]|其他|他家|有(?:業者|企業|公司|電商|平台|網站|廠商|機構)")
+SUBSIDIARY = re.compile("子公司|旗下")
+BOTH_HIT = re.compile("(?:及|與|暨|和).{0,3}(?:子公司|旗下)")
 # What the company did with the data afterwards.
 HANDLED = re.compile("通知|重設|變更|更改")
 DENIAL = re.compile("(未(?![經授知能]|排除|確認)|無(?![法從])|沒有|並非).{0,14}(外洩|外流|洩漏|洩露|個資|個人資料)")
 # A denial that covers only these leaves the rest open.
 MONEY = "財務|付款|支付|金融"
-ASKS = re.compile(r"(?<![申邀])請|匯款|轉帳|點[選擊]|加入|撥打|掃描|://|www\.|\d[\d-]{6,}")
+ASKS = re.compile(
+    r"(?<![申邀])請|匯款|轉帳|點[選擊進開入]|加(?:入|賴|line|好友|官方)|撥打|掃描"
+    r"|快上|前往|填寫|領取|領補償|補償|賠償|私訊|聯繫客服|聯絡客服|免費查詢|查詢(?:是否|個資|補償)"
+    r"|://|www\.|(?<![a-z0-9])id[:=]|@[a-z0-9._-]{2,}|\d[\d-]{6,}"
+)
+# Bare domains belong in company names like Booking.com, never in a summary.
+SUMMARY_DOMAIN = re.compile(r"(?<![a-z0-9])[a-z0-9-]+\.[a-z]{2,}(?![a-z0-9])")
 # 22萬, 1200, 百萬筆.
 NUMBER = re.compile(r"\d+(?:\.\d+)?[十百千萬億]*|[一二兩三四五六七八九]?[十百千萬億]+(?=[多餘]?[名人筆位元個件戶])")
-# Where a paragraph or a headline ends.
-BLOCK = r"(?i)</?(p|br|div|li|ul|ol|h[1-6]|t[dhr]|table|section|article|header|main|figure|figcaption|blockquote)\b[^>]*>"
+IGNORED = {"script", "style", "noscript", "template", "nav", "aside", "footer"}
+RAW_IGNORED = {"script", "style"}
+BLOCK_TAGS = {"p", "br", "div", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6",
+              "td", "th", "tr", "table", "section", "article", "header", "main", "figure", "figcaption", "blockquote", "title"}
+
+
+class _PlainText(html.parser.HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+        self.depth = {tag: 0 for tag in IGNORED}
+        self.raw_start = {}
+        self.after_link = False
+
+    def _skipping(self):
+        return any(self.depth.values())
+
+    def handle_starttag(self, tag, attrs):
+        if tag in IGNORED:
+            if not self._skipping():
+                self.parts.append("\0")
+            if tag in RAW_IGNORED and self.depth[tag] == 0:
+                self.raw_start[tag] = len(self.parts)
+            self.depth[tag] += 1
+            self.after_link = False
+        elif not self._skipping():
+            if tag in BLOCK_TAGS or (tag == "a" and self.after_link):
+                self.parts.append("\0")
+            self.after_link = False
+
+    def handle_startendtag(self, tag, attrs):
+        if not self._skipping() and tag in BLOCK_TAGS:
+            self.parts.append("\0")
+            self.after_link = False
+
+    def handle_endtag(self, tag):
+        if tag in IGNORED:
+            if self.depth[tag] > 0:
+                self.depth[tag] -= 1
+                if not self._skipping():
+                    self.parts.append("\0")
+            elif tag in self.raw_start:
+                # An unmatched </script> or </style> means an earlier closing tag appeared inside its text.
+                del self.parts[self.raw_start[tag]:]
+                self.parts.append("\0")
+            self.after_link = False
+        elif not self._skipping():
+            if tag in BLOCK_TAGS:
+                self.parts.append("\0")
+            self.after_link = tag == "a"
+
+    def handle_data(self, data):
+        if not self._skipping():
+            self.parts.append(data)
+            if data.strip():
+                self.after_link = False
+
+    def handle_comment(self, data):
+        if not self._skipping():
+            self.parts.append("\0")
 
 
 def plain(page):
     """What a reader sees, without spaces. A zero marks the end of each paragraph, so a quote can't run into the next story."""
-    page = re.sub(r"(?i)</a\s*>\s*<a\b", "\0<a", page)
-    page = re.sub(r"(?is)<(script|style|noscript|template|nav|aside|footer)\b.*?</\1\s*>|<!--.*?-->", "\0", page)
-    return squeeze(html.unescape(re.sub(r"(?s)<[^>]+>", "", re.sub(BLOCK, "\0", page))))
+    parser = _PlainText()
+    parser.feed(page)
+    parser.close()
+    return squeeze("".join(parser.parts))
 
 
 def squeeze(text):
@@ -110,18 +186,42 @@ def is_same(company, other):
     return mentions(*sorted(["".join(words(company)), "".join(words(other))], key=len))
 
 
+def named_in(company, text):
+    return all(mentions(word, text) for word in words(company))
+
+
+def subject_of(clause):
+    """After 子公司 or 旗下 only the subsidiary counts, unless the sentence says both parent and subsidiary were hit."""
+    return clause if BOTH_HIT.search(clause) else SUBSIDIARY.split(clause, maxsplit=1)[-1]
+
+
 def is_hit(company, sentence):
-    """Whether the sentence says that something happened to it. A parent often speaks for the company that was hit, so after
-    子公司 only what follows counts.
-    """
-    told = "。".join(reports(re.split("子公司|旗下", sentence, maxsplit=1)[-1]))
-    return bool(HAPPENED.search("。".join(reports(sentence)))) and all(mentions(word, told) for word in words(company))
+    """Whether the sentence says that something happened to the company itself."""
+    if REFUTED.search(sentence):
+        return False
+    clauses = reports(sentence)
+    for index, clause in enumerate(clauses):
+        if not HAPPENED.search(clause):
+            continue
+        if named_in(company, subject_of(clause)):
+            return True
+        if OTHER_VICTIM.search(clause):
+            continue
+        about_subsidiary = bool(SUBSIDIARY.search(clause) and not BOTH_HIT.search(clause))
+        for earlier in clauses[:index]:
+            if ADVISOR.search(earlier) or not SPEAKS.search(earlier):
+                continue
+            if about_subsidiary and not SUBSIDIARY.search(earlier):
+                continue
+            if named_in(company, subject_of(earlier) + "。" + subject_of(clause)):
+                return True
+    return False
 
 
 def is_whole(quote, page):
     """Whether it's in the page as whole sentences. Cut short, 「密碼並未外洩」 would say the opposite."""
     end = "" if quote[-1] in "。!?" else r"(?=[\0。!?]|$)"
-    return bool(re.search(rf"(?:^|(?<=[\0。!?)\]〕】」])){re.escape(quote)}{end}", page))
+    return bool(re.search(rf"(?:^|(?<=[\0。!?])){re.escape(quote)}{end}", page))
 
 
 def denies(clause):
@@ -171,7 +271,7 @@ def unproven(claim, others, decided, now, read):
     denied = any(map(denies, re.split("[。;,!?]", said)))
     if date > now or not is_shown(claim, now):
         return "the date is in the future, or too long ago to show"
-    if ASKS.search(squeeze(claim["company"] + "。" + claim["summary"])):
+    if ASKS.search(squeeze(claim["company"] + "。" + claim["summary"])) or SUMMARY_DOMAIN.search(squeeze(claim["summary"])):
         return "company and summary only report: no links, no phone numbers, nothing to do"
     if not words(claim["company"]) or min(map(len, words(claim["company"]))) < 2:
         return "company isn't a name"
