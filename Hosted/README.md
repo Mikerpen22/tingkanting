@@ -53,6 +53,8 @@ A small Cloudflare Worker in `clock/` starts `refresh.yml` at 05:20, 07:20, 12:2
 
 A Claude task in the cloud follows [`morning.md`](morning.md) at 06:30. It reads the news, because a company that isn't listed on an exchange files nothing. It puts proposals in the inbox, and that's all it can do. It has no key to the database and can't change this repository.
 
+It runs in a cloud environment called `tingkanting news` at claude.ai, where its scripts can open only 28 sites: the 24 in `newsrooms.json`, `news.google.com`, and `github.com`, `raw.githubusercontent.com` and `mikerpen22.github.io` for the inbox, the code and the feed. When you add a newsroom to the file, add it there too.
+
 `claims.py` decides. It opens the article a proposal cites and publishes the incident only if all of this holds:
 
 - The article is at one of the hosts in `newsrooms.json`. Its address holds only plain characters, because a search page would repeat any sentence put in its address.
@@ -64,7 +66,7 @@ A Claude task in the cloud follows [`morning.md`](morning.md) at 06:30. It reads
 - It isn't about a filing. Those reach phones on their own.
 - A change to a published incident only adds. The company, the day and everything that leaked stay.
 
-At most 10 go out for one day. No person reads them first. The program can check that the quotes are real. It can't check that the summary, which a model writes, is fair to the whole article.
+At most 10 go out for one day. No person reads them first. The program can check that the quotes are real. It can't check that the summary, which a model writes, is fair to the whole article, or that the leak concerns the people who will read about it.
 
 ## Correct something
 

@@ -24,6 +24,7 @@ Go through the headlines, and search the web for what they miss: 個資外洩, �
 Propose an incident only if all of these are true:
 
 - The data of people in Taiwan can be part of it. That holds for a company in Taiwan, and for a service that people here use directly, such as Booking.com. When a brand's branch or partner abroad was hit, it holds only if the article says that it reached Taiwan. `claims.py` can't check this, so it's up to you.
+- The people affected are the ones it serves: its customers, members, donors, patients, students or users. Leave out a leak that only hit staff, suppliers or another small group, such as the candidates in an election. A phone shows the name and what leaked, so everyone who deals with that organisation would think it meant them. `claims.py` can't check this either.
 - The company, a regulator or the police confirmed it. A hacker's claim, a rumour, or a customer retelling a phone call isn't enough.
 - It isn't in `breaches` yet. If it's there and the news changes it, propose it again under the same `id`, with the same `company`, `organisationID` and `date`. `exposed` can grow but never shrink.
 
@@ -63,7 +64,7 @@ One file each, `proposals/<today, as 2026-12-24>/<id>.json`:
 
 Run `python3 /tmp/code/Hosted/claims.py .` in the inbox. It's the same check that decides what is published. Fix what is wrong with a proposal. If the article doesn't support it, delete the file. Never stretch a quote to get it through.
 
-Then start one new agent for all of them. Give it the files and the articles' addresses, not your reasons. Ask it to read each article and try to prove the proposal wrong: the wrong company, a parent blamed for a subsidiary, a leak abroad that didn't reach people in Taiwan, something that isn't confirmed, a denial left out, a summary that says more than the article. Delete what it can show is wrong.
+Then start one new agent for all of them. Give it the files and the articles' addresses, not your reasons. Ask it to read each article and try to prove the proposal wrong: the wrong company, a parent blamed for a subsidiary, a leak that only hit staff or another small group, a leak abroad that didn't reach people in Taiwan, something that isn't confirmed, a denial left out, a summary that says more than the article. Delete what it can show is wrong.
 
 ## 5. Send them
 
