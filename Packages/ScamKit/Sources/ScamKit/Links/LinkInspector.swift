@@ -12,7 +12,7 @@ struct LinkInspector: Sendable {
     let directory: Directory
     let blocklist: Blocklist
 
-    func links(in text: NormalizedText) -> [Link] {
+    static func links(in text: NormalizedText) -> [Link] {
         let disguised = text.matches(of: Self.disguise), special = disguised + text.matches(of: Self.chineseAddress)
         let unusual = special.map { range in
             let host = text.string[range].drop { $0 != "/" }.drop { $0 == "/" }

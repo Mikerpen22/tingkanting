@@ -5,6 +5,8 @@ import SwiftUI
 struct StoryCards: View {
     let stories: [CaseStory]
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         ScrollView(.horizontal) {
             HStack(alignment: .top, spacing: 14) {
@@ -22,7 +24,10 @@ struct StoryCards: View {
                     }
                     .buttonStyle(PressStyle())
                     .containerRelativeFrame(.horizontal) { width, _ in width * 0.8 }
-                    .scrollTransition { card, phase in card.scaleEffect(phase.isIdentity ? 1 : 0.94, anchor: .bottomLeading).rotationEffect(.degrees(phase.value * 2.5)) }
+                    .scrollTransition { [reduceMotion] card, phase in
+                        card.scaleEffect(phase.isIdentity || reduceMotion ? 1 : 0.94, anchor: .bottomLeading)
+                            .rotationEffect(.degrees(reduceMotion ? 0 : phase.value * 2.5))
+                    }
                 }
             }
             .fixedSize(horizontal: false, vertical: true)

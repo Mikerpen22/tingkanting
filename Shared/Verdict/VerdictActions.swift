@@ -16,15 +16,17 @@ struct VerdictActions: View {
     }
 
     var body: some View {
+        // Out here, because both layouts below are built each time.
+        let words = assessment.shareText(message: message)
         // Side by side only when both names fit in full.
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 10) {
                 call
-                ask.frame(maxWidth: 150)
+                ask(words).frame(maxWidth: 150)
             }
             VStack(spacing: 10) {
                 call
-                ask
+                ask(words)
             }
         }
     }
@@ -44,8 +46,7 @@ struct VerdictActions: View {
 
     /// The person they chose, if there is one. Otherwise anyone, through the share sheet. The button never names them,
     /// so it looks the same to someone with a daughter, a neighbour or nobody saved.
-    @ViewBuilder private var ask: some View {
-        let words = assessment.shareText(message: message)
+    private func ask(_ words: String) -> some View {
         Group {
             if canCall, let trusted = TrustedPerson.saved, let url = trusted.callURL {
                 Menu {

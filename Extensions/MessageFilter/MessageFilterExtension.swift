@@ -12,8 +12,10 @@ extension MessageFilterExtension: ILMessageFilterQueryHandling {
         completion: @escaping (ILMessageFilterQueryResponse) -> Void
     ) {
         let response = ILMessageFilterQueryResponse()
-        let assessment = request.messageBody.map { AppGroup.analyzer().assess($0, sender: request.sender) }
-        response.action = assessment?.hasBadLink == true ? .junk : .none
+        // Most texts have no link, and this runs for each one in very little memory.
+        if let message = request.messageBody, TextAnalyzer.hasLink(message) {
+            response.action = AppGroup.analyzer().assess(message, sender: request.sender).hasBadLink ? .junk : .none
+        }
         completion(response)
     }
 }

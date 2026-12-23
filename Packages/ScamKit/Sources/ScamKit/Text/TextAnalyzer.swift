@@ -10,11 +10,14 @@ public struct TextAnalyzer: Sendable {
         links = LinkInspector(directory: directory, blocklist: blocklist)
     }
 
+    /// Much cheaper than a full check, and needs none of the lists.
+    public static func hasLink(_ message: String) -> Bool { !LinkInspector.links(in: NormalizedText(message)).isEmpty }
+
     /// - Parameter sender: The phone number or short code, when known.
     public func assess(_ message: String, sender: String? = nil) -> Assessment {
         let plain = NormalizedText(message)
         let claimed = directory.claimed(in: plain.string)
-        let found = links.links(in: plain)
+        let found = LinkInspector.links(in: plain)
         let unaccountable = found.filter { !links.isAccountable($0.host) }
         // Phishing borrows the police's words. A warning that leads to an unknown site gets no benefit of the doubt.
         let text = unaccountable.isEmpty ? plain : plain.withoutScamTalk()

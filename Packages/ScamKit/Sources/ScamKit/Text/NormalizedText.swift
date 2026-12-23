@@ -10,6 +10,7 @@ struct NormalizedText {
     /// Where each UTF-16 unit of `string` came from.
     private let sources: [String.Index]
     private let warnings: [Warning]
+    private let quotes: [Quote]
 
     private struct Warning {
         let range: Range<String.Index>
@@ -17,11 +18,18 @@ struct NormalizedText {
         let isScamTalk: Bool
     }
 
-    private init(original: String, string: String, sources: [String.Index], warnings: [Warning]) {
+    /// A 「 and the 」 that ends it, if there is one.
+    private struct Quote {
+        let open: String.Index
+        let close: String.Index?
+    }
+
+    private init(original: String, string: String, sources: [String.Index], warnings: [Warning], quotes: [Quote]) {
         self.original = original
         self.string = string
         self.sources = sources
         self.warnings = warnings
+        self.quotes = quotes
     }
 
     init(_ original: String) {
@@ -37,6 +45,7 @@ struct NormalizedText {
         string = String(kept.map { characters[$0] })
         self.sources = kept.flatMap { index in repeatElement(sources[index], count: characters[index].utf16.count) }
         warnings = Self.warnings(in: string)
+        quotes = Self.quotes(in: string)
     }
 
     func matches(of pattern: NSRegularExpression) -> [Range<String.Index>] {
@@ -62,19 +71,27 @@ struct NormalizedText {
 
     /// The same text with talk about scams no longer excusing anything.
     func withoutScamTalk() -> NormalizedText {
-        NormalizedText(original: original, string: string, sources: sources, warnings: warnings.filter { !$0.isScamTalk })
+        NormalizedText(original: original, string: string, sources: sources, warnings: warnings.filter { !$0.isScamTalk }, quotes: quotes)
     }
 
     private func quote(around range: Range<String.Index>) -> ClosedRange<String.Index>? {
-        guard let open = string[..<range.upperBound].lastIndex(of: "「"),
-              let close = string[open...].firstIndex(of: "」"), range.lowerBound < close, range.upperBound > open else { return nil }
-        return open...close
+        guard let quote = quotes.last(where: { $0.open < range.upperBound }), let close = quote.close, range.lowerBound < close else { return nil }
+        return quote.open...close
     }
 
     private func isListed(_ quote: ClosedRange<String.Index>) -> Bool {
         ["、", "或", "和", "及", "與"].contains { joint in
             string[quote.upperBound...].hasPrefix("」\(joint)「") || string[...quote.lowerBound].hasSuffix("」\(joint)「")
         }
+    }
+
+    /// Found once per message, like the warnings. Looking back from every match made one long chat take seconds.
+    private static func quotes(in string: String) -> [Quote] {
+        var close: String.Index?
+        return string.indices.reversed().compactMap { index in
+            if string[index] == "」" { close = index }
+            return string[index] == "「" ? Quote(open: index, close: close) : nil
+        }.reversed()
     }
 
     /// Talk about scams excuses its whole sentence. 「請勿」 excuses only its own clause and any that carry it on,

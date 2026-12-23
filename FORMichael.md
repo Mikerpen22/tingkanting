@@ -144,13 +144,14 @@ Measured on a Mac and a simulator in the Release build. A real iPhone will diffe
 | What | Result |
 | :--- | :--- |
 | Checking a message | About 0.7 ms for a typical one, and 2.5 ms for the slowest in a hundred |
-| Checking 10,000 characters | Under 0.2 seconds |
+| Checking 39,000 characters, a very long LINE chat | About 0.2 seconds |
+| The SMS filter, on a text without a link | About 0.9 ms and 0.6 MB. It was 4.4 ms and 2.3 MB |
 | The app's own work at launch | About 18 ms |
 | Processor use while the home screen sits there blinking | About 1% of one core |
 | Memory | 42 to 53 MB |
 | App size | 9.5 MB, and 4.2 MB to download. It was 20 MB until the icons were redrawn, and 13 MB until the extensions stopped carrying their own copies |
 
-The detector was already fast, so we left it alone. The real problems were elsewhere. The crowd of bubbles on the risk screen froze for up to half a second, and every return to the app fetched the same eight files again. Now a graphics chip draws the crowd, and the longest pause is 22 ms. The app also leaves the network alone if it refreshed within the hour. Pulling down always asks every source.
+The detector was already fast on ordinary messages, so at first we left it alone. The real problems were elsewhere. The crowd of bubbles on the risk screen froze for up to half a second, and every return to the app fetched the same eight files again. Now a graphics chip draws the crowd, and the longest pause is 22 ms. The app also leaves the network alone if it refreshed within the hour. Pulling down always asks every source.
 
 ## Where things live
 
@@ -301,6 +302,10 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 **The person who needs big text got an empty bubble.** At the largest text size, a 300-character message showed up as a grey box with nothing in it. The verdict was right and every test passed. The highlighter drew the whole message as one picture, and a picture that tall can't be drawn. We found it only because a silly test, 2,000 links in one message, made us look at the screen. Try long text and large text together, on every screen.
 
 **Look at the pixels nobody sees.** The app was 20 MB, and most of that was six icons that looked like flat drawings. They carried a layer of invisible noise that the drawing code adds to smooth its gradients, and noise doesn't compress. Drawn again without it they look the same, and the app is a third smaller.
+
+**Fast on the examples isn't fast.** We measured the detector on real messages, all of them short, and called it quick. Neon pasted a long one with the word 「小心」 at the top, and it took ten seconds. Every match walked back to the beginning to look for a quotation mark that wasn't there. Reading the text once and remembering where the quotes are made it fifty times faster, with the same answer on all 1,355 test messages. When the input can grow, double it and see whether the time doubles too.
+
+**A shortcut has to give the same answer.** Neon also saw that a shared screenshot was packed into a file and unpacked again before its words were read. Skipping that saved 12%. But the reader then misread different characters, one better and one worse, and we couldn't show that it wasn't worse. So we kept the slower way.
 
 **Open the box you ship.** The scam list is 1 MB, and the app carried three of them: one for itself, one for the share sheet and one for the SMS filter. Nobody chose that. A Swift package is copied into everything that uses it, and no tool complains. So ScamKit is now a framework, one shelf that all three reach for, and the download shrank by 38%. `verify.sh` counts the copies, because this is the kind of thing that comes back quietly.
 

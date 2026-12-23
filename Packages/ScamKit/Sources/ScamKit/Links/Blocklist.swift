@@ -28,7 +28,7 @@ public struct Blocklist: Sendable {
     }
 
     public static let bundled = Blocklist(data: try! Data(contentsOf: Resource.url("blocklist", "bin"), options: .mappedIfSafe))
-    public static var bundledVersion: String { version(of: bundled.data) }
+    public static let bundledVersion = version(of: bundled.data)
 
     /// The SHA-256 of a list's file. It shows whether a phone already has that list, and whether a download arrived intact.
     public static func version(of file: Data) -> String {
