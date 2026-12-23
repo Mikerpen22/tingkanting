@@ -139,7 +139,7 @@ Siri AI in a published app understands only the kinds of action Apple has alread
 
 ## Speed
 
-Measured on a Mac and a simulator in the Release build. A real iPhone will differ.
+Measured on a Mac and a simulator in the Release build, except the app size, which comes from the signed iPhone build. A real iPhone will differ, and so may the App Store's download size.
 
 | What | Result |
 | :--- | :--- |
@@ -149,7 +149,7 @@ Measured on a Mac and a simulator in the Release build. A real iPhone will diffe
 | The app's own work at launch | About 18 ms |
 | Processor use while the home screen sits there blinking | About 1% of one core |
 | Memory | 42 to 53 MB |
-| App size on an iPhone | 5.8 MB, and 3.7 MB packed for download. It was 8.7 MB and 6.2 MB until the extensions stopped carrying their own copies |
+| App size on an iPhone | 5.8 MB, and 3.7 MB packed for download. It was 8.8 MB and 6.2 MB until the extensions stopped carrying their own copies |
 
 The detector was already fast on ordinary messages, so at first we left it alone. The real problems were elsewhere. The crowd of bubbles on the risk screen froze for up to half a second, and every return to the app fetched the same eight files again. Now a graphics chip draws the crowd, and the longest pause is 22 ms. The app also leaves the network alone if it refreshed within the hour. Pulling down always asks every source.
 
@@ -307,7 +307,7 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 
 **A shortcut has to give the same answer.** Neon also saw that a shared screenshot was packed into a file and unpacked again before its words were read. Skipping that saved 12%. But the reader then misread different characters, one better and one worse, and we couldn't show that it wasn't worse. So we kept the slower way.
 
-**The clever version had two bugs, and the plain one had none.** The app asked the police's server again after every restart. We fixed that, and while we were there we also taught it to wait longer when only that server failed. That took two more clocks and one more condition. A reviewer ran both versions against a pretend clock and found that one refresh in a tunnel could leave 「現在更新不了」 on the screen until midnight. So we threw the clever part away and kept the one line that mattered: remember when they last answered.
+**The clever version had two bugs, and the plain one had none.** After a restart, the app forgot when the police had last answered, and could ask them again too soon. We fixed that, and while we were there we also taught it to wait longer when only that server failed. That took two more clocks and one more condition. A reviewer ran both versions against a pretend clock and found that one refresh in a tunnel could leave 「現在更新不了」 on the screen until after midnight. So we threw the clever part away and kept the one line that mattered: remember when they last answered.
 
 **Open the box you ship.** The scam list is 1 MB, and the app carried three of them: one for itself, one for the share sheet and one for the SMS filter. Nobody chose that. A Swift package is copied into everything that uses it, and no tool complains. So ScamKit is now a framework, one shelf that all three reach for, and the download shrank by 40%. `verify.sh` counts the copies, because this is the kind of thing that comes back quietly.
 
