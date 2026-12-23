@@ -26,6 +26,8 @@ struct MessageBubble: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
             .background(Color(.soft), in: BubbleShape())
+            // Without it, the words slide ahead of the bubble when the answer pushes both down.
+            .geometryGroup()
             .onChange(of: verdict, initial: true) {
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.45).delay(0.18)) { marked = verdict == nil ? 0 : 1 }
             }
@@ -58,13 +60,8 @@ private struct Marker: View, Animatable {
 
     var body: some View {
         ForEach(marks.indexed, id: \.offset) { index, mark in
-            Stroke()
+            Stroke(drawn: min(1, max(0, animatableData * Double(marks.count) - Double(index))))
                 .frame(width: mark.width, height: mark.height)
-                .mask(alignment: .topLeading) {
-                    Rectangle()
-                        .frame(width: (mark.width + 12) * min(1, max(0, animatableData * Double(marks.count) - Double(index))), height: mark.height * 2)
-                        .offset(x: -6)
-                }
                 .offset(x: mark.minX, y: mark.minY)
         }
     }
@@ -72,16 +69,21 @@ private struct Marker: View, Animatable {
 
 /// A stroke with a little wobble, under one line. The proportions are the designer's, drawn for a 23.5 point line.
 private struct Stroke: Shape {
+    /// How far the hand has got, from 0 to 1.
+    let drawn: Double
+
     func path(in line: CGRect) -> Path {
         let unit = line.height / 23.5, width = line.width / unit
         func point(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: line.minX + x * unit, y: line.maxY + (y - 5) * unit) }
-        return Path {
+        let whole = Path {
             $0.move(to: point(-3, -0.4))
             $0.addCurve(to: point(width + 4, -2.4), control1: point(width * 0.3, -3.4), control2: point(width * 0.7, -3.4))
             $0.addCurve(to: point(width + 2, 5.6), control1: point(width + 3, 0.6), control2: point(width + 3, 4.6))
             $0.addCurve(to: point(-4, 7.6), control1: point(width * 0.6, 4.6), control2: point(width * 0.4, 5.6))
             $0.addCurve(to: point(-3, -0.4), control1: point(-3, 3.6), control2: point(-3, 1.6))
         }
+        let bounds = whole.boundingRect
+        return drawn < 1 ? whole.intersection(Path(CGRect(x: bounds.minX, y: bounds.minY, width: bounds.width * drawn, height: bounds.height))) : whole
     }
 }
 
