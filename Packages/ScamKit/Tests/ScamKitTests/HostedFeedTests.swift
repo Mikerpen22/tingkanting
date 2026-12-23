@@ -42,4 +42,30 @@ struct HostedFeedTests {
         let file = #"{"changed":"2026-12-22T05:37:00+08:00","filings":[],"breaches":[\#(breaches)],"withdrawn":[],"blocklist":"","exchanges":{}}"#
         #expect(try HostedFeed(data: Data(file.utf8)).breaches.map(\.source.scheme) == ["https"])
     }
+
+    @Test func aBadBreachOrFilingIsSkippedWithoutLosingTheRest() throws {
+        let goodBreach = #"{"id":"good","company":"A","organisationID":null,"date":"2026-12-22T00:00:00+08:00","summary":"a","exposed":["name"],"deniesLeak":false,"source":"https://www.cna.com.tw/a"}"#
+        let badBreach = #"{"id":"bad","company":"B","organisationID":null,"date":"2026-12-22T00:00:00+08:00","summary":"b","exposed":["unknownKind"],"deniesLeak":false,"source":"https://www.cna.com.tw/b"}"#
+        let goodFiling = #"{"主旨":"公告本公司發生資安事件","說明":"","公司代號":"2412","公司名稱":"中華電","發言日期":"1151221"}"#
+        let badFiling = #"{"主旨":123,"公司代號":null}"#
+        let hash = String(repeating: "a", count: 64)
+        let file = """
+        {"changed":"2026-12-22T05:37:00+08:00","filings":[\(badFiling),\(goodFiling)],"breaches":[\(badBreach),\(goodBreach)],"withdrawn":["old-1"],"blocklist":"\(hash)","exchanges":{"L":"2026-12-22T00:00:00+08:00"}}
+        """
+        let feed = try HostedFeed(data: Data(file.utf8))
+        #expect(feed.breaches.map(\.id) == ["good"])
+        #expect(feed.filings.map(\.organisationID) == ["cht"])
+        #expect(feed.withdrawn == ["old-1"])
+        #expect(feed.blocklist == hash)
+    }
+
+    @Test(arguments: [
+        "not json",
+        #"{"changed":"2026-12-22T05:37:00+08:00","filings":[],"breaches":[]}"#,
+        #"{"changed":"2026-12-22T05:37:00+08:00","filings":"wrong","breaches":[],"withdrawn":[],"blocklist":"","exchanges":{}}"#,
+        #"{"changed":"2026-12-22T05:37:00+08:00","filings":[],"breaches":{},"withdrawn":[],"blocklist":"","exchanges":{}}"#,
+    ])
+    func aBrokenOuterFeedIsStillRefused(_ json: String) {
+        #expect(throws: (any Error).self) { try HostedFeed(data: Data(json.utf8)) }
+    }
 }
