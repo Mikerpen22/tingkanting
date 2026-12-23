@@ -62,7 +62,8 @@ It refreshes when the app opens, and iOS also runs it in the background a few ti
 
 | What | Where from | How fresh |
 | :--- | :--- | :--- |
-| Cases, losses and real stories | The police 165 dashboard, read directly by the phone | Every four hours until yesterday's figures arrive, then not again that day |
+| Cases and losses | The police 165 dashboard, read directly by the phone | Every four hours until yesterday's figures arrive, then not again that day |
+| Real stories | The same dashboard | Once a week. They're 50 KB, and the police write a few a month |
 | Company breaches | The stock exchanges' filings, through our copy. Directly if our copy is behind | At every refresh |
 | 135,407 blocked scam sites | Two police lists on data.gov.tw, through our copy | When the list changes, about once a month |
 | Breaches in the news, and ones we took back | Our copy | At every refresh |

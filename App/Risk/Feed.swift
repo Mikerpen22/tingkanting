@@ -19,12 +19,14 @@ enum Feed {
         URL(string: "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O")!,
     ]
 
-    /// The day's figures are 1 KB and the stories 50, and their server can't say "unchanged". So the rest waits for a new day.
-    static func police(after known: Date?) async -> (day: FraudStats?, month: FraudStats?, stories: [CaseStory]) {
+    /// The day's figures are 1 KB and the stories 50, and their server can't say "unchanged". So the month waits for a new day,
+    /// and the stories, a few a month, for a new week. An empty list means they weren't due.
+    static func police(after known: Date?) async -> (day: FraudStats?, month: FraudStats?, stories: [CaseStory]?) {
         let day = await ranking("Daily")
-        guard let day, day.date != known else { return (day, nil, []) }
+        guard let day, day.date != known else { return (day, nil, nil) }
+        let isSameWeek = known.map { Calendar.taipei.isDate($0, equalTo: day.date, toGranularity: .weekOfYear) } ?? false
         async let month = ranking("Monthly")
-        async let stories = cases()
+        async let stories = isSameWeek ? [] : await cases()
         return await (day, month, stories)
     }
 
@@ -32,10 +34,10 @@ enum Feed {
         await all([dashboard.appending(path: "Dashboard/Get\(period)FraudMethodRanking")], read: FraudStats.init(dashboard:)).first
     }
 
-    private static func cases() async -> [CaseStory] {
+    private static func cases() async -> [CaseStory]? {
         let today = Calendar.taipei.startOfDay(for: .now).formatted(.iso8601)
         let url = dashboard.appending(path: "CaseStudy/GetDailyCaseStudyList").appending(queryItems: [.init(name: "date", value: today)])
-        return await all([url], read: CaseStory.stories).flatMap { $0 }
+        return await all([url], read: CaseStory.stories).first { !$0.isEmpty }
     }
 
     /// Security incidents in the exchanges' own files.

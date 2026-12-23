@@ -20,7 +20,7 @@ final class RiskStore {
         var updated: Date?
         /// When the copy of ours that this came from last changed.
         var hosted: Date?
-        /// The latest day whose police figures and stories have all arrived.
+        /// The latest day whose police figures have all arrived, with the stories when they were due.
         var policeDay: Date?
         /// When their server last answered. Kept here, so starting the app again doesn't ask for the same figures.
         var policeAnswered: Date?
@@ -85,7 +85,7 @@ final class RiskStore {
         guard !isRefreshing else { return nil }
         isRefreshing = true
         defer { isRefreshing = false }
-        async let police = askingPolice ? await Feed.police(after: snapshot.policeDay) : (nil, nil, [])
+        async let police = askingPolice ? await Feed.police(after: snapshot.policeDay) : (nil, nil, nil)
         let hosted = await Feed.hosted(since: snapshot.hosted)
         let filings = await (hosted?.filings ?? []) + (hosted?.isBehind() == false ? [] : Feed.filings())
         let (day, month, stories) = await police
@@ -93,13 +93,13 @@ final class RiskStore {
         var next = snapshot
         next.daily = day ?? snapshot.daily
         next.monthly = month ?? snapshot.monthly
-        next.cases = CaseStory.merge(snapshot.cases, stories)
+        next.cases = CaseStory.merge(snapshot.cases, stories ?? [])
         next.withdrawn = hosted?.withdrawn ?? snapshot.withdrawn
         next.hosted = hosted?.changed ?? snapshot.hosted
         // Our confirmed list wins, so it can correct what we said about a company.
         next.breaches = Breach.merge(Breach.merge(hosted?.breaches ?? [], snapshot.breaches), filings)
             .filter { !next.withdrawn.contains($0.id) && -$0.date.timeIntervalSinceNow < Self.recent }
-        if let day, month != nil, !stories.isEmpty { next.policeDay = day.date }
+        if let day, month != nil, stories != nil { next.policeDay = day.date }
         if day != nil, !Task.isCancelled { next.policeAnswered = .now }
         if hosted != nil, day != nil || !askingPolice, !Task.isCancelled { next.updated = .now }
         snapshot = next

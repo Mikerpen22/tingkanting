@@ -17,6 +17,16 @@
   "source": "https://fashion.ettoday.net/news/3293273"
  },
  {
+  "id": "2327-1151222-62014",
+  "company": "國巨",
+  "organisationID": null,
+  "date": "2026-12-22T00:00:00+08:00",
+  "summary": "偵測到可疑的網路攻擊，雲端資料庫疑似被人侵入。公司說，目前沒發現個資外洩。",
+  "exposed": [],
+  "deniesLeak": false,
+  "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
+ },
+ {
   "id": "2882-1151221-65008",
   "company": "國泰世華銀行",
   "organisationID": "cathaybk",
@@ -47,29 +57,56 @@
   "source": "https://infosecu.technews.tw/2026/12/17/pressplay-suffered-a-data-breach"
  },
  {
-  "id": "booking-20261216",
-  "company": "Booking.com",
+  "id": "2207-1151217-174948",
+  "company": "和泰汽車",
   "organisationID": null,
-  "date": "2026-12-16T00:00:00+08:00",
-  "summary": "幫它驗證身分的外部廠商遭入侵，客人上傳的證件資料和照片可能外洩。",
-  "exposed": [],
+  "date": "2026-12-17T00:00:00+08:00",
+  "summary": "外部活動平台有漏洞，約 3,117 筆車主的姓名、手機和車牌可能被讀取。沒有地址和付款資料。",
+  "exposed": [
+   "name",
+   "phone"
+  ],
   "deniesLeak": false,
-  "source": "https://www.malwarebytes.com/blog/news/2026/12/booking-com-data-breach-puts-customers-passports-and-ids-at-risk"
+  "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
  },
  {
   "id": "cpbl-tickets-20261214",
   "company": "職棒售票網",
   "organisationID": null,
-  "date": "2026-12-14T00:00:00+08:00",
-  "summary": "中信兄弟、富邦悍將、味全龍的售票網遭駭，部分會員資料外洩。沒有信用卡資料。",
+  "date": "2026-12-16T00:00:00+08:00",
+  "summary": "中信兄弟、富邦悍將、味全龍的售票網遭駭，部分會員和訂單資料外洩。沒有信用卡資料。",
   "exposed": [
    "name",
    "address",
    "email",
-   "nationalID"
+   "nationalID",
+   "order"
   ],
   "deniesLeak": false,
   "source": "https://www.knews.com.tw/news/0A63774BB7D5DEF6AC0F4523C8FEB5E4"
+ },
+ {
+  "id": "booking-20261216",
+  "company": "Booking.com",
+  "organisationID": null,
+  "date": "2026-12-16T00:00:00+08:00",
+  "summary": "幫它驗證身分的外部廠商遭入侵，客人上傳的證件資料和照片可能外洩。",
+  "exposed": [
+   "nationalID",
+   "photo"
+  ],
+  "deniesLeak": false,
+  "source": "https://www.malwarebytes.com/blog/news/2026/12/booking-com-data-breach-puts-customers-passports-and-ids-at-risk"
+ },
+ {
+  "id": "6016-1151210-195314",
+  "company": "康和證券",
+  "organisationID": null,
+  "date": "2026-12-10T00:00:00+08:00",
+  "summary": "有客戶收到詐騙郵件。公司發現系統被人擅自進入，還在調查。",
+  "exposed": [],
+  "deniesLeak": false,
+  "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
  },
  {
   "id": "taiwanlife-20261206",
@@ -85,6 +122,26 @@
   ],
   "deniesLeak": false,
   "source": "https://www.cna.com.tw/news/afe/202612080295.aspx"
+ },
+ {
+  "id": "5287-1151203-181322",
+  "company": "數字科技",
+  "organisationID": null,
+  "date": "2026-12-03T00:00:00+08:00",
+  "summary": "旗下一個網站流量異常，還在清查有沒有資料被人讀取。",
+  "exposed": [],
+  "deniesLeak": false,
+  "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
+ },
+ {
+  "id": "4178-1151203-183025",
+  "company": "台灣永生細胞",
+  "organisationID": null,
+  "date": "2026-12-03T00:00:00+08:00",
+  "summary": "替它開電子發票的 PayNow 遭入侵，涉及部分消費者的資料。",
+  "exposed": [],
+  "deniesLeak": false,
+  "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
  },
  {
   "id": "koryu-20261202",
@@ -107,11 +164,12 @@
   "company": "inline 訂位",
   "organisationID": null,
   "date": "2026-12-01T00:00:00+08:00",
-  "summary": "很多餐廳用它訂位。部分訂位資料被人擅自讀取，大多是今年 2 月以前的。",
+  "summary": "很多餐廳用它訂位。部分訂位資料被人擅自讀取，大多是 2026 年 2 月以前的，有些含信用卡末四碼。",
   "exposed": [
    "name",
    "phone",
-   "email"
+   "email",
+   "order"
   ],
   "deniesLeak": false,
   "source": "https://www.ithome.com.tw/news/180941"
@@ -131,6 +189,18 @@
   "source": "https://www.cna.com.tw/news/afe/202611300250.aspx"
  },
  {
+  "id": "1419-1151130-190653",
+  "company": "新紡",
+  "organisationID": null,
+  "date": "2026-11-30T00:00:00+08:00",
+  "summary": "網路商店的廠商發現異常存取，涉及部分個人資料和交易紀錄。沒有密碼和完整信用卡號。",
+  "exposed": [
+   "order"
+  ],
+  "deniesLeak": false,
+  "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
+ },
+ {
   "id": "skl-20261129",
   "company": "新光人壽",
   "organisationID": "skl",
@@ -139,6 +209,18 @@
   "exposed": [],
   "deniesLeak": false,
   "source": "https://www.cna.com.tw/news/afe/202612030256.aspx"
+ },
+ {
+  "id": "2727-1151129-202418",
+  "company": "王品",
+  "organisationID": null,
+  "date": "2026-11-29T00:00:00+08:00",
+  "summary": "外部訂位系統遭異常存取，11 位顧客以前的訂位紀錄受影響。",
+  "exposed": [
+   "order"
+  ],
+  "deniesLeak": false,
+  "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
  },
  {
   "id": "wanjiafu-20261127",
@@ -172,26 +254,11 @@
    "name",
    "phone",
    "address",
-   "email"
-  ],
-  "deniesLeak": false,
-  "source": "https://news.ebc.net.tw/news/world/582741"
- },
- {
-  "id": "paynow-20261126",
-  "company": "PayNow 電子發票",
-  "organisationID": null,
-  "date": "2026-11-26T00:00:00+08:00",
-  "summary": "約 500 家商店用它開發票，約 281 萬張發票的資料被人拿走。沒有信用卡卡號。",
-  "exposed": [
-   "name",
-   "phone",
-   "address",
    "email",
    "order"
   ],
   "deniesLeak": false,
-  "source": "https://www.ithome.com.tw/news/180833"
+  "source": "https://news.ebc.net.tw/news/world/582741"
  },
  {
   "id": "roocash-20261125",
@@ -202,6 +269,16 @@
   "exposed": [],
   "deniesLeak": false,
   "source": "https://www.ithome.com.tw/news/180841"
+ },
+ {
+  "id": "2729-1151125-201931",
+  "company": "泰味國際（瓦城子公司）",
+  "organisationID": null,
+  "date": "2026-11-25T00:00:00+08:00",
+  "summary": "購物網站用的外部雲端發票系統遭異常存取，影響 290 人。",
+  "exposed": [],
+  "deniesLeak": false,
+  "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
  },
  {
   "id": "tcat-20261124",
@@ -219,31 +296,43 @@
   "source": "https://ec.ltn.com.tw/article/breakingnews/5652094"
  },
  {
-  "id": "relove-20261124",
-  "company": "Relove",
+  "id": "paynow-20261126",
+  "company": "PayNow 電子發票",
   "organisationID": null,
   "date": "2026-11-24T00:00:00+08:00",
-  "summary": "出貨系統遭入侵，部分訂單的收件資料可能外洩。沒有完整信用卡卡號和密碼。",
+  "summary": "開電子發票的系統遭入侵，約 500 家商店、281 萬張發票的資料外洩。沒有信用卡卡號。",
   "exposed": [
    "name",
    "phone",
    "address",
-   "email"
-  ],
-  "deniesLeak": false,
-  "source": "https://www.ithome.com.tw/news/180755"
- },
- {
-  "id": "matthew-20261121",
-  "company": "馬修嚴選",
-  "organisationID": null,
-  "date": "2026-11-21T00:00:00+08:00",
-  "summary": "官網部分會員的聯絡和訂單資料被人擅自讀取。沒有信用卡資料。",
-  "exposed": [
+   "email",
    "order"
   ],
   "deniesLeak": false,
-  "source": "https://www.ettoday.net/news/20261129/3280546.htm"
+  "source": "https://www.ithome.com.tw/news/180833"
+ },
+ {
+  "id": "eda-20261124",
+  "company": "義大遊樂世界",
+  "organisationID": null,
+  "date": "2026-11-24T00:00:00+08:00",
+  "summary": "有客人收到詐騙信，寫著電話和買過的票。公司說，可能是資料庫遭駭。",
+  "exposed": [
+   "phone",
+   "order"
+  ],
+  "deniesLeak": false,
+  "source": "https://www.nownews.com/news/6895116"
+ },
+ {
+  "id": "1707-1151124-155906",
+  "company": "葡眾",
+  "organisationID": null,
+  "date": "2026-11-24T00:00:00+08:00",
+  "summary": "外部廠商通知，加密的會員資料遭異常存取。公司說，還不確定有沒有受影響。",
+  "exposed": [],
+  "deniesLeak": false,
+  "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
  },
  {
   "id": "7955-1151123-185927",
@@ -268,6 +357,18 @@
   "source": "https://www.ey.gov.tw/Page/88F151FFCE5C741E/273c636b-6648-4b29-b9b8-7b3328227115"
  },
  {
+  "id": "momo-20261118",
+  "company": "momo 購物網",
+  "organisationID": "momo",
+  "date": "2026-11-19T00:00:00+08:00",
+  "summary": "「mo店+」的部分出貨資料可能被人擅自讀取，公司通知約 35 萬人小心詐騙。沒有密碼和信用卡資料。",
+  "exposed": [
+   "order"
+  ],
+  "deniesLeak": false,
+  "source": "https://finance.ettoday.net/news/3275190"
+ },
+ {
   "id": "elife-20261119",
   "company": "全國電子",
   "organisationID": null,
@@ -282,20 +383,8 @@
   "source": "https://news.tvbs.com.tw/life/4057243"
  },
  {
-  "id": "momo-20261118",
-  "company": "momo 購物網",
-  "organisationID": "momo",
-  "date": "2026-11-18T00:00:00+08:00",
-  "summary": "「mo店+」的部分出貨資料被人擅自讀取，公司通知約 35 萬人小心詐騙。沒有密碼和信用卡資料。",
-  "exposed": [
-   "order"
-  ],
-  "deniesLeak": false,
-  "source": "https://finance.ettoday.net/news/3275190"
- },
- {
   "id": "2640-1151118-220057",
-  "company": "全球快遞、全球商務科技",
+  "company": "全球商務科技",
   "organisationID": null,
   "date": "2026-11-18T00:00:00+08:00",
   "summary": "系統被人擅自進入，部分客戶、會員和外務人員的資料外洩。",
@@ -330,6 +419,36 @@
   "source": "https://www.ithome.com.tw/news/180684"
  },
  {
+  "id": "relove-20261124",
+  "company": "Relove",
+  "organisationID": null,
+  "date": "2026-11-13T00:00:00+08:00",
+  "summary": "出貨系統商立富康的帳號遭盜用，部分訂單的收件資料可能外洩。沒有完整信用卡卡號和密碼。",
+  "exposed": [
+   "name",
+   "phone",
+   "address",
+   "email",
+   "order"
+  ],
+  "deniesLeak": false,
+  "source": "https://www.ithome.com.tw/news/180755"
+ },
+ {
+  "id": "matthew-20261121",
+  "company": "馬修嚴選",
+  "organisationID": null,
+  "date": "2026-11-13T00:00:00+08:00",
+  "summary": "官網部分會員的聯絡和訂單資料被人擅自讀取。沒有信用卡資料。",
+  "exposed": [
+   "name",
+   "phone",
+   "order"
+  ],
+  "deniesLeak": false,
+  "source": "https://www.ettoday.net/news/20261129/3280546.htm"
+ },
+ {
   "id": "ccw-20261112",
   "company": "公督盟",
   "organisationID": null,
@@ -349,7 +468,7 @@
   "company": "外交部領事事務局",
   "organisationID": null,
   "date": "2026-11-12T00:00:00+08:00",
-  "summary": "部分網站遭駭，超過 7 萬張護照照片外洩。",
+  "summary": "部分網站遭駭，超過 7 萬張護照照片和 2.6 萬份授權書掃描檔外洩。",
   "exposed": [
    "photo"
   ],
@@ -373,8 +492,11 @@
   "company": "易遊網",
   "organisationID": "eztravel",
   "date": "2026-11-09T00:00:00+08:00",
-  "summary": "會員中心遭攻擊，歷史訂單的聯絡資料外洩。",
+  "summary": "會員中心遭攻擊，超過 69 萬人受影響，歷史訂單的聯絡資料可能外洩。",
   "exposed": [
+   "name",
+   "phone",
+   "email",
    "order"
   ],
   "deniesLeak": false,
@@ -390,7 +512,8 @@
    "name",
    "phone",
    "address",
-   "email"
+   "email",
+   "order"
   ],
   "deniesLeak": false,
   "source": "https://money.udn.com/money/story/5612/9877444"
@@ -412,6 +535,8 @@
   "date": "2026-11-04T00:00:00+08:00",
   "summary": "葡萄王、臺鹽、台灣櫻花、黑松等網路商店都用這個系統，訂單資料可能外洩。",
   "exposed": [
+   "phone",
+   "email",
    "order"
   ],
   "deniesLeak": false,
@@ -483,21 +608,6 @@
   "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
  },
  {
-  "id": "ots-20261028",
-  "company": "OTS 沖繩租車",
-  "organisationID": null,
-  "date": "2026-10-28T00:00:00+08:00",
-  "summary": "網站遭攻擊，超過 73 萬人的資料被偷，台灣也有人收到通知。沒有信用卡資料。",
-  "exposed": [
-   "name",
-   "phone",
-   "address",
-   "email"
-  ],
-  "deniesLeak": false,
-  "source": "https://news.tvbs.com.tw/life/4042548"
- },
- {
   "id": "2942-1151027-194203",
   "company": "京站 Qonline",
   "organisationID": null,
@@ -545,7 +655,7 @@
    "address"
   ],
   "deniesLeak": false,
-  "source": "https://www.cna.com.tw/news/ahel/202610220369.aspx"
+  "source": "https://fashion.ettoday.net/news/3259500"
  },
  {
   "id": "2940-1151022-182706",
@@ -556,6 +666,21 @@
   "exposed": [],
   "deniesLeak": false,
   "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
+ },
+ {
+  "id": "ots-20261028",
+  "company": "OTS 沖繩租車",
+  "organisationID": null,
+  "date": "2026-10-21T00:00:00+08:00",
+  "summary": "最多約 73 萬人的資料外洩。系統裡沒有信用卡資料。",
+  "exposed": [
+   "name",
+   "phone",
+   "address",
+   "email"
+  ],
+  "deniesLeak": false,
+  "source": "https://otspremium.com/news/3030"
  },
  {
   "id": "91app-20261016",
@@ -653,6 +778,7 @@
   "exposed": [
    "name",
    "phone",
+   "address",
    "email",
    "order"
   ],
@@ -668,5 +794,15 @@
   "exposed": [],
   "deniesLeak": false,
   "source": "https://www.ikea.com.tw/zh/anti-fraud-statement"
+ },
+ {
+  "id": "june1st-20260910",
+  "company": "六月初一",
+  "organisationID": null,
+  "date": "2026-09-10T00:00:00+08:00",
+  "summary": "有客人收到帶著訂單資料的詐騙信。公司說已阻斷可疑連線、補好系統漏洞，信用卡資料沒有受影響。",
+  "exposed": [],
+  "deniesLeak": false,
+  "source": "https://news.tvbs.com.tw/local/4020956"
  }
 ]

@@ -8,7 +8,7 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "9"
+    CURRENT_PROJECT_VERSION: "10"
     GENERATE_INFOPLIST_FILE: NO
 targets:
   # A framework, so the app and its extensions share one copy of the code and of the 1 MB scam list. As a package,
