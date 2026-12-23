@@ -30,8 +30,17 @@ UNREADABLE = (OSError, ValueError, LookupError, TypeError, csv.Error, http.clien
 LONGEST_SILENCE = datetime.timedelta(hours=30)
 # The exchange makes one file a day, and turns away about one of GitHub's machines in 16. The next run gets another machine.
 LONGEST_WITHOUT_FILE = datetime.timedelta(days=2)
-# Wider than the app's own rule, which makes the final call.
+# Wider than the app's own rule, which makes the final call. Everything matching stays in the database.
 SECURITY = re.compile("駭客|攻擊|勒索|資安|資通安全|資訊安全|個資|個人資料|客戶資料|會員資料|外洩|入侵")
+# Same subject rules and columns as Packages/ScamKit/Sources/ScamKit/Risk/DisclosureParser.swift.
+INCIDENT = re.compile(
+    "駭客|網路攻擊|勒索"
+    "|資訊系統[^未無]{0,12}遭[^未無]{0,10}(?:攻擊|入侵)"
+    "|會員資料[^未無]{0,12}(?:外洩|洩漏|外流|竊|攻擊|入侵|遭未經)"
+    "|(?:資安|資通安全|資訊安全|個資|個人資料|客戶資料).{0,12}(?:事件|事故|外洩|洩漏|攻擊|入侵|異常|遭)"
+)
+NO_INCIDENT = re.compile("澄清|並非事實|不實|媒體報導|辦法|投保|認證|演練")
+FILING_KEYS = ("發言日期", "發言時間", "公司代號", "SecuritiesCompanyCode", "公司名稱", "CompanyName", "主旨", "說明")
 # Hosting, mail, social and link-shortening services that many honest sites share. Listing one would flag all of them.
 SHARED = {"netlify.app", "vercel.app", "github.io", "web.app", "firebaseapp.com", "pages.dev", "workers.dev", "herokuapp.com",
           "onrender.com", "google.com", "sites.google.com", "drive.google.com", "docs.google.com", "forms.gle", "goo.gl", "gmail.com",
@@ -84,6 +93,26 @@ def filings(market):
     found = [{"id": claims.filing_id(row), "filed": day(row["發言日期"]), "company": row["公司名稱"], "original": row}
              for row in rows if SECURITY.search(row["主旨"])]
     return found, f"{made}T00:00:00+08:00"
+
+
+def filing_for_feed(row, covered):
+    """The trimmed row if a phone could turn it into an incident not already in `covered`, otherwise None."""
+    clean = {key.strip(): value for key, value in reversed(row.items())}
+    code = clean["公司代號"] if "公司代號" in clean else clean.get("SecuritiesCompanyCode")
+    name = clean["公司名稱"] if "公司名稱" in clean else clean.get("CompanyName")
+    filed, raw_subject, detail = clean.get("發言日期"), clean.get("主旨"), clean.get("說明")
+    if None in (code, name, filed, raw_subject, detail) or len(filed) != 7 or not filed.isascii():
+        return None
+    try:
+        int(filed)
+    except ValueError:
+        return None
+    subject = re.sub(r"\s+", "", raw_subject)
+    if not INCIDENT.search(subject) or NO_INCIDENT.search(subject):
+        return None
+    if f"{code}-{filed}-{clean.get('發言時間', '')}" in covered:
+        return None
+    return {key: clean[key] for key in FILING_KEYS if key in clean}
 
 
 def host(field):
@@ -154,15 +183,16 @@ def main(out, inbox):
         "proposals": [{"file": file, "content": proposals[file], "verdict": verdict} for file, verdict in verdicts.items()],
     })
 
+    breaches = sorted((breach for breach in known["incidents"] if claims.is_shown(breach, now) and breach["id"] not in known["withdrawn"]),
+                      key=lambda breach: (breach["date"], breach["id"]), reverse=True)
+    kept = {breach["id"] for breach in breaches} | set(known["withdrawn"])
     feed = {
-        "breaches": sorted((breach for breach in known["incidents"] if claims.is_shown(breach, now) and breach["id"] not in known["withdrawn"]),
-                           key=lambda breach: (breach["date"], breach["id"]), reverse=True),
+        "breaches": breaches,
         "withdrawn": known["withdrawn"],
-        "filings": known["filings"],
+        "filings": [trimmed for row in known["filings"] if (trimmed := filing_for_feed(row, kept)) is not None],
         "exchanges": {market: date for market, (_, date) in markets.items() if date},
         "blocklist": hashlib.sha256(sites).hexdigest() if sites else last.get("blocklist"),
     }
-    kept = {breach["id"] for breach in feed["breaches"]} | set(feed["withdrawn"])
     # Incidents only leave by being taken back or growing old. Anything else means that the database is wrong.
     if lost := [breach["id"] for breach in last.get("breaches", []) if claims.is_shown(breach, now) and breach["id"] not in kept]:
         sys.exit(f"nothing written, because the database has lost {lost}")

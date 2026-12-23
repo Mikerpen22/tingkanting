@@ -10,7 +10,7 @@ import build
 import claims
 
 NOW = datetime.datetime.now(claims.TAIPEI).replace(microsecond=0)
-FILING = "出表日期,發言日期,發言時間,公司代號,公司名稱,主旨\n1151223,1151222,90000,2412,中華電,公告本公司發生資安事件\n"
+FILING = "出表日期,發言日期,發言時間,公司代號,公司名稱,主旨,符合條款,事實發生日,說明\n1151223,1151222,90000,2412,中華電,公告本公司發生資安事件,第26款,1151222,無\n"
 OUT = {
     "id": "old-1", "company": "舊公司", "organisationID": None, "date": f"{NOW - datetime.timedelta(days=9):%Y-%m-%d}T00:00:00+08:00",
     "summary": "會員資料外洩。", "exposed": [], "deniesLeak": False, "source": "https://www.cna.com.tw/1",
@@ -112,6 +112,57 @@ class BuildTests(unittest.TestCase):
     def test_says_when_the_morning_task_stops(self):
         self.assertNotIn("morning task", self.run_build()[0])
         self.assertIn("morning task", self.run_build(checked=NOW - datetime.timedelta(hours=31))[0])
+
+    def test_publishes_only_incident_filings_not_covered_and_only_app_keys(self):
+        rows = (
+            "出表日期,發言日期,發言時間,公司代號,公司名稱,主旨,符合條款,事實發生日,說明\n"
+            "1151223,1151222,90000,2412,中華電,公告本公司發生資安事件,第26款,1151222,部分系統遭攻擊\n"
+            "1151223,1151222,90100,4137,麗豐-KY,公告本公司資安主管異動,第8款,1151222,新任\n"
+            "1151223,1151222,90200,2882,國泰金,澄清媒體報導本公司遭駭客攻擊,第26款,1151222,無\n"
+            "1151223,1151222,90300,2327,國巨*,本公司網路資安事件說明,第26款,1151222,已處理\n"
+            "1151223,1151222,90400,6021,美好證,公告本公司發生資通安全事件,第26款,1151222,已處理\n"
+        )
+        known = {
+            **KNOWN,
+            "incidents": [OUT, {**OUT, "id": "2327-1151222-90300"}],
+            "withdrawn": ["6021-1151222-90400"],
+        }
+        _, feed, saved = self.run_build(lambda url: rows if "t187ap04_L" in url else DOWN(url), known=known)
+        # The database still keeps every security-word filing in full.
+        self.assertEqual(len(saved["filings"]), 5)
+        self.assertIn("出表日期", saved["filings"][0]["original"])
+        # The feed publishes only the uncovered incident, with only the keys DisclosureParser reads.
+        self.assertEqual(len(feed["filings"]), 1)
+        self.assertEqual(set(feed["filings"][0]), {"發言日期", "發言時間", "公司代號", "公司名稱", "主旨", "說明"})
+        self.assertEqual(feed["filings"][0]["公司代號"], "2412")
+
+    def test_filing_filter_matches_disclosure_parser_subjects(self):
+        base = {"發言日期": "1151221", "發言時間": "90000", "公司代號": "2412", "公司名稱": "中華電", "說明": "無"}
+        incidents = [
+            "公告本公司發生會員資料外洩事件",
+            "公告本公司部分資訊系統遭受網路入侵事件",
+            "有關集團部分資訊系統遭受攻擊之說明",
+            "公告本公司會員資料遭未經授權存取",
+            "說明本公司線上活動平台委外服務廠商資安事件",
+            "公告本公司發生　資安\n事件",
+        ]
+        ordinary = [
+            "代子公司台新銀行公告資訊安全長異動",
+            "公告本公司通過資安認證",
+            "澄清媒體報導本公司遭駭客攻擊",
+            "公告本公司訂定資通安全事件通報及應變辦法",
+            "公告本公司董事會通過投保資安事件保險",
+            "公告本公司會員資料同步異常致點數顯示錯誤說明",
+            "公告本公司部分資訊系統遭雷擊致營運短暫中斷",
+            "代子公司台新銀行公告資訊系統遭金管會裁罰",
+            "說明本公司會員資料並未外洩",
+            "公告本公司購置資訊系統入侵偵測設備",
+        ]
+        for subject in incidents:
+            self.assertIsNotNone(build.filing_for_feed({**base, "主旨 ": subject}, set()), subject)
+        for subject in ordinary:
+            self.assertIsNone(build.filing_for_feed({**base, "主旨": subject}, set()), subject)
+        self.assertIsNone(build.filing_for_feed({key: base[key] for key in base if key != "說明"} | {"主旨": "公告本公司發生資安事件"}, set()))
 
 
 if __name__ == "__main__":
