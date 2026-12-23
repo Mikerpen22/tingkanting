@@ -17,7 +17,7 @@ The app reads the police statistics straight from 165dashboard.tw, because that 
 | Key in `feed.json` | Source |
 | --- | --- |
 | `changed` | When anything in the feed last changed. A phone ignores a feed older than one it has used, so an old copy can't undo a correction |
-| `filings` | Security-related 重大訊息 from TWSE and TPEx, for the last 90 days. The exchanges only publish the latest day |
+| `filings` | Security-incident 重大訊息 from TWSE and TPEx for the last 90 days that aren't already in `breaches` or `withdrawn`, trimmed to the columns the app reads. The database keeps every security-related filing |
 | `exchanges` | The day we last read each exchange. If it's behind, phones ask the exchanges themselves |
 | `breaches` | Incidents from the last 120 days whose source says so, word for word |
 | `withdrawn` | IDs of incidents that turned out to be wrong. The app stops showing them |
@@ -47,7 +47,7 @@ Phones never talk to the database. They read files made from it, so a flood of v
 
 A small Cloudflare Worker in `clock/` starts `refresh.yml` at 05:20, 07:20, 12:20 and 18:20, Taipei time. The exchanges publish once a day, at about 05:00. A change here that reaches `main` starts it too.
 
-`refresh.yml` runs `build.py`, which saves what's new, makes the files, and publishes to GitHub Pages only if something changed. `cloudflare.py` puts the same files on Cloudflare after every run, so a failed upload is put right by the next one. Then `check.py` fetches them from every network, as a phone would.
+`refresh.yml` runs `build.py`, which saves only what's new to the database, remembers the police lists' addresses in `.blocklist.json` so it skips downloading them again until an address changes or a week has passed, makes the files, and publishes to GitHub Pages only if something changed. `cloudflare.py` ignores dotfiles and puts the public files on Cloudflare after every run, so a failed upload is put right by the next one. Then `check.py` fetches them from every network, as a phone would.
 
 ## The morning task
 
