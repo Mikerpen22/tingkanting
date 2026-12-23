@@ -51,10 +51,13 @@ struct NormalizedText {
     }
 
     /// Whether a match is part of advice about scams rather than a request. That's advice, or a scammer's words
-    /// in 「quotes」 when the message talks about scams elsewhere. A 「請勿」 elsewhere isn't enough.
+    /// in 「quotes」 when the message talks about scams elsewhere. A 「請勿」 elsewhere is enough only for a list, like
+    /// 「監管帳戶」、「解除分期」, because a request would quote just one.
     func isWarning(at range: Range<String.Index>, onlyScamTalk: Bool) -> Bool {
         let warnings = onlyScamTalk ? warnings.filter(\.isScamTalk) : warnings
-        return warnings.contains { $0.range.overlaps(range) } || (warnings.contains(where: \.isScamTalk) && isQuoted(range))
+        guard !warnings.contains(where: { $0.range.overlaps(range) }) else { return true }
+        guard !warnings.isEmpty, let quote = quote(around: range) else { return false }
+        return warnings.contains(where: \.isScamTalk) || isListed(quote)
     }
 
     /// The same text with talk about scams no longer excusing anything.
@@ -62,10 +65,16 @@ struct NormalizedText {
         NormalizedText(original: original, string: string, sources: sources, warnings: warnings.filter { !$0.isScamTalk })
     }
 
-    private func isQuoted(_ range: Range<String.Index>) -> Bool {
+    private func quote(around range: Range<String.Index>) -> ClosedRange<String.Index>? {
         guard let open = string[..<range.upperBound].lastIndex(of: "「"),
-              let close = string[open...].firstIndex(of: "」") else { return false }
-        return range.lowerBound < close && range.upperBound > open
+              let close = string[open...].firstIndex(of: "」"), range.lowerBound < close, range.upperBound > open else { return nil }
+        return open...close
+    }
+
+    private func isListed(_ quote: ClosedRange<String.Index>) -> Bool {
+        ["、", "或", "和", "及", "與"].contains { joint in
+            string[quote.upperBound...].hasPrefix("」\(joint)「") || string[...quote.lowerBound].hasSuffix("」\(joint)「")
+        }
     }
 
     /// Talk about scams excuses its whole sentence. 「請勿」 excuses only its own clause and any that carry it on,
@@ -93,7 +102,7 @@ struct NormalizedText {
 
     /// 「提醒您」 isn't here, because phishing texts open with it too.
     private static let scamTalk = try! NSRegularExpression(
-        pattern: "詐騙(?:頻傳|猖獗|層出不窮)|宣稱|佯稱|謊稱|釣魚簡訊|結果被騙|慎防|謹防|提防|沒有[^,]{0,10}功能|防詐(?!保證|認證|驗證|協議|專員)|反詐騙?(?:提醒|宣導|講座|活動)|識詐|詐騙手法|常見詐騙|(?:就是|都是|是|皆為|均為|都屬|皆屬)詐騙|呼籲|宣導|提醒民眾|警方提醒(?![您你])|165提醒|詐團|警方表示|刑事局表示|假檢警案|仿冒|照做被騙|求職者|若接到|如接到|若收到|如遇|遇到「|凡是|停止聯繫|報導"
+        pattern: "詐騙(?:頻傳|猖獗|層出不窮)|宣稱|佯稱|謊稱|釣魚簡訊|結果被騙|慎防|謹防|提防|沒有[^,]{0,10}功能|防詐(?!保證|認證|驗證|協議|專員)|反詐騙?(?:提醒|宣導|講座|活動)|識詐|詐騙手法|常見詐騙|(?:就是|都是|是|皆為|均為|都屬|皆屬)詐騙|呼籲|宣導|提醒民眾|警方提醒(?![您你])|165提醒|詐團|警方表示|刑事局表示|假檢警案|仿冒|照做被騙|求職者|若接到|如接到|若收到|如遇|(?:遇到|聽到|提到|有人傳|有人說|對方說)「|凡是|停止聯繫|報導"
         // News says these too, but so do scammers talking to 您 about 您的帳戶.
         + "|^(?!.*(?:請(?:您|你|將|把|先|點)|(?:您|你)的帳戶)).*?(?:防範|警方說|落網|查獲|逮捕|攔阻)"
     )

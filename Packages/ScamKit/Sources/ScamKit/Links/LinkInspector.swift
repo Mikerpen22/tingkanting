@@ -13,13 +13,13 @@ struct LinkInspector: Sendable {
     let blocklist: Blocklist
 
     func links(in text: NormalizedText) -> [Link] {
-        let disguised = text.matches(of: Self.disguise), inChinese = text.matches(of: Self.chineseAddress)
-        let unusual = (disguised + inChinese).map { range in
+        let disguised = text.matches(of: Self.disguise), special = disguised + text.matches(of: Self.chineseAddress)
+        let unusual = special.map { range in
             let host = text.string[range].drop { $0 != "/" }.drop { $0 == "/" }
             return Link(host: String(host), range: text.originalRange(of: range), isDisguised: disguised.contains(range))
         }
         return unusual + text.matches(of: Self.pattern).compactMap { range in
-            guard !(disguised + inChinese).contains(where: range.overlaps) else { return nil }
+            guard !special.contains(where: range.overlaps) else { return nil }
             let raw = text.string[range]
             let afterScheme = raw.range(of: "://").map { raw[$0.upperBound...] } ?? raw
             let host = afterScheme.prefix { !"/?:#".contains($0) }.lowercased()
@@ -75,14 +75,18 @@ struct LinkInspector: Sendable {
 
     private static let pattern = try! NSRegularExpression(
         // Starting only where a word starts, and capping labels at DNS's 63 and their number, keeps long runs of letters fast.
-        pattern: #"(?<![a-z0-9-])(?:h[tx]{2}ps?://)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){1,20}(?:[a-z]{2,}|\d{1,3})(?::\d+)?(?:/[a-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]*)?"#
+        pattern: #"(?<![a-z0-9-])(?:h[tx]{2}ps?://)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){1,126}(?:[a-z]{2,}|\d{1,3})(?::\d+)?(?:/[a-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]*)?"#
     )
 
+    /// Anyone can see the é in 「café」, so it isn't a disguise.
     private static let disguise = try! NSRegularExpression(
-        pattern: #"h[tx]{2}ps?://(?:[a-z0-9._%:-]{1,200}@[a-z0-9-]+\.[a-z0-9.-]+|[a-z0-9.-]{0,60}[[\p{Cyrillic}\p{Greek}\p{Latin}]--[a-z]][^\s/?#]{0,60})"#
+        pattern: #"h[tx]{2}ps?://(?:[a-z0-9._%:+!$&=*~-]{1,200}@[a-z0-9-]+\.[a-z0-9.-]+|[a-z0-9.-]{0,60}[[\p{Cyrillic}\p{Greek}\p{Latin}]--[a-zà-ÿ]][^\s/?#]{0,60})"#
     )
-    /// 「https://台電繳費.台灣」. Without the scheme it's only words, and Chinese right after an ordinary address isn't part of it.
-    private static let chineseAddress = try! NSRegularExpression(pattern: #"h[tx]{2}ps?://\p{Han}[^\s/?#]{0,60}"#)
+    /// 「https://台電繳費.台灣」 or 「https://taipower.台灣」. Without the scheme it's only words, and Chinese right after an
+    /// ordinary address isn't part of it.
+    private static let chineseAddress = try! NSRegularExpression(
+        pattern: #"h[tx]{2}ps?://(?:[a-z0-9-]{0,62}\p{Han}|[a-z0-9-]{1,63}\.(?=[台臺]灣))[^\s/?#,。!;]{0,60}"#
+    )
 
     /// The top-level domains most common on the police blocklist, leaving out .com, .net and .tw.
     private static let riskyTopLevels: Set<String> = [

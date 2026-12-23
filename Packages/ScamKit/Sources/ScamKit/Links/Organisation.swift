@@ -39,15 +39,19 @@ public struct Directory: Sendable {
 
     public subscript(id: String) -> Organisation? { byID[id] }
 
-    /// Prefers the name in 【brackets】 or at the start, because messages often mention several organisations.
+    /// Prefers the name that signs the message in 【brackets】, then the first, because messages often mention several
+    /// organisations. Inside a sentence, as in 「代收通知：【台水】水費」, brackets name a bill and not the sender.
     func claimed(in text: String) -> Organisation? {
-        let bracketed = text.firstRange(of: /[【\[][^】\]]{1,20}[】\]]/)
+        let signatures = text.ranges(of: /[【\[][^】\]]{1,20}[】\]]/).filter { bracket in
+            text[..<bracket.lowerBound].last { $0 != " " }.map("。!?;\n】]".contains) ?? true
+        }
         let mentions = organisations.filter { $0.category != .hotline }.compactMap { organisation -> (Organisation, String.Index, Int)? in
             let hits = organisation.aliases
                 .compactMap { name in Self.firstMention(of: name.lowercased(), in: text).map { ($0, name.count) } }
             return hits.min { ($0.0, -$0.1) < ($1.0, -$1.1) }.map { (organisation, $0.0, $0.1) }
         }
-        return mentions.filter { bracketed?.contains($0.1) == true }.min { ($0.1, -$0.2) < ($1.1, -$1.2) }?.0 ?? mentions.min { ($0.1, -$0.2) < ($1.1, -$1.2) }?.0
+        let signed = mentions.filter { mention in signatures.contains { $0.contains(mention.1) } }
+        return (signed.isEmpty ? mentions : signed).min { ($0.1, -$0.2) < ($1.1, -$1.2) }?.0
     }
 
     /// Chinese has no spaces, so 「平台電話」 contains 「台電」 and 「永遠傳來」 contains 「遠傳」.

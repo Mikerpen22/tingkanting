@@ -57,7 +57,18 @@ struct TextAnalyzerTests {
         #expect(analyzer.assess("聽到「監管帳戶」要小心。這是常見詐騙。").verdict == .nothingFound)
     }
 
-    @Test(arguments: ["您涉及洗錢案，請勿聲張，將存款匯入監管帳戶", "貸款無需擔保，先匯3000元手續費即可撥款"])
+    @Test(arguments: [
+        "【國泰世華】提醒您，本行不會要求您操作ATM。若對方提到「解除分期付款」、「監管帳戶」或「提供驗證碼」，請提高警覺並撥打 165 查證。",
+        "媽，小心一點，最近有人傳「監管帳戶」、「提供驗證碼」的訊息，不要理他，直接掛掉。",
+        "【玉山銀行】切勿聽信陌生來電指示。「解除分期」、「取消重複扣款」等話術皆請掛斷並打 02-2182-1313 查證。",
+        "【中華郵政】切勿操作ATM！「設定成高級會員」、「解除自動扣款」請直接掛斷。",
+        "若對方提到「監管帳戶」，請勿匯款",
+    ])
+    func repeatingWhatScammersSayIsAWarning(_ text: String) {
+        #expect(analyzer.assess(text).verdict == .nothingFound)
+    }
+
+    @Test(arguments: ["您涉及洗錢案，請勿聲張，將存款匯入監管帳戶", "您涉及洗錢案，請勿聲張，將存款匯入「監管帳戶」", "貸款無需擔保，先匯3000元手續費即可撥款"])
     func aProhibitionOnlyExcusesItsOwnClause(_ text: String) {
         #expect(analyzer.assess(text).verdict == .scam)
     }
@@ -163,24 +174,43 @@ struct TextAnalyzerTests {
     }
 
     /// Everything before the @ is decoration, and Cyrillic а looks like a.
-    @Test(arguments: ["【國泰世華】請登入 https://cathaybk.com.tw@evil-login.com 更新資料", "請點 https://165.gov.tw@scam-site.ru", "【國泰世華】帳戶異常 https://c\u{0430}thaybk.com/login"])
+    @Test(arguments: ["【國泰世華】請登入 https://cathaybk.com.tw@evil-login.com 更新資料", "請點 https://165.gov.tw@scam-site.ru", "請登入 https://cathaybk.com.tw+login@evil-login.com", "【國泰世華】帳戶異常 https://c\u{0430}thaybk.com/login"])
     func anAddressDressedUpAsAnotherIsProof(_ text: String) {
         #expect(analyzer.assess(text).hasBadLink)
     }
 
     @Test func anAddressInChineseIsALink() {
         #expect(analyzer.assess("【台電】電費逾期今晚停電，請繳款 https://台電繳費.台灣/pay").hasBadLink)
+        #expect(analyzer.assess("電費逾期 https://taipower.台灣/pay").hasBadLink)
         #expect(!analyzer.assess("訂位成功，查詢 https://小吃店.台灣/book").hasBadLink)
     }
 
-    @Test(arguments: ["追蹤我們 https://www.instagram.com/@shop", "請見https://www.cathaybk.com.tw查詢", "官網 https://www.taipower.com.tw，LINE 搜尋 @taipower"])
+    @Test(arguments: ["追蹤我們 https://www.instagram.com/@shop", "請見https://www.cathaybk.com.tw查詢", "https://shop.com.tw;service@shop.com.tw", "官網 https://www.taipower.com.tw，LINE 搜尋 @taipower"])
     func ordinaryAddressesAreNotDisguises(_ text: String) {
         #expect(analyzer.assess(text).evidence.isEmpty)
     }
 
-    @Test func theNameInBracketsIsTheSender() {
-        let text = analyzer.assess("7-11 繳費通知：【台電】您的電費逾期，請前往 https://pay-bill-tw.com/pay 繳費")
+    @Test func anAccentAnyoneCanSeeIsNotADisguise() {
+        #expect(analyzer.assess("這家咖啡廳評價很好 https://café-taipei.com/menu").evidence.isEmpty)
+    }
+
+    @Test func aLongAddressIsStillALink() {
+        let address = "https://cathaybk." + String(repeating: "a.", count: 40) + "evil.com/pay"
+        #expect(analyzer.assess("帳戶異常 \(address)").hasBadLink)
+    }
+
+    @Test(arguments: ["7-11 提醒。【台電】", "【重要通知】【台電】", "台電電費逾期通知，您可至【7-11】或線上補繳。"])
+    func theNameInBracketsIsTheSenderUnlessItIsMidSentence(_ opening: String) {
+        let text = analyzer.assess("\(opening)您的電費逾期，請前往 https://pay-bill-tw.com/pay 繳費")
         #expect(text.claimed?.id == "taipower" && text.hasBadLink)
+    }
+
+    @Test(arguments: [
+        "台灣大哥大通知：電信帳單代收【eTag】通行費 180 元已入帳，明細請看 https://twm5g.co/b123",
+        "中華電信帳單代收通知：【台水】水費 310 元將於下期合併出帳，查詢請登入 https://mycht.tw/bill",
+    ])
+    func aBillForAnotherCompanyIsNotFromIt(_ text: String) {
+        #expect(!analyzer.assess(text).hasBadLink)
     }
 
     @Test func aCompanyWritingAboutGovernanceIsNotPosingAsTheGovernment() {
