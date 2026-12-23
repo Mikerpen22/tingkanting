@@ -146,12 +146,13 @@ Measured on a Mac and a simulator in the Release build, except the app size, whi
 | What | Result |
 | :--- | :--- |
 | Checking a message | About 0.6 ms for a typical one, and 2.6 ms for the slowest in a hundred |
-| Checking 39,000 characters, a very long LINE chat | About 0.2 seconds |
+| Checking 39,000 characters, a very long LINE chat | About 0.2 seconds, away from the screen. Showing the answer then takes 38 ms. It was 778 ms |
 | The SMS filter, on a text without a link | About 0.9 ms and 0.6 MB. It was 4.4 ms and 2.3 MB |
-| The app's own work at launch | About 18 ms |
+| The app's own work at launch | About 11 ms. It was 19 ms |
 | Processor use while the home screen sits there blinking | About 1% of one core |
-| Memory | 42 to 53 MB |
-| App size on an iPhone | 5.8 MB, and 3.7 MB packed for download. It was 8.8 MB and 6.2 MB until the extensions stopped carrying their own copies |
+| Pulling down to refresh when nothing is new | About 0.24 seconds. It was 0.36 |
+| Memory | 42 to 53 MB, and 65 MB with that long chat on screen. It was 208 MB |
+| App size on an iPhone | 5.9 MB. It was 8.8 MB until the extensions stopped carrying their own copies |
 
 The detector was already fast on ordinary messages, so at first we left it alone. The real problems were elsewhere. The crowd of bubbles on the risk screen froze for up to half a second, and every return to the app fetched the same eight files again. Now a graphics chip draws the crowd, and the longest pause is 22 ms. The app also leaves the network alone if it refreshed within the hour. Pulling down always asks every source.
 

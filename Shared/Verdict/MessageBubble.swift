@@ -53,7 +53,7 @@ extension String {
     /// All of it, unless it's a long chat. Drawing one takes more memory than the share sheet may use, so then it's the
     /// strongest evidence with the words around it, or the beginning.
     fileprivate func excerpts(around ranges: [Range<Index>]) -> [Range<Index>] {
-        guard count > 3_000 else { return [startIndex..<endIndex] }
+        guard index(startIndex, offsetBy: 3_000, limitedBy: endIndex) != nil else { return [startIndex..<endIndex] }
         return (ranges.isEmpty ? [startIndex..<index(startIndex, offsetBy: 500)] : ranges.prefix(10)).map { range in
             let start = index(range.lowerBound, offsetBy: -100, limitedBy: startIndex) ?? startIndex
             let end = index(range.upperBound, offsetBy: 100, limitedBy: endIndex) ?? endIndex
