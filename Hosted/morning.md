@@ -25,7 +25,7 @@ Propose an incident only if all of these are true:
 
 - The data of people in Taiwan can be part of it. That holds for a company in Taiwan, and for a service that people here use directly, such as Booking.com. When a brand's branch or partner abroad was hit, it holds only if the article says that it reached Taiwan. `claims.py` can't check this, so it's up to you.
 - The company, a regulator or the police confirmed it. A hacker's claim, a rumour, or a customer retelling a phone call isn't enough.
-- It isn't in `breaches` yet. If it's there and the news changes it, propose it again under the same `id`.
+- It isn't in `breaches` yet. If it's there and the news changes it, propose it again under the same `id`, with the same `company` and `date`. `exposed` can grow but never shrink.
 
 An incident from the past 120 days that `breaches` lacks counts too. Leave out what a listed company told the stock exchange, because that reaches phones on its own. Leave out scams that only borrow a brand's name. If a subsidiary was hit, name the subsidiary, never its parent. If the company denies that data leaked, say so.
 

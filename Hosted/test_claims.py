@@ -5,6 +5,7 @@ import json
 import pathlib
 import tempfile
 import unittest
+import unittest.mock
 
 import claims
 
@@ -136,8 +137,20 @@ class ClaimTests(unittest.TestCase):
 
     def test_never_brings_back_what_we_took_back(self):
         self.assertIn("took", self.verdicts(CLAIM, withdrawn=[CLAIM["id"]])[0])
-        # The next incident at the same company still goes out.
-        self.assertEqual(self.verdicts({**CLAIM, "id": "kham-2"}, incidents=[CLAIM], withdrawn=[CLAIM["id"]]), [claims.PUBLISHED])
+        # Nor under another id, or a shorter name.
+        again = {**CLAIM, "id": "kham-2"}
+        self.assertIn("already covers", self.verdicts(again, incidents=[CLAIM], withdrawn=[CLAIM["id"]])[0])
+        self.assertIn("already covers", self.verdicts({**again, "company": "寬宏"}, incidents=[CLAIM], withdrawn=[CLAIM["id"]])[0])
+        # A later incident there still goes out.
+        self.assertEqual(self.verdicts(again, incidents=[{**CLAIM, "date": "2026-11-20T00:00:00+08:00"}], withdrawn=[CLAIM["id"]]), [claims.PUBLISHED])
+
+    def test_a_change_cannot_empty_or_replace_an_incident(self):
+        out = claims.for_phones(CLAIM)
+        for change in [{"date": "2026-08-26T00:00:00+08:00"}, {"exposed": ["name"]}]:
+            with self.subTest(change):
+                self.assertIn("a change keeps", self.verdicts({**CLAIM, **change, "summary": "會員系統遭入侵。"}, incidents=[out])[0])
+        self.assertIn("a change keeps", self.verdicts(CLAIM, incidents=[{**out, "company": "IKEA"}])[0])
+        self.assertEqual(self.verdicts({**CLAIM, "summary": "會員系統遭入侵。"}, incidents=[out]), [claims.PUBLISHED])
 
     def test_the_owner_has_the_last_word(self):
         edited = {**claims.for_phones(CLAIM), "summary": "手動更正。"}
@@ -156,6 +169,10 @@ class ClaimTests(unittest.TestCase):
             raise http.client.IncompleteRead(b"")
         _, verdicts = claims.review({"a": json.dumps(CLAIM)}, EMPTY, NOW, broken)
         self.assertIn("couldn't read", verdicts["a"])
+
+    def test_newsrooms_that_hang_never_keep_the_job_from_finishing(self):
+        with unittest.mock.patch.object(claims, "LONGEST_READING", -1):
+            self.assertIn("no time left", self.verdicts(CLAIM)[0])
 
     def test_never_publishes_many_in_a_day(self):
         many = [{**CLAIM, "id": f"kham-{number}", "company": f"寬宏{number}號", "proof": [f"寬宏{number}號的系統遭駭客入侵。"], "exposed": [], "summary": "系統遭入侵。"}
@@ -186,6 +203,7 @@ class ClaimTests(unittest.TestCase):
                  "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1", "proof": ["寬宏售票之會員姓名遭未經授權存取。"]}
         self.assertEqual(self.verdicts(claim, filings=[filing]), [claims.PUBLISHED])
         self.assertIn("no such filing", self.verdicts(claim)[0])
+        self.assertIn("belongs to a filing", self.verdicts({**CLAIM, "id": claim["id"]}, filings=[filing])[0])
 
 
 if __name__ == "__main__":

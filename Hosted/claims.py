@@ -11,6 +11,7 @@ import json
 import pathlib
 import re
 import sys
+import time
 import unicodedata
 import urllib.parse
 import urllib.request
@@ -28,6 +29,8 @@ OPEN_FOR = datetime.timedelta(days=3)
 # A busy day has about four. More means that something is wrong. A flood would also keep the job from finishing.
 MOST_A_DAY, MOST_OPEN, LARGEST_PROPOSAL = 10, 20, 16_000
 LONGEST_COMPANY, LONGEST_SUMMARY, SHORTEST_PROOF, LARGEST_PAGE = 20, 60, 12, 4_000_000
+# A newsroom that doesn't answer can take minutes. After this many seconds the rest wait for the next run, so this one still finishes.
+LONGEST_READING = 300
 # What the app needs. It drops the whole feed over one bad entry, and with it every correction.
 FIELDS = {"id", "company", "organisationID", "date", "summary", "exposed", "deniesLeak", "source"}
 # The words an article uses for each kind of data the app knows.
@@ -98,13 +101,22 @@ def is_known(claim):
                for entry in directory if entry["id"] == claim["organisationID"] for name in [entry["name"], *entry["aliases"]])
 
 
+def mentions(word, text):
+    """LINE isn't in online."""
+    return bool(re.search(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])" if word.isascii() else re.escape(word), text))
+
+
+def is_same(company, other):
+    """Whether both names can be one company. Articles shorten them: 寬宏 for 寬宏售票."""
+    return mentions(*sorted(["".join(words(company)), "".join(words(other))], key=len))
+
+
 def is_hit(company, sentence):
     """Whether the sentence says that something happened to it. A parent often speaks for the company that was hit, so after
-    子公司 only what follows counts. LINE isn't in online.
+    子公司 only what follows counts.
     """
     told = "。".join(reports(re.split("子公司|旗下", sentence, maxsplit=1)[-1]))
-    return bool(HAPPENED.search("。".join(reports(sentence)))) and all(
-        re.search(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])" if word.isascii() else re.escape(word), told) for word in words(company))
+    return bool(HAPPENED.search("。".join(reports(sentence)))) and all(mentions(word, told) for word in words(company))
 
 
 def is_whole(quote, page):
@@ -182,8 +194,8 @@ def unproven(claim, others, now, read):
     for other in others:
         near = abs(date - datetime.datetime.fromisoformat(other["date"])) < SAME_INCIDENT
         same = claim["organisationID"] and other["organisationID"] == claim["organisationID"]
-        if near and (same or words(other["company"]) == words(claim["company"])):
-            return f"{other['id']} is already about this company, so change that one"
+        if near and (same or is_same(other["company"], claim["company"])):
+            return f"{other['id']} already covers this company, so change that one, unless we took it back"
     try:
         page = read()
     except (OSError, ValueError, LookupError, http.client.HTTPException) as error:
@@ -199,11 +211,14 @@ def filing_id(row):
 
 def look_up(claim, filings, read):
     """The exchange's site can't be read by a machine, so a claim about a filing is checked against the filing we hold."""
+    filed = [squeeze(f"{row['主旨']}。{row.get('說明', '')}") for row in filings if claim["id"] == filing_id(row)]
     if claim["source"] == FILINGS:
-        for row in filings:
-            if claim["id"] == filing_id(row):
-                return squeeze(f"{row['主旨']}。{row.get('說明', '')}")
-        raise ValueError("no such filing")
+        if not filed:
+            raise ValueError("no such filing")
+        return filed[0]
+    # It would take the filing's place on phones.
+    if filed:
+        raise ValueError("the id belongs to a filing")
     if not is_newsroom(claim["source"]):
         raise ValueError("it isn't one of the newsrooms")
     return read(claim["source"])
@@ -214,6 +229,7 @@ def review(proposals, state, now, read=article):
     out = {breach["id"]: breach for breach in state["incidents"]}
     done = {name for name, text in proposals.items() if state["proposals"].get(name) == {"content": text, "verdict": PUBLISHED}}
     accepted, verdicts, newer = {}, {}, set()
+    stop = time.monotonic() + LONGEST_READING
     # The latest first, so an older one with the same id can't undo it.
     for name, text in sorted(proposals.items(), key=lambda proposal: proposal[0].removesuffix(".json"), reverse=True):
         try:
@@ -226,14 +242,19 @@ def review(proposals, state, now, read=article):
         if not wrong:
             newer.add(claim["id"])
         if not wrong and name not in done and for_phones(claim) != out.get(claim["id"]):
-            others = [breach for breach in out.values() if breach["id"] != claim["id"] and breach["id"] not in state["withdrawn"]]
+            was = out.get(claim["id"])
+            others = [breach for breach in out.values() if breach["id"] != claim["id"]]
             today = [other for other in done if other.split("/")[0] == name.split("/")[0]]
             if claim["id"] in state["withdrawn"]:
                 wrong = "we took this one back"
             elif claim["id"] in state["final"]:
                 wrong = "the owner changed this one by hand"
+            elif was and ((was["company"], was["date"]) != (claim["company"], claim["date"]) or not set(was["exposed"]) <= set(claim["exposed"])):
+                wrong = "a change keeps the company, the day and everything that leaked"
             elif len(today) >= MOST_A_DAY:
                 wrong = f"only {MOST_A_DAY} go out for one day"
+            elif time.monotonic() > stop:
+                wrong = "no time left to read the source"
             else:
                 wrong = unproven(claim, others, now, lambda: look_up(claim, state["filings"], read))
             if not wrong:
