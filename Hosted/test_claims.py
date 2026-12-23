@@ -58,7 +58,8 @@ class ClaimTests(unittest.TestCase):
             ("['5000']", {"summary": "約 5,000 人的資料外洩。"}),
             ("['1200萬']", {"summary": "約 1,200 萬人的資料外洩。"}),
             ("['百萬']", {"summary": "百萬名會員的資料外洩。"}),
-            ("no denial", {"deniesLeak": True}),
+            ("no denial", {"deniesLeak": True, "exposed": [], "summary": "系統遭入侵。"}),
+            ("either it leaked", {"deniesLeak": True}),
             ("only report", {"summary": "請到 www.evil.top 查詢。"}),
             ("only report", {"summary": "資料外洩，02-1200-1200。"}),
             ("only report", {"summary": "資料外洩，快把錢轉帳到安全帳戶。"}),
@@ -141,15 +142,26 @@ class ClaimTests(unittest.TestCase):
         again = {**CLAIM, "id": "kham-2"}
         self.assertIn("already covers", self.verdicts(again, incidents=[CLAIM], withdrawn=[CLAIM["id"]])[0])
         self.assertIn("already covers", self.verdicts({**again, "company": "寬宏"}, incidents=[CLAIM], withdrawn=[CLAIM["id"]])[0])
-        # A later incident there still goes out.
-        self.assertEqual(self.verdicts(again, incidents=[{**CLAIM, "date": "2026-11-20T00:00:00+08:00"}], withdrawn=[CLAIM["id"]]), [claims.PUBLISHED])
+        # Nor with another day or a scrambled name. The article still says who was hit.
+        for change in [{"date": "2026-11-01T00:00:00+08:00"}, {"company": "售票 寬宏"}, {"company": "寬宏 會員"}]:
+            for owners in [{"withdrawn": [CLAIM["id"]]}, {"final": [CLAIM["id"]]}]:
+                with self.subTest(change, **owners):
+                    self.assertIn("already covers", self.verdicts({**again, **change}, incidents=[CLAIM], **owners)[0])
+
+    def test_a_later_incident_at_the_same_company_goes_out(self):
+        earlier = {**CLAIM, "date": "2026-11-20T00:00:00+08:00"}
+        self.assertEqual(self.verdicts({**CLAIM, "id": "kham-2"}, incidents=[earlier]), [claims.PUBLISHED])
 
     def test_a_change_cannot_empty_or_replace_an_incident(self):
         out = claims.for_phones(CLAIM)
         for change in [{"date": "2026-08-26T00:00:00+08:00"}, {"exposed": ["name"]}]:
             with self.subTest(change):
                 self.assertIn("a change keeps", self.verdicts({**CLAIM, **change, "summary": "會員系統遭入侵。"}, incidents=[out])[0])
-        self.assertIn("a change keeps", self.verdicts(CLAIM, incidents=[{**out, "company": "IKEA"}])[0])
+        for before in [{"company": "IKEA"}, {"organisationID": "cathaybk"}]:
+            self.assertIn("a change keeps", self.verdicts(CLAIM, incidents=[{**out, **before}])[0])
+        denied = {**out, "exposed": [], "deniesLeak": True}
+        self.assertIn("a change keeps", self.verdicts({**CLAIM, "exposed": [], "summary": "會員系統遭入侵。"}, incidents=[denied])[0])
+        self.assertEqual(self.verdicts(CLAIM, incidents=[denied]), [claims.PUBLISHED])
         self.assertEqual(self.verdicts({**CLAIM, "summary": "會員系統遭入侵。"}, incidents=[out]), [claims.PUBLISHED])
 
     def test_the_owner_has_the_last_word(self):
@@ -197,13 +209,11 @@ class ClaimTests(unittest.TestCase):
             (inbox / "proposals/2026-12-23/key.json").symlink_to(secret / "key.json")
             self.assertEqual(claims.open_proposals(inbox, NOW), {"2026-12-23/a.json": "{}"})
 
-    def test_corrects_a_filing_from_the_filing_itself(self):
-        filing = {"公司代號": "6950", "發言日期": "1151217", "發言時間": "60829", "主旨": "說明本公司資安事件", "說明": "寬宏售票之會員姓名遭未經授權存取。"}
-        claim = {**CLAIM, "id": "6950-1151217-60829", "exposed": ["name"], "summary": "部分會員的姓名被人擅自讀取。",
-                 "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1", "proof": ["寬宏售票之會員姓名遭未經授權存取。"]}
-        self.assertEqual(self.verdicts(claim, filings=[filing]), [claims.PUBLISHED])
-        self.assertIn("no such filing", self.verdicts(claim)[0])
-        self.assertIn("belongs to a filing", self.verdicts({**CLAIM, "id": claim["id"]}, filings=[filing])[0])
+    def test_never_takes_the_place_of_a_filing(self):
+        self.assertIn("belongs to a filing", self.verdicts({**CLAIM, "id": "6950-1151217-60829"})[0])
+        # An entry of ours that already corrects one can still change.
+        ours = {**claims.for_phones(CLAIM), "id": "6950-1151217-60829"}
+        self.assertEqual(self.verdicts({**CLAIM, "id": ours["id"], "summary": "會員系統遭入侵。"}, incidents=[ours]), [claims.PUBLISHED])
 
 
 if __name__ == "__main__":

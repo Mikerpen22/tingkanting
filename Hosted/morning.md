@@ -25,7 +25,7 @@ Propose an incident only if all of these are true:
 
 - The data of people in Taiwan can be part of it. That holds for a company in Taiwan, and for a service that people here use directly, such as Booking.com. When a brand's branch or partner abroad was hit, it holds only if the article says that it reached Taiwan. `claims.py` can't check this, so it's up to you.
 - The company, a regulator or the police confirmed it. A hacker's claim, a rumour, or a customer retelling a phone call isn't enough.
-- It isn't in `breaches` yet. If it's there and the news changes it, propose it again under the same `id`, with the same `company` and `date`. `exposed` can grow but never shrink.
+- It isn't in `breaches` yet. If it's there and the news changes it, propose it again under the same `id`, with the same `company`, `organisationID` and `date`. `exposed` can grow but never shrink.
 
 An incident from the past 120 days that `breaches` lacks counts too. Leave out what a listed company told the stock exchange, because that reaches phones on its own. Leave out scams that only borrow a brand's name. If a subsidiary was hit, name the subsidiary, never its parent. If the company denies that data leaked, say so.
 
@@ -73,4 +73,4 @@ Write the time to `checked.json`, on quiet days too: `{"at": "2026-12-24T06:41:0
 
 In `feed.json`, `exchanges` holds the day that we last read each stock exchange. If either is more than 3 days old, phones aren't getting new data.
 
-Send a push notification, in Traditional Chinese and one or two sentences, only if you proposed something, phones aren't getting new data, or you couldn't finish. Name the companies. On a quiet day, send nothing.
+Send a push notification, in Traditional Chinese and one or two sentences, only if you proposed something, `claims.py` refused a real incident, phones aren't getting new data, or you couldn't finish. Name the companies, and say which one was refused and why, so that the owner can add it. On a quiet day, send nothing.

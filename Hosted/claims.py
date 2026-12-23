@@ -18,7 +18,6 @@ import urllib.request
 
 HERE = pathlib.Path(__file__).parent
 FEED = "https://mikerpen22.github.io/tingkanting/data/feed.json"
-FILINGS = "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
 PUBLISHED = "published"
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 # The app shows an incident for 120 days.
@@ -163,11 +162,12 @@ def shape(claim):
         return f"company takes up to {LONGEST_COMPANY} characters and summary up to {LONGEST_SUMMARY}"
 
 
-def unproven(claim, others, now, read):
-    """Why the incident can't go out, or None."""
+def unproven(claim, others, decided, now, read):
+    """Why the incident can't go out, or None. `decided` holds the ids that the owner took back or changed by hand."""
     date = datetime.datetime.fromisoformat(claim["date"])
     quotes = [squeeze(quote) for quote in claim.get("proof", [])]
     said = "。".join(quotes)
+    sentences = re.split("[。!?]", said)
     denied = any(map(denies, re.split("[。;,!?]", said)))
     if date > now or not is_shown(claim, now):
         return "the date is in the future, or too long ago to show"
@@ -179,7 +179,7 @@ def unproven(claim, others, now, read):
         return "organisationID is another organisation"
     if not quotes or min(map(len, quotes)) < SHORTEST_PROOF:
         return f"proof must quote the article, at least {SHORTEST_PROOF} characters each"
-    if not any(is_hit(claim["company"], sentence) for sentence in re.split("[。!?]", said)):
+    if not any(is_hit(claim["company"], sentence) for sentence in sentences):
         return "one sentence in proof must name the company and say what happened to it"
     if missing := set(claim["exposed"]) - leaked(said):
         return f"proof doesn't say that these leaked: {sorted(missing)}"
@@ -187,17 +187,22 @@ def unproven(claim, others, now, read):
         return f"summary says that these leaked, and exposed doesn't: {sorted(missing)}"
     if missing := numbers(claim["summary"]) - numbers(said) - {str(date.year), str(date.month), str(date.day)}:
         return f"these numbers aren't in proof: {sorted(missing)}"
+    if claim["deniesLeak"] and claim["exposed"]:
+        return "either it leaked, or the company denies it"
     if claim["deniesLeak"] and not denied:
         return "proof has no denial"
     if denied and not claim["deniesLeak"] and not claim["exposed"]:
         return "deniesLeak must match what proof says"
     for other in others:
+        same = is_same(other["company"], claim["company"]) or claim["organisationID"] and other["organisationID"] == claim["organisationID"]
         near = abs(date - datetime.datetime.fromisoformat(other["date"])) < SAME_INCIDENT
-        same = claim["organisationID"] and other["organisationID"] == claim["organisationID"]
-        if near and (same or is_same(other["company"], claim["company"])):
-            return f"{other['id']} already covers this company, so change that one, unless we took it back"
+        # A proposal picks its own date and spelling, so the owner's word doesn't depend on them.
+        if same and near or other["id"] in decided and (same or any(is_hit(other["company"], sentence) for sentence in sentences)):
+            return f"{other['id']} already covers this company. Change it only if it's the same incident and we didn't take it back"
+    if not is_newsroom(claim["source"]):
+        return "the source isn't one of the newsrooms"
     try:
-        page = read()
+        page = read(claim["source"])
     except (OSError, ValueError, LookupError, http.client.HTTPException) as error:
         return f"couldn't read the source: {error}"
     if absent := [quote for quote in quotes if not is_whole(quote, page)]:
@@ -209,19 +214,10 @@ def filing_id(row):
     return f"{row['公司代號']}-{row['發言日期']}-{row['發言時間']}"
 
 
-def look_up(claim, filings, read):
-    """The exchange's site can't be read by a machine, so a claim about a filing is checked against the filing we hold."""
-    filed = [squeeze(f"{row['主旨']}。{row.get('說明', '')}") for row in filings if claim["id"] == filing_id(row)]
-    if claim["source"] == FILINGS:
-        if not filed:
-            raise ValueError("no such filing")
-        return filed[0]
-    # It would take the filing's place on phones.
-    if filed:
-        raise ValueError("the id belongs to a filing")
-    if not is_newsroom(claim["source"]):
-        raise ValueError("it isn't one of the newsrooms")
-    return read(claim["source"])
+def keeps(was, claim):
+    """Whether a change only adds. Otherwise it could hide an incident without taking it back."""
+    return (all(was[key] == claim[key] for key in ["company", "date", "organisationID"]) and set(was["exposed"]) <= set(claim["exposed"])
+            and (claim["exposed"] or claim["deniesLeak"] or not was["deniesLeak"]))
 
 
 def review(proposals, state, now, read=article):
@@ -249,14 +245,17 @@ def review(proposals, state, now, read=article):
                 wrong = "we took this one back"
             elif claim["id"] in state["final"]:
                 wrong = "the owner changed this one by hand"
-            elif was and ((was["company"], was["date"]) != (claim["company"], claim["date"]) or not set(was["exposed"]) <= set(claim["exposed"])):
-                wrong = "a change keeps the company, the day and everything that leaked"
+            elif was and not keeps(was, claim):
+                wrong = "a change keeps the company, the day, everything that leaked, and the denial if nothing did"
+            # Phones would show it in place of the filing.
+            elif not was and re.search(r"-\d{7}-\d{1,6}$", claim["id"]):
+                wrong = "the id belongs to a filing"
             elif len(today) >= MOST_A_DAY:
                 wrong = f"only {MOST_A_DAY} go out for one day"
             elif time.monotonic() > stop:
                 wrong = "no time left to read the source"
             else:
-                wrong = unproven(claim, others, now, lambda: look_up(claim, state["filings"], read))
+                wrong = unproven(claim, others, {*state["withdrawn"], *state["final"]}, now, read)
             if not wrong:
                 out[claim["id"]] = accepted[claim["id"]] = for_phones(claim)
                 done.add(name)
