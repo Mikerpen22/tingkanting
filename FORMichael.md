@@ -50,9 +50,10 @@ Think of a clinic. Patients arrive by different doors, one doctor makes the diag
 ```
 
 1. **The text is cleaned.** Scammers write 「飆 股」 or 「加-賴」 to dodge filters. `NormalizedText` undoes that, and remembers where every character came from so the highlight lands on the original words.
-2. **Signs are collected.** A `Sign` is one warning sign, such as "asks for a verification code". There are 31. Phrase rules and link checks raise them.
+2. **Signs are collected.** A `Sign` is one warning sign, such as "asks for a verification code". There are 32. Phrase rules and link checks raise them.
 3. **Signs add up.** Each is worth 1, 2 or 4. Four points means red and two means amber. Some signs are worth four alone, because no honest bank ever does them.
-4. **The person gets one next step**, not a report.
+4. **If no rule spoke up, the wording gets a hearing.** `Wording` is a very small model that has seen which short runs of characters turn up in real scams. When a message reads like one, it says 「先不要照做」 and asks what the sender wanted. It can be wrong, so alone it can never turn anything red or hide a text.
+5. **The person gets one next step**, not a report.
 
 The call checklist raises the same `Sign`s as the text rules. A person who taps 「叫我不要告訴家人」 and a message containing those words therefore reach the same verdict. That's the most useful decision in the codebase: one list of signs, two ways in.
 
@@ -63,12 +64,12 @@ It refreshes when the app opens, and iOS also runs it in the background a few ti
 | What | Where from | How fresh |
 | :--- | :--- | :--- |
 | Cases and losses | The police 165 dashboard, read directly by the phone | Every four hours until yesterday's figures arrive, then not again that day |
-| Real stories | The same dashboard | Once a week. They're 50 KB, and the police write a few a month |
+| Real stories | The same dashboard | Every 14 days. They're 50 KB, and the police write a few a month |
 | Company breaches | The stock exchanges' filings, through our copy. Directly if our copy is behind | At every refresh |
 | 135,407 blocked scam sites | Two police lists on data.gov.tw, through our copy | When the list changes, about once a month |
 | Breaches in the news, and ones we took back | Our copy | At every refresh |
 
-"Our copy" is two files: a feed of 26 KB, less than half of that on the way, and a 1 MB list of scam sites. `Hosted/` holds the job that makes them from our database. It exists for three reasons:
+"Our copy" is two files: a feed of 24 KB, less than half of that on the way, and a 1 MB list of scam sites. `Hosted/` holds the job that makes them from our database. It exists for three reasons:
 
 - **The exchanges only publish the latest day.** A phone that stays in a drawer for a week would miss a breach. The copy remembers 90 days.
 - **The police lists are 15 MB.** The copy boils them down to 1 MB.
@@ -144,7 +145,7 @@ Measured on a Mac and a simulator in the Release build, except the app size, whi
 
 | What | Result |
 | :--- | :--- |
-| Checking a message | About 0.7 ms for a typical one, and 2.5 ms for the slowest in a hundred |
+| Checking a message | About 0.6 ms for a typical one, and 2.6 ms for the slowest in a hundred |
 | Checking 39,000 characters, a very long LINE chat | About 0.2 seconds |
 | The SMS filter, on a text without a link | About 0.9 ms and 0.6 MB. It was 4.4 ms and 2.3 MB |
 | The app's own work at launch | About 18 ms |
@@ -175,7 +176,8 @@ The detector was already fast on ordinary messages, so at first we left it alone
 ## What it's built with, and why
 
 - **SwiftUI on iOS 26, no third-party packages.** Apple's own frameworks cover text recognition, speech, widgets and SMS filtering. For an app that handles people's private messages, fewer strangers' code is a feature.
-- **Rules, not an AI model.** We tested Apple's on-device model first. It caught 40 of 120 scams and refused to answer 30 times. Rules caught more, run instantly on any phone, work offline, and can say *why*. "Because it asked for your code" teaches something. "The model said so" doesn't.
+- **Rules first, then a very small model.** Rules run instantly on any phone, work offline, and can say *why*. "Because it asked for your code" teaches something. "The model said so" doesn't. But a rule only knows the stories we've read, so behind the rules sits `Wording`: about 14,000 weights in a 70 KB file, learned from real messages. It costs 0.03 ms.
+- **No language model, and no vote.** Adding a language model as a second judge was a fair idea, so we tested it, on real messages from pages it hadn't seen. Apple's on-device model, alone, is right about which of two messages is the scam 72% of the time. The word model is right 88% of the time. Letting them vote was no better than the word model alone, and it would take 0.8 seconds and a newer iPhone. Apple's sentence model did no better. A bandit, which learns from being told when it was wrong, has nobody to tell it: what people check never leaves their phone, and that's a promise worth more than the points.
 - **XcodeGen.** The project file is generated from 113 readable lines of `project.yml`.
 - **The hand is drawn in code, not a video or an image.** `PalmShape` is five fingers, a palm and a bubble tail with a few numbers to pose them. The same code draws the app, the widget and all six app icons, so they can't drift apart.
 
@@ -210,6 +212,12 @@ All six sets were written by another AI model from published scam wording. None 
 ## Lessons learned
 
 **Your own test set flatters you.** Every time we wrote rules against a set, the score went to nearly 100%. Every time a fresh set arrived, it dropped. The number that matters is the first look at messages nobody tuned for. After that look the set is spent, like an exam paper that has leaked.
+
+**The exam was written by the same kind of student.** Six fresh sets said the app caught 75 to 88% of scams. All six were written by an AI, from descriptions of scams. Then we collected messages that people in Taiwan really received, and the same app caught 41%. It also called real notices from banks a scam. Our examples weren't too easy on purpose. They just had the shape of the rules, because both came from the same reading. Nothing you write yourself can tell you what you don't know.
+
+**The bias was in the honest half.** The word model first looked wonderful: 95% of scams at the price of a caution on one honest message in five. But most of the honest messages were notices from companies, and most of the scams were chats, so it had partly learned that chatting is suspicious. We collected ordinary chats, and the 95% became 76%. When a model does surprisingly well, ask what else differs between the two piles.
+
+**A test that fails can be the best teacher.** 「媽我今天加班，晚餐不用等我」 got a caution. The tempting fix was to change the example. Instead we wrote 195 everyday messages and taught it those. It now cautions about 2% of everyday messages it hasn't seen, instead of 27%, and it catches just as many scams.
 
 **Get someone else to attack it.** Three independent reviews each found real problems after everything looked finished: seven in the second and nine in the third. The best ones:
 - 「請勿」 excused a whole sentence, because banks write 「請勿提供驗證碼」. Scammers write 「請勿聲張，將存款匯入監管帳戶」. Now it excuses only its own clause.
@@ -295,6 +303,8 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 **Passing for the wrong reason is failing.** The first tests of the claim checker were all green, because every bad example was refused. When we looked, several were refused by some other rule than the one being tested. Now each test names the exact reason it expects.
 
 **Hire someone to break it.** We asked a different AI model, Neon, to attack the app and then the claim checker. It never doubted what we were proud of. It asked what we hadn't. A search page repeats whatever is in its address, so a made-up sentence about a bank could be "found" on a real newspaper's site. 「台灣 國泰世華銀行」 counted as named in any article with the word 台灣. One proposal with the wrong shape stopped every update for three days. All ten of our own tests had passed. Your tests check what you thought of. Someone else's attack checks the rest.
+
+**What you tidy away may be the evidence.** Scammers hide marks inside words, so we strip every mark before reading. Neon put a dot under the n in 「fubon.com」. We stripped it and saw the real bank, while a browser would have gone to a stranger's site. For a moment the app would have vouched for a thief. A cleaned copy is fine for reading. For deciding who someone is, look at what they actually wrote.
 
 **Fix the class, not the case.** The easy answer to the search page was a list of search addresses to refuse. The better one was a single rule: an address may hold only plain letters. A page can't repeat a Chinese sentence that its address can't carry. Each time a fix starts to look like a list of bad examples, look for the property they share.
 
