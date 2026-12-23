@@ -99,16 +99,33 @@ struct RiskTests {
         #expect(try filing("公告本公司遭受網路攻擊", detail)?.exposed == exposed)
     }
 
-    @Test(arguments: ["身分證字號誤載於公開檔案，此外並無其他個資外洩", "現階段尚無直接證據顯示客戶資料已外洩", "部分客戶資料外洩，其餘客戶資料未外洩"])
+    @Test(arguments: ["會員個資外洩，本公司已以手機簡訊通知受影響會員", "本公司手機APP後台系統遭未經授權存取", "可能涉及之資料未包含客戶姓名、電話", "已針對可能涉及之資料範圍進行調查，正比對是否包含客戶姓名、電話", "因員工筆電、手機及隨身碟遭竊，致客戶資料外洩", "會員個資外洩，已透過手機、電子郵件發送通知"])
+    func namingAKindOfDataIsNotLeakingIt(_ detail: String) throws {
+        #expect(try filing("公告本公司遭受網路攻擊", detail)?.exposed == [])
+    }
+
+    @Test(arguments: ["身分證字號誤載於公開檔案，此外並無其他個資外洩", "現階段尚無直接證據顯示客戶資料已外洩", "部分客戶資料外洩，其餘客戶資料未外洩", "初步尚未發現會員個資或核心機密檔案外洩之情事，惟仍持續進行全面性資安鑑識", "並未發現個資外洩或營運受重大影響之跡象", "目前未發現會員個資外洩情事", "會員個資未發現外洩", "尚無具體事證顯示相關個人資料已遭外洩不當利用", "目前沒有發現客戶資料外洩"])
     func halfADenialIsNotADenial(_ detail: String) throws {
         #expect(try filing("公告本公司發生個資事件", detail)?.deniesLeak == false)
     }
 
-    @Test func aPlainDenialIsOne() throws {
-        #expect(try filing("公告本公司遭受網路攻擊", "經查並無個資或其他重要資料外洩之情事")?.deniesLeak == true)
+    @Test(arguments: ["經查並無個資或其他重要資料外洩之情事", "經全面清查並無個資外洩且無後續攻擊跡象", "本事件並無客戶資料外洩且尚未對本公司財務造成重大影響"])
+    func aPlainDenialIsOne(_ detail: String) throws {
+        #expect(try filing("公告本公司遭受網路攻擊", detail)?.deniesLeak == true)
     }
 
-    @Test(arguments: ["代子公司台新銀行公告資訊安全長異動", "公告本公司通過資安認證", "澄清媒體報導本公司遭駭客攻擊", "公告本公司訂定資通安全事件通報及應變辦法", "公告本公司董事會通過投保資安事件保險"])
+    /// Real titles from November and December 2026.
+    @Test(arguments: ["公告本公司發生會員資料外洩事件", "公告本公司部分資訊系統遭受網路入侵事件", "有關集團部分資訊系統遭受攻擊之說明", "公告本公司會員資料遭未經授權存取"])
+    func incidentsAreFoundHoweverTheTitleSaysIt(_ subject: String) throws {
+        #expect(try filing(subject) != nil)
+    }
+
+    @Test(arguments: ["可能涉及的資料為車主姓名、手機、車牌號碼，約3,117筆，不含地址及付款資訊", "可能涉及之個人資料包含姓名、電話", "會員姓名、手機遭外洩"])
+    func dataThatMayBeInvolvedCounts(_ detail: String) throws {
+        #expect(try filing("說明本公司線上活動平台委外服務廠商資安事件", detail)?.exposed == [.name, .phone])
+    }
+
+    @Test(arguments: ["代子公司台新銀行公告資訊安全長異動", "公告本公司通過資安認證", "澄清媒體報導本公司遭駭客攻擊", "公告本公司訂定資通安全事件通報及應變辦法", "公告本公司董事會通過投保資安事件保險", "公告本公司會員資料同步異常致點數顯示錯誤說明", "公告本公司部分資訊系統遭雷擊致營運短暫中斷", "代子公司台新銀行公告資訊系統遭金管會裁罰", "說明本公司會員資料並未外洩", "公告本公司購置資訊系統入侵偵測設備"])
     func ordinarySecurityNewsIsNotABreach(_ subject: String) throws {
         #expect(try filing(subject) == nil)
     }

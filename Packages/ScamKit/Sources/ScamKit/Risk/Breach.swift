@@ -22,7 +22,7 @@ public enum Exposure: String, CaseIterable, Codable, Sendable {
     var keywords: [String] {
         switch self {
         case .name: ["姓名"]
-        case .phone: ["電話", "手機號碼", "聯絡方式"]
+        case .phone: ["電話", "手機號碼", "手機門號", "聯絡方式"]
         case .address: ["地址", "住址"]
         case .email: ["電子郵件", "email", "e-mail", "信箱"]
         case .nationalID: ["身分證", "身份證"]

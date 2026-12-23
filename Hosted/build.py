@@ -31,7 +31,7 @@ LONGEST_SILENCE = datetime.timedelta(hours=30)
 # The exchange makes one file a day, and turns away about one of GitHub's machines in 16. The next run gets another machine.
 LONGEST_WITHOUT_FILE = datetime.timedelta(days=2)
 # Wider than the app's own rule, which makes the final call.
-SECURITY = re.compile("駭客|攻擊|勒索|資安|資通安全|資訊安全|個資|個人資料|客戶資料|外洩")
+SECURITY = re.compile("駭客|攻擊|勒索|資安|資通安全|資訊安全|個資|個人資料|客戶資料|會員資料|外洩|入侵")
 # Hosting, mail, social and link-shortening services that many honest sites share. Listing one would flag all of them.
 SHARED = {"netlify.app", "vercel.app", "github.io", "web.app", "firebaseapp.com", "pages.dev", "workers.dev", "herokuapp.com",
           "onrender.com", "google.com", "sites.google.com", "drive.google.com", "docs.google.com", "forms.gle", "goo.gl", "gmail.com",

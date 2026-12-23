@@ -33,6 +33,7 @@ public struct DisclosureParser: Sendable {
             .joined().map { $0.replacing(Self.contacted, with: "") }
             .filter { !$0.contains(Self.negation) && !$0.contains(Self.staffOnly) && !$0.contains(/重設|更換|變更|提醒/) }.joined(separator: " ")
             .replacing(/(?:郵件|郵箱|信箱|(?i:e-?mail))地址/, with: "信箱")
+            .replacing(/姓名\S{0,20}手機(?!簡訊|(?i:app))/) { $0.output + "號碼" }
         let exposed = Exposure.allCases.filter { $0.keywords.contains { leaked.localizedCaseInsensitiveContains($0) } }
         return Breach(
             id: "\(code)-\(row["發言日期"]!)-\(row["發言時間"] ?? "")",
@@ -61,18 +62,18 @@ public struct DisclosureParser: Sendable {
     private nonisolated(unsafe) static let marketMark = /\*?(?:-(?:KY|DR|創))?$/
     /// Something happened. New security officers and certificates get filed with the same words.
     private nonisolated(unsafe) static let incident =
-        /駭客|網路攻擊|勒索|(?:資安|資通安全|資訊安全|個資|個人資料|客戶資料).{0,12}(?:事件|事故|外洩|洩漏|攻擊|入侵|異常|遭)/
+        /駭客|網路攻擊|勒索|資訊系統[^未無]{0,12}遭[^未無]{0,10}(?:攻擊|入侵)|會員資料[^未無]{0,12}(?:外洩|洩漏|外流|竊|攻擊|入侵|遭未經)|(?:資安|資通安全|資訊安全|個資|個人資料|客戶資料).{0,12}(?:事件|事故|外洩|洩漏|攻擊|入侵|異常|遭)/
     private nonisolated(unsafe) static let noIncident = /澄清|並非事實|不實|媒體報導|辦法|投保|認證|演練/
-    private nonisolated(unsafe) static let leak = /外洩|洩漏|外流|竊|存取|擷取|未經授權/
+    private nonisolated(unsafe) static let leak = /外洩|洩漏|外流|竊|存取|擷取|未經授權|涉及[的之]?(?:個人|客戶|會員)?資料(?:為|包含|包括)/
     private nonisolated(unsafe) static let negation = /無|未涉及|未有|未外洩|未發現|未影響|未波及|未受|並未|不含|不包含|不影響/
     /// Employees' details are no use to someone calling a customer.
     private nonisolated(unsafe) static let staffOnly = /^(?!.*(?:客戶|會員|消費者|顧客|用戶|使用者|旅客|玩家|保戶)).*員工(?:之|的)?(?:姓名|資訊|資料|個資|個人資料)/
     /// How the company or the scammer reached people. It says nothing about what leaked.
     private nonisolated(unsafe) static let contacted =
-        /(?:官網|簡訊|電話|電子郵件|(?i:e-?mail|line|會員app)|[、及或與和])+(?:等|相關|方式|管道|主動|個別|進行)*(?:通知|聯繫|告知|發布|提醒|宣導|反詐騙|防詐騙)/
+        /(?:官網|手機|簡訊|電話|電子郵件|(?i:e-?mail|line|會員app)|[、及或與和])+(?:等|相關|方式|管道|主動|個別|進行|發送)*(?:通知|聯繫|告知|發布|提醒|宣導|反詐騙|防詐騙)/
     private nonisolated(unsafe) static let denial =
-        /(?:無|未發現|未有|未涉及|未造成|沒有).{0,20}(?:個資|個人資料|客戶資料|會員資料).{0,12}(?:外洩|洩漏|外流|遭竊)|(?:個資|個人資料|客戶資料|會員資料).{0,6}(?:未|無|沒有).{0,4}(?:外洩|洩漏|外流|遭竊)/
-    private nonisolated(unsafe) static let halfDenial = /排除|確認|可能|調查|證據|跡證|(?:其他|其餘).{0,4}(?:個資|個人資料|客戶資料|會員資料)/
+        /(?:無|未有|未涉及|未造成|沒有).{0,20}(?:個資|個人資料|客戶資料|會員資料).{0,12}(?:外洩|洩漏|外流|遭竊)|(?:個資|個人資料|客戶資料|會員資料).{0,6}(?:未|無|沒有).{0,4}(?:外洩|洩漏|外流|遭竊)/
+    private nonisolated(unsafe) static let halfDenial = /排除|確認|可能|調查|證據|跡證|[未無有]發現|(?:跡象|事證)顯示|(?:其他|其餘).{0,4}(?:個資|個人資料|客戶資料|會員資料)/
 
     /// Disclosures are hard-wrapped with full-width padding in the middle of words.
     private static func unwrapped(_ text: String) -> String { text.filter { !$0.isWhitespace } }
