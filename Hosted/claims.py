@@ -7,7 +7,6 @@ word. The inbox is the tingkanting-incidents repository: proposals/<day>/<id>.js
 import datetime
 import html
 import json
-import math
 import pathlib
 import re
 import sys
@@ -17,7 +16,7 @@ import urllib.request
 
 HERE = pathlib.Path(__file__).parent
 FEED = "https://mikerpen22.github.io/tingkanting/data/feed.json"
-FILINGS = "mops.twse.com.tw"
+FILINGS = "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
 PUBLISHED = "published"
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 # The app shows an incident for 120 days.
@@ -25,8 +24,8 @@ KEEP = datetime.timedelta(days=120)
 SAME_INCIDENT = datetime.timedelta(days=30)
 # A source that was down gets another try for this long.
 OPEN_FOR = datetime.timedelta(days=3)
-# A busy day has about four. More at once means that something is wrong.
-MOST_NEW = 10
+# A busy day has about four. More means that something is wrong. A flood would also keep the job from finishing.
+MOST_A_DAY, MOST_OPEN, LARGEST_PROPOSAL = 10, 20, 16_000
 LONGEST_COMPANY, LONGEST_SUMMARY, SHORTEST_PROOF, LARGEST_PAGE = 20, 60, 12, 4_000_000
 # What the app needs. It drops the whole feed over one bad entry, and with it every correction.
 FIELDS = {"id", "company", "organisationID", "date", "summary", "exposed", "deniesLeak", "source"}
@@ -36,45 +35,70 @@ EXPOSURES = {
     "nationalID": "身分證|身份證", "card": "信用卡|卡號", "password": "密碼", "order": "訂單|訂購|交易|購買|消費紀錄",
     "photo": "照片|大頭照",
 }
-HAPPENED = re.compile("外洩|外流|洩漏|洩露|遭駭|被駭|駭客|入侵|竊取|未經授權|未授權|勒索|攻擊|擅自|不法|盜")
-# In a clause with one of these, the data named is what did not leak.
-RULED_OUT = re.compile("(?<!有)無(?!印)|未(?!經|授)|沒有|不含|不包|不涉|不影響|並非")
-DENIAL = re.compile("(未|無|沒有|並非)[^。;]{0,14}(外洩|外流|洩漏|洩露|個資|個人資料)")
-# Newsrooms run these too, but readers and columnists write them.
-OPEN_TO_ANYONE = re.compile(r"^(blog|city|forum|talk)\.")
-LINK_OR_NUMBER = re.compile(r"://|www\.|\d[\d-]{6,}")
+HAPPENED = re.compile("外洩|外流|洩漏|洩露|流出|駭|入侵|侵入|攻擊|勒索|竊取|偷|未經授權|未授權|擅自|盜[取走]|[不非違][當法](取得|存取)")
+# A clause with one of these tells what did not leak, or warns, or says what the company did about it.
+NOT_A_REPORT = re.compile("(?<!有)無(?![印法從])|未(?![經授知能])|沒有|並非|不[含包涉會致]|不影響"
+                          "|假冒|冒用|冒名|佯稱|勿|提醒|呼籲|防止|防範|避免|預防|演練|模擬|通知|重設|變更|更改")
+DENIAL = re.compile("(未(?![經授知能]|排除|確認)|無(?![法從])|沒有|並非).{0,14}(外洩|外流|洩漏|洩露|個資|個人資料)")
+# A denial that covers only these leaves the rest open.
+MONEY = "財務|付款|支付|金融"
+ASKS = re.compile(r"(?<![申邀])請|匯款|轉帳|點[選擊]|加入|撥打|掃描|://|www\.|\d[\d-]{6,}")
+# 22萬, 1200, 百萬筆.
+NUMBER = re.compile(r"\d+(?:\.\d+)?[十百千萬億]*|[一二兩三四五六七八九]?[十百千萬億]+(?=[多餘]?[名人筆位元個件戶])")
+# Where a paragraph or a headline ends.
+BLOCK = r"(?i)</?(p|br|div|li|ul|ol|h[1-6]|t[dhr]|table|section|article|header|main|figure|figcaption|blockquote)\b[^>]*>"
 
 
 def plain(page):
-    """What a reader sees, without spaces, so that line breaks and tags can't hide a match."""
-    page = re.sub(r"(?is)<(script|style|noscript|template)\b.*?</\1\s*>|<!--.*?-->", "", page)
-    return squeeze(html.unescape(re.sub(r"(?s)<[^>]+>", "", page)))
+    """What a reader sees, without spaces. A zero marks the end of each paragraph, so a quote can't run into the next story."""
+    page = re.sub(r"(?is)<(script|style|noscript|template|nav|aside|footer)\b.*?</\1\s*>|<!--.*?-->", "\0", page)
+    return squeeze(html.unescape(re.sub(r"(?s)<[^>]+>", "", re.sub(BLOCK, "\0", page))))
 
 
 def squeeze(text):
-    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", text)).casefold()
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", text)).casefold().replace("臺", "台")
 
 
 def is_newsroom(url):
-    parts = urllib.parse.urlsplit(url)
-    host = parts.netloc.lower()
-    known = any(host == room or host.endswith("." + room) for room in json.loads((HERE / "newsrooms.json").read_text()))
-    return parts.scheme == "https" and known and not OPEN_TO_ANYONE.search(host)
+    """Only plain characters, because a search page repeats what its address says, and then any quote would be on it."""
+    is_plain = re.fullmatch(r"https://[\w./?=&-]+", url, re.ASCII)
+    return bool(is_plain) and urllib.parse.urlsplit(url).netloc in json.loads((HERE / "newsrooms.json").read_text())
 
 
 def article(url):
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "zh-TW"})
-    with urllib.request.urlopen(request, timeout=30) as response:
+    with urllib.request.urlopen(request, timeout=15) as response:
         if not is_newsroom(response.geturl()):
             raise ValueError("it leads somewhere else")
         return plain(response.read(LARGEST_PAGE).decode(response.headers.get_content_charset() or "utf-8", "replace"))
 
 
-def is_named(name, text):
-    """Articles shorten names, so most of the first word is enough: 國泰世華 for 國泰世華銀行."""
-    word = squeeze(re.split(r"[\s、（(]", name.strip())[0])
-    size = max(2, math.ceil(len(word) * 0.6))
-    return any(word[start:start + size] in text for start in range(len(word) - size + 1))
+def reports(text):
+    return [clause for clause in re.split("[。;,!?]", text) if not NOT_A_REPORT.search(clause)]
+
+
+def words(company):
+    """Without a separate 台灣, which articles leave out: IKEA for IKEA 台灣."""
+    return [word for word in map(squeeze, re.split(r"[\s、]", company)) if word not in ("", "台灣")]
+
+
+def names(claim):
+    """What an article may call it, each as the words it must hold. Empty if organisationID is another organisation."""
+    if not claim["organisationID"]:
+        return [words(claim["company"])] if words(claim["company"]) else []
+    directory = json.loads((HERE.parent / "Packages/ScamKit/Sources/ScamKit/Resources/directory.json").read_text())
+    known = [squeeze(name) for entry in directory if entry["id"] == claim["organisationID"] for name in [entry["name"], *entry["aliases"]]]
+    return [[name] for name in known] if "".join(words(claim["company"])) in known else []
+
+
+def is_named(claim, sentence):
+    """A parent often speaks for the company that was hit, so after 子公司 only what follows counts. LINE isn't in online."""
+    told = re.split("子公司|旗下", sentence, maxsplit=1)[-1]
+    return any(all(re.search(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])", told) for word in name) for name in names(claim))
+
+
+def denies(clause):
+    return bool(DENIAL.search(clause)) and not re.search("|".join([MONEY, *EXPOSURES.values()]), clause)
 
 
 def for_phones(claim):
@@ -86,19 +110,21 @@ def is_shown(breach, now):
 
 
 def numbers(text):
-    return set(re.findall(r"\d+(?:\.\d+)?", squeeze(text).replace(",", "")))
+    return set(NUMBER.findall(re.sub(r"(?<=\d),(?=\d)", "", squeeze(text))))
 
 
 def shape(claim):
     """Why the app could not read it, or None. Raises ValueError for a day that doesn't exist."""
     if not isinstance(claim, dict) or claim.keys() - {"proof"} != FIELDS:
         return "the fields aren't the ones the app reads"
-    texts = [claim[key] for key in ["id", "company", "date", "summary", "source"]] + (proof := claim.get("proof", []))
-    if not isinstance(proof, list) or not all(isinstance(text, str) and text.isprintable() for text in texts):
+    if not isinstance(claim.get("proof", []), list) or not isinstance(claim["exposed"], list):
+        return "proof and exposed are lists"
+    texts = [claim[key] for key in ["id", "company", "date", "summary", "source"]] + claim["exposed"] + claim.get("proof", [])
+    if not all(isinstance(text, str) and text.isprintable() for text in texts):
         return "every text must be plain text"
     if not re.fullmatch(r"[A-Za-z0-9-]{3,60}", claim["id"]):
         return "the id takes letters, digits and hyphens"
-    if not isinstance(claim["exposed"], list) or not set(claim["exposed"]) <= EXPOSURES.keys():
+    if not set(claim["exposed"]) <= EXPOSURES.keys():
         return f"exposed may only hold {sorted(EXPOSURES)}"
     if type(claim["deniesLeak"]) is not bool or not isinstance(claim["organisationID"], str | None):
         return "deniesLeak is true or false, and organisationID is a text or null"
@@ -114,28 +140,31 @@ def unproven(claim, others, now, read):
     date = datetime.datetime.fromisoformat(claim["date"])
     quotes = [squeeze(quote) for quote in claim.get("proof", [])]
     said = "。".join(quotes)
-    clauses = [clause for clause in re.split("[。;,!?]", said) if not RULED_OUT.search(clause)]
+    denied = any(map(denies, re.split("[。;,!?]", said)))
     if date > now or not is_shown(claim, now):
         return "the date is in the future, or too long ago to show"
-    if LINK_OR_NUMBER.search(squeeze(claim["company"] + claim["summary"])):
-        return "company and summary can't hold a link or a phone number"
+    if ASKS.search(squeeze(claim["company"] + "。" + claim["summary"])):
+        return "company and summary only report: no links, no phone numbers, nothing to do"
+    if not names(claim):
+        return "company isn't a name, or organisationID is another organisation"
     if not quotes or min(map(len, quotes)) < SHORTEST_PROOF:
         return f"proof must quote the article, at least {SHORTEST_PROOF} characters each"
-    if not HAPPENED.search(said) or not is_named(claim["company"], said):
-        return "proof must name the company and say what happened"
-    if missing := [kind for kind in claim["exposed"] if not any(re.search(EXPOSURES[kind], clause) for clause in clauses)]:
+    if not any(is_named(claim, sentence) and HAPPENED.search("。".join(reports(sentence))) for sentence in re.split("[。!?]", said)):
+        return "one sentence in proof must name the company and say what happened to it"
+    if missing := [kind for kind in claim["exposed"] if not any(re.search(EXPOSURES[kind], clause) for clause in reports(said))]:
         return f"proof doesn't say that these leaked: {missing}"
+    told = [kind for kind in EXPOSURES if any(re.search(EXPOSURES[kind], clause) for clause in reports(squeeze(claim["summary"])))]
+    if missing := set(told) - set(claim["exposed"]):
+        return f"summary says that these leaked, and exposed doesn't: {sorted(missing)}"
     if missing := numbers(claim["summary"]) - numbers(said) - {str(date.year), str(date.month), str(date.day)}:
         return f"these numbers aren't in proof: {sorted(missing)}"
-    if claim["deniesLeak"] != bool(DENIAL.search(said)) and not claim["exposed"]:
-        return "deniesLeak must match what proof says"
-    if claim["deniesLeak"] and not DENIAL.search(said):
+    if claim["deniesLeak"] and not denied:
         return "proof has no denial"
-    if claim["organisationID"] and not belongs(claim):
-        return "organisationID is another organisation"
+    if denied and not claim["deniesLeak"] and not claim["exposed"]:
+        return "deniesLeak must match what proof says"
     for other in others:
         near = abs(date - datetime.datetime.fromisoformat(other["date"])) < SAME_INCIDENT
-        if near and squeeze(other["company"]) == squeeze(claim["company"]):
+        if near and words(other["company"]) == words(claim["company"]):
             return f"{other['id']} is already about this company, so change that one"
     try:
         page = read()
@@ -145,12 +174,6 @@ def unproven(claim, others, now, read):
         return f"the source doesn't say: {absent[0][:40]}"
 
 
-def belongs(claim):
-    directory = json.loads((HERE.parent / "Packages/ScamKit/Sources/ScamKit/Resources/directory.json").read_text())
-    found = [entry for entry in directory if entry["id"] == claim["organisationID"]]
-    return any(squeeze(name) in squeeze(claim["company"]) for entry in found for name in [entry["name"], *entry["aliases"]])
-
-
 def filing_id(row):
     """The id the app gives the same filing."""
     return f"{row['公司代號']}-{row['發言日期']}-{row['發言時間']}"
@@ -158,7 +181,7 @@ def filing_id(row):
 
 def look_up(claim, filings, read):
     """The exchange's site can't be read by a machine, so a claim about a filing is checked against the filing we hold."""
-    if urllib.parse.urlsplit(claim["source"]).netloc == FILINGS:
+    if claim["source"] == FILINGS:
         for row in filings:
             if claim["id"] == filing_id(row):
                 return squeeze(f"{row['主旨']}。{row.get('說明', '')}")
@@ -171,40 +194,50 @@ def look_up(claim, filings, read):
 def review(proposals, state, now, read=article):
     """What to publish and why the rest waits. `proposals` holds the text of each file, `state` what's in the database."""
     out = {breach["id"]: breach for breach in state["incidents"]}
-    accepted, verdicts = {}, {}
-    for name, text in proposals.items():
+    done = {name for name, text in proposals.items() if state["proposals"].get(name) == {"content": text, "verdict": PUBLISHED}}
+    accepted, verdicts, newer = {}, {}, set()
+    # The latest first, so an older one with the same id can't undo it.
+    for name, text in sorted(proposals.items(), reverse=True):
         try:
             claim = json.loads(text)
             wrong = shape(claim)
-        except ValueError as error:
+        except (ValueError, RecursionError) as error:
             wrong = f"unreadable: {error}"
-        if not wrong and for_phones(claim) != out.get(claim["id"]):
-            others = [breach for breach in out.values() if breach["id"] != claim["id"]]
+        if not wrong and claim["id"] in newer:
+            continue
+        if not wrong:
+            newer.add(claim["id"])
+        if not wrong and name not in done and for_phones(claim) != out.get(claim["id"]):
+            others = [breach for breach in out.values() if breach["id"] != claim["id"] and breach["id"] not in state["withdrawn"]]
+            today = [other for other in done if other.split("/")[0] == name.split("/")[0]]
             if claim["id"] in state["withdrawn"]:
                 wrong = "we took this one back"
-            elif len(accepted) == MOST_NEW:
-                wrong = f"only {MOST_NEW} go out at a time"
+            elif claim["id"] in state["final"]:
+                wrong = "the owner changed this one by hand"
+            elif len(today) >= MOST_A_DAY:
+                wrong = f"only {MOST_A_DAY} go out for one day"
             else:
                 wrong = unproven(claim, others, now, lambda: look_up(claim, state["filings"], read))
             if not wrong:
                 out[claim["id"]] = accepted[claim["id"]] = for_phones(claim)
+                done.add(name)
         verdicts[name] = wrong or PUBLISHED
     return list(accepted.values()), verdicts
 
 
 def open_proposals(inbox, now):
-    """The text of every proposal from the last few days, by its path."""
+    """The text of the latest proposals, by path. A larger one is cut, and then it's unreadable."""
     days = {f"{now - datetime.timedelta(days=ago):%Y-%m-%d}" for ago in range(OPEN_FOR.days)}
     # A link could lead out of the inbox, to a file that holds a key.
-    files = [path for path in sorted((inbox / "proposals").glob("*/*.json")) if path.parent.name in days and not path.is_symlink()]
-    return {f"{path.parent.name}/{path.name}": path.read_text(encoding="utf-8", errors="replace") for path in files}
+    files = [path for path in sorted(inbox.resolve().glob("proposals/*/*.json")) if path.parent.name in days and path.is_file() and path.resolve() == path]
+    return {f"{path.parent.name}/{path.name}": path.read_bytes()[:LARGEST_PROPOSAL].decode("utf-8", "replace") for path in files[-MOST_OPEN:]}
 
 
 def main(inbox):
     with urllib.request.urlopen(urllib.request.Request(FEED, headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as response:
         feed = json.load(response)
     now = datetime.datetime.now(TAIPEI)
-    _, verdicts = review(open_proposals(inbox, now), {**feed, "incidents": feed["breaches"]}, now)
+    _, verdicts = review(open_proposals(inbox, now), {**feed, "incidents": feed["breaches"], "proposals": {}, "final": []}, now)
     print("\n".join(f"{name}: {verdict}" for name, verdict in verdicts.items()) or "No proposals")
     sys.exit(any(verdict != PUBLISHED for verdict in verdicts.values()))
 

@@ -140,7 +140,8 @@ def main(out, inbox):
     proposals = claims.open_proposals(inbox, now)
     accepted, verdicts = claims.review(proposals, known, now)
     # Said once. The same verdict again is no news.
-    failures += [f"{file}: {verdict}" for file, verdict in verdicts.items() if verdict not in (claims.PUBLISHED, known["verdicts"].get(file))]
+    failures += [f"{file}: {verdict}" for file, verdict in verdicts.items()
+                 if verdict not in (claims.PUBLISHED, known["proposals"].get(file, {}).get("verdict"))]
     known = database({
         "incidents": accepted,
         "filings": [filing for found, _ in markets.values() for filing in found],

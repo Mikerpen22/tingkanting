@@ -50,14 +50,14 @@ One file each, `proposals/<today, as 2026-12-24>/<id>.json`:
 | Field | What goes in it |
 | --- | --- |
 | `id` | Letters, digits and hyphens: the company in English, then the day |
-| `company` | The name people know, up to 20 characters |
+| `company` | The name people know, up to 20 characters. Each word of it must be in the article's sentence, except 台灣 |
 | `organisationID` | Its `id` in `directory.json` if it's there, otherwise `null` |
 | `date` | The day it became known |
-| `summary` | Up to 60 characters of Traditional Chinese as spoken in Taiwan, easy to read aloud. Nothing that the article doesn't say, no links and no phone numbers |
-| `exposed` | Only what the article says leaked: `name`, `phone`, `address`, `email`, `nationalID`, `card`, `password`, `order`, `photo` |
+| `summary` | Up to 60 characters of Traditional Chinese as spoken in Taiwan, easy to read aloud. It only reports: nothing that the article doesn't say, no links, no phone numbers, and nothing to do |
+| `exposed` | Only what the article says leaked, and all that `summary` says leaked: `name`, `phone`, `address`, `email`, `nationalID`, `card`, `password`, `order`, `photo` |
 | `deniesLeak` | `true` only if the company says that no personal data leaked |
-| `source` | The article's own address, not a Google News link |
-| `proof` | Sentences copied from the article, at least 12 characters each. Together they must name the company, say what happened, and cover each entry in `exposed`, each number in `summary`, and the denial if there is one |
+| `source` | The article's own address, not a Google News link, and only plain letters, digits and `/ . ? = & - _` |
+| `proof` | Sentences copied from the article, at least 12 characters each, none running over the end of a paragraph. One of them must both name the company and say what happened to it. Together they must cover each entry in `exposed`, each number in `summary` as it's written there, and the denial if there is one |
 
 ## 4. Check them
 
@@ -67,7 +67,7 @@ Then start one new agent for all of them. Give it the files and the articles' ad
 
 ## 5. Send them
 
-Write the time to `checked.json`, on quiet days too: `{"at": "2026-12-24T06:41:00+08:00"}`. Commit it with the proposals as `news: 2026-12-24` and push to `main`. The message is that one line, with nothing added below it. Change no other files.
+Write the time to `checked.json`, on quiet days too: `{"at": "2026-12-24T06:41:00+08:00"}`. Commit it with the proposals as `news: 2026-12-24` and push to `main`. The message is that one line, with nothing added below it. Change no other files. Once a proposal is published, changing its file does nothing until it proves itself again, so put a later change in a new file under that day.
 
 ## 6. Look at it as a phone does
 

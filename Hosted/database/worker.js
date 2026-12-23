@@ -7,11 +7,12 @@ const READ = {
     FROM incidents WHERE date > date('now', '-121 days')`,
   filings: "SELECT original FROM filings WHERE filed > date('now', '-90 days') ORDER BY id DESC",
   withdrawn: "SELECT id FROM withdrawals ORDER BY id",
-  verdicts: "SELECT file, verdict FROM proposals WHERE at > datetime('now', '-7 days')",
+  final: "SELECT id FROM incidents WHERE final = 1",
+  proposals: "SELECT file, content, verdict FROM proposals WHERE at > datetime('now', '-7 days')",
 };
 
 const WRITE = {
-  incidents: `INSERT INTO incidents
+  incidents: `INSERT INTO incidents (id, company, organisation, date, summary, exposed, denies_leak, source)
     SELECT value->>'id', value->>'company', value->>'organisationID', value->>'date', value->>'summary', value->'exposed', value->>'deniesLeak', value->>'source'
     FROM json_each(?) WHERE true
     ON CONFLICT (id) DO UPDATE SET company = excluded.company, organisation = excluded.organisation, date = excluded.date,
@@ -27,12 +28,13 @@ const WRITE = {
 async function read(database) {
   const names = Object.keys(READ);
   const answers = await database.batch(names.map((name) => database.prepare(READ[name])));
-  const { incidents, filings, withdrawn, verdicts } = Object.fromEntries(names.map((name, index) => [name, answers[index].results]));
+  const { incidents, filings, withdrawn, final, proposals } = Object.fromEntries(names.map((name, index) => [name, answers[index].results]));
   return {
     incidents: incidents.map((row) => ({ ...row, exposed: JSON.parse(row.exposed), deniesLeak: row.deniesLeak === 1 })),
     filings: filings.map((row) => JSON.parse(row.original)),
     withdrawn: withdrawn.map((row) => row.id),
-    verdicts: Object.fromEntries(verdicts.map((row) => [row.file, row.verdict])),
+    final: final.map((row) => row.id),
+    proposals: Object.fromEntries(proposals.map(({ file, ...rest }) => [file, rest])),
   };
 }
 

@@ -15,7 +15,7 @@ OUT = {
     "id": "old-1", "company": "舊公司", "organisationID": None, "date": f"{NOW - datetime.timedelta(days=9):%Y-%m-%d}T00:00:00+08:00",
     "summary": "會員資料外洩。", "exposed": [], "deniesLeak": False, "source": "https://www.cna.com.tw/1",
 }
-KNOWN = {"incidents": [OUT], "withdrawn": [], "filings": [], "verdicts": {}}
+KNOWN = {"incidents": [OUT], "withdrawn": [], "filings": [], "proposals": {}, "final": []}
 LAST_GOOD = {"changed": "2026-12-22T05:37:00+08:00", "breaches": [OUT], "withdrawn": [], "filings": [],
              "exchanges": {"L": "2026-12-22T00:00:00+08:00", "O": "2026-12-22T00:00:00+08:00"}, "blocklist": "0" * 64}
 DOWN = mock.Mock(side_effect=OSError("down"))
@@ -100,7 +100,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(feed["breaches"], [OUT])
         file, verdict = saved["proposals"][0]["file"], saved["proposals"][0]["verdict"]
         self.assertIn(f"{file}: {verdict}", failures)
-        self.assertNotIn(file, self.run_build(proposal="{", known={**KNOWN, "verdicts": {file: verdict}})[0])
+        self.assertNotIn(file, self.run_build(proposal="{", known={**KNOWN, "proposals": {file: {"content": "{", "verdict": verdict}}})[0])
 
     def test_says_when_the_morning_task_stops(self):
         self.assertNotIn("morning task", self.run_build()[0])

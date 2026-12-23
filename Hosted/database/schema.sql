@@ -8,7 +8,9 @@ CREATE TABLE incidents (
   summary TEXT NOT NULL CHECK (length(summary) <= 60),
   exposed TEXT NOT NULL CHECK (json_type(exposed) = 'array'),
   denies_leak INTEGER NOT NULL CHECK (denies_leak IN (0, 1)),
-  source TEXT NOT NULL CHECK (source LIKE 'https://%')
+  source TEXT NOT NULL CHECK (source LIKE 'https://%'),
+  -- 1 when the owner wrote it by hand. No proposal changes it after that.
+  final INTEGER NOT NULL DEFAULT 0 CHECK (final IN (0, 1))
 ) STRICT;
 
 -- What the exchanges published. They only keep the latest day.

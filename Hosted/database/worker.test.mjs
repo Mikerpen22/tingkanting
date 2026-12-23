@@ -44,7 +44,7 @@ test("gives back exactly what was saved", async () => {
   const db = database();
   await save(db, { incidents: [incident], filings: [filing], proposals: [{ file: "a.json", content: "{}", verdict: "published" }] });
   assert.deepEqual(await (await ask(db)).json(), {
-    incidents: [incident], filings: [filing.original], withdrawn: [], verdicts: { "a.json": "published" },
+    incidents: [incident], filings: [filing.original], withdrawn: [], final: [], proposals: { "a.json": { content: "{}", verdict: "published" } },
   });
 });
 
@@ -74,6 +74,14 @@ test("an incident can be taken back but never deleted", async () => {
   db.sqlite.exec("INSERT INTO withdrawals (id, why) VALUES ('kham-1', '弄錯公司')");
   assert.deepEqual((await (await ask(db)).json()).withdrawn, ["kham-1"]);
   assert.throws(() => db.sqlite.exec("DELETE FROM incidents"), /withdrawals/);
+});
+
+test("remembers what the owner changed by hand", async () => {
+  const db = database();
+  await save(db, { incidents: [incident] });
+  db.sqlite.exec("UPDATE incidents SET summary = '手動更正。', final = 1 WHERE id = 'kham-1'");
+  const { incidents, final } = await (await ask(db)).json();
+  assert.deepEqual([incidents[0].summary, final], ["手動更正。", ["kham-1"]]);
 });
 
 test("turns away everyone without the key", async () => {

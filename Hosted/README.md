@@ -55,13 +55,14 @@ A Claude task in the cloud follows [`morning.md`](morning.md) at 06:30. It reads
 
 `claims.py` decides. It opens the article a proposal cites and publishes the incident only if all of this holds:
 
-- The article is at one of the outlets in `newsrooms.json`, or is the company's own filing.
-- Each quote in the proposal is in the article, word for word.
-- The quotes name the company, say what happened, and cover each kind of data and each number in the claim.
+- The article is at one of the hosts in `newsrooms.json`, or is the company's own filing. Its address holds only plain characters, because a search page would repeat any sentence put in its address.
+- Each quote in the proposal is in the article, word for word, and inside one paragraph.
+- One sentence both names the company and says what happened to it. The quotes cover each kind of data and each number in the claim.
+- The summary only reports. It has no link, no phone number and nothing to do.
 - A denial is shown when the quotes have one.
 - We never took this incident back, and no other entry covers it.
 
-At most 10 go out in one run. No person reads them first. The program can check that the quotes are real. It can't check that the summary, which a model writes, is fair to the whole article.
+At most 10 go out for one day. No person reads them first. The program can check that the quotes are real. It can't check that the summary, which a model writes, is fair to the whole article.
 
 ## Correct something
 
@@ -73,7 +74,7 @@ npx wrangler@4 d1 execute tingkanting --remote --command "INSERT INTO withdrawal
 gh workflow run refresh.yml
 ```
 
-It's gone from the public files within a few minutes, and from each phone at its next refresh. Nothing proposed later brings it back. To change one, `UPDATE incidents SET summary = '…' WHERE id = '…'` the same way. Your word is final: `claims.py` doesn't check it. The earlier version stays in `history`, and D1's Time Travel can restore the whole database to an earlier minute.
+It's gone from the public files within a few minutes, and from each phone at its next refresh. Nothing proposed later brings it back. To change one, `UPDATE incidents SET summary = '…', final = 1 WHERE id = '…'` the same way. With `final = 1` your word is the last: `claims.py` doesn't check it, and no proposal changes it later. The earlier version stays in `history`, and D1's Time Travel can restore the whole database to an earlier minute.
 
 ## When something breaks
 
