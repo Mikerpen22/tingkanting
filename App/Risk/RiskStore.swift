@@ -85,12 +85,10 @@ final class RiskStore {
         guard !isRefreshing else { return nil }
         isRefreshing = true
         defer { isRefreshing = false }
-        async let daily = askingPolice ? await Feed.daily() : nil
-        async let monthly = askingPolice ? await Feed.monthly() : nil
-        async let cases = askingPolice ? await Feed.cases() : []
+        async let police = askingPolice ? await Feed.police(after: snapshot.policeDay) : (nil, nil, [])
         let hosted = await Feed.hosted(since: snapshot.hosted)
         let filings = await (hosted?.filings ?? []) + (hosted?.isBehind() == false ? [] : Feed.filings())
-        let (day, month, stories) = await (daily, monthly, cases)
+        let (day, month, stories) = await police
         let known = Set(snapshot.breaches.map(\.id))
         var next = snapshot
         next.daily = day ?? snapshot.daily
