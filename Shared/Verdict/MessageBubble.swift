@@ -37,17 +37,40 @@ struct MessageBubble: View {
 
     /// A hundred marks say enough. A message made of links would nest thousands of texts, and freeze.
     private var text: Text {
-        message.pieces(marking: Array(evidence.flatMap(\.ranges).prefix(100))).reduce(Text(verbatim: "")) { text, piece in
-            let words = Text(verbatim: String(piece.text))
-            return Text("\(text)\(piece.isMarked ? words.fontWeight(.semibold).foregroundStyle(verdict?.tint ?? Color(.ink)).customAttribute(Marked()) : words)")
+        let marks = Array(evidence.flatMap(\.ranges).prefix(100))
+        return message.excerpts(around: marks).reduce(Text(verbatim: "")) { text, excerpt in
+            let shown = message.pieces(of: excerpt, marking: marks).reduce(Text("\(text)\(excerpt.lowerBound > message.startIndex ? "⋯" : "")")) { text, piece in
+                let words = Text(verbatim: String(piece.text))
+                return Text("\(text)\(piece.isMarked ? words.fontWeight(.semibold).foregroundStyle(verdict?.tint ?? Color(.ink)).customAttribute(Marked()) : words)")
+            }
+            return excerpt.upperBound < message.endIndex ? Text("\(shown)⋯\n") : shown
         }
     }
 }
 
 extension String {
+    /// All of it, unless it's a long chat. Drawing one takes more memory than the share sheet may use, so then it's the
+    /// strongest evidence with the words around it, or the beginning.
+    fileprivate func excerpts(around ranges: [Range<Index>]) -> [Range<Index>] {
+        guard count > 3_000 else { return [startIndex..<endIndex] }
+        return (ranges.isEmpty ? [startIndex..<index(startIndex, offsetBy: 500)] : ranges.prefix(10)).map { range in
+            let start = index(range.lowerBound, offsetBy: -100, limitedBy: startIndex) ?? startIndex
+            let end = index(range.upperBound, offsetBy: 100, limitedBy: endIndex) ?? endIndex
+            return start..<min(end, index(start, offsetBy: 600, limitedBy: endIndex) ?? endIndex)
+        }
+        .sorted { $0.lowerBound < $1.lowerBound }
+        .reduce(into: []) { excerpts, next in
+            if let last = excerpts.last, next.lowerBound <= last.upperBound {
+                excerpts[excerpts.count - 1] = last.lowerBound..<max(last.upperBound, next.upperBound)
+            } else {
+                excerpts.append(next)
+            }
+        }
+    }
+
     /// Cut wherever marking starts or stops. The ranges may overlap and come in any order.
-    fileprivate func pieces(marking ranges: [Range<Index>]) -> [(text: Substring, isMarked: Bool)] {
-        let cuts = Set(ranges.flatMap { [$0.lowerBound, $0.upperBound] } + [startIndex, endIndex]).sorted()
+    fileprivate func pieces(of part: Range<Index>, marking ranges: [Range<Index>]) -> [(text: Substring, isMarked: Bool)] {
+        let cuts = Set(ranges.flatMap { [$0.lowerBound, $0.upperBound] }.filter(part.contains) + [part.lowerBound, part.upperBound]).sorted()
         return zip(cuts, cuts.dropFirst()).map { start, end in (self[start..<end], ranges.contains { $0.contains(start) }) }
     }
 }

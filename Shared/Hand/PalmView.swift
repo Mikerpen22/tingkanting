@@ -100,7 +100,7 @@ struct PalmView: View {
                 try? await Task.sleep(for: .seconds(0.12))
                 continue
             }
-            try? await Task.sleep(for: .seconds(.random(in: 2.4...5.5)))
+            try? await Task.sleep(for: .seconds(.random(in: 4...9)))
             guard !Task.isCancelled, !ProcessInfo.processInfo.isLowPowerModeEnabled else { return }
             withAnimation(.easeIn(duration: 0.07)) { eyes = .shut }
             try? await Task.sleep(for: .seconds(0.1))

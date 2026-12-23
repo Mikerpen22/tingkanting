@@ -11,12 +11,20 @@ final class RiskStore {
     struct Snapshot: Codable, Equatable {
         static let key = "risk"
 
-        var daily = FraudStats.bundledDay
-        var monthly = FraudStats.bundledMonth
-        var cases = CaseStory.bundled
-        var breaches = Breach.archive
-        var withdrawn: Set<Breach.ID> = []
-        var seen: Set<Breach.ID> = Set(Breach.archive.map(\.id))
+        /// Not default values, because decoding a saved snapshot would read all of these files first.
+        static var bundled: Snapshot {
+            Snapshot(
+                daily: FraudStats.bundledDay, monthly: FraudStats.bundledMonth, cases: CaseStory.bundled,
+                breaches: Breach.archive, withdrawn: [], seen: Set(Breach.archive.map(\.id))
+            )
+        }
+
+        var daily: FraudStats
+        var monthly: FraudStats
+        var cases: [CaseStory]
+        var breaches: [Breach]
+        var withdrawn: Set<Breach.ID>
+        var seen: Set<Breach.ID>
         var updated: Date?
         /// When the copy of ours that this came from last changed.
         var hosted: Date?
@@ -46,7 +54,7 @@ final class RiskStore {
 
     private init() {}
 
-    private(set) var snapshot = AppGroup.load(Snapshot.key, as: Snapshot.self) ?? Snapshot() {
+    private(set) var snapshot = AppGroup.load(Snapshot.key, as: Snapshot.self) ?? .bundled {
         didSet { AppGroup.save(snapshot, as: Snapshot.key) }
     }
     private(set) var isRefreshing = false

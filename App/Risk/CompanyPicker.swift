@@ -9,32 +9,34 @@ struct CompanyPicker: View {
     @State private var areNotificationsOff = false
 
     /// The kinds of company people deal with most come first.
-    private static let order: [Organisation.Category] = [.bank, .telecom, .shopping, .insurance, .delivery, .toll, .utility, .government]
+    private static let all = [Organisation.Category.bank, .telecom, .shopping, .insurance, .delivery, .toll, .utility, .government]
+        .flatMap { category in Directory.shared.organisations.filter { $0.category == category } }
 
     private var companies: [Organisation] {
-        Self.order.flatMap { category in Directory.shared.organisations.filter { $0.category == category } }
-            .filter { company in search.isEmpty || ([company.name] + company.aliases).contains { $0.localizedStandardContains(search) } }
+        search.isEmpty ? Self.all : Self.all.filter { ([$0.name] + $0.aliases).contains { $0.localizedStandardContains(search) } }
     }
 
     var body: some View {
+        let companies = companies
         NavigationStack {
-            List {
-                ForEach(companies) { company in
-                    Toggle(company.name, isOn: Binding(
-                        get: { risk.followed.contains(company.id) },
-                        set: { isOn in
-                            risk.setFollowing(company.id, isOn)
-                            if isOn { Task { await askForNotifications() } }
-                        }
-                    ))
-                    .font(.title3)
-                    .padding(.vertical, 6)
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
+            // A List sizes every switch before it opens.
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(companies) { company in
+                        Toggle(company.name, isOn: Binding(
+                            get: { risk.followed.contains(company.id) },
+                            set: { isOn in
+                                risk.setFollowing(company.id, isOn)
+                                if isOn { Task { await askForNotifications() } }
+                            }
+                        ))
+                        .font(.title3)
+                        .padding(.vertical, 12)
+                    }
                 }
+                .padding(.horizontal, 24)
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.immediately)
             .paper()
             // Pinned, because the switch that brings it up may be far down the list.
             .safeAreaInset(edge: .top) {

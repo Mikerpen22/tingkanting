@@ -11,8 +11,8 @@ extension String {
             let value = String(match.output.value)
             let word = value.applyingTransform(.fullwidthToHalfwidth, reverse: false) ?? value
             let after = withoutSeeds[match.range.upperBound...].prefix(3)
-            let isLink = word.hasPrefix("http") || word.contains(/^[^\/]+\.[A-Za-z]{2,}(?:\/|$)/)
-            let isAmount = after.contains(/^ ?[元塊萬]/) || word.contains(/^(?:[$＄幣]|(?i:twd))/)
+            let isLink = word.hasPrefix("http") || word.contains(Self.domain)
+            let isAmount = after.contains(Self.amountUnit) || word.contains(/^(?:[$＄幣]|(?i:twd))/)
             let isPhone = word.count(where: \.isNumber) >= 9 && (word.first == "0" || word.first == "+")
             guard !isLink, !isAmount, !isPhone, word.contains(where: { $0.isLetter || $0.isNumber }) else {
                 return String(match.output.0)
@@ -32,27 +32,34 @@ extension String {
 
     private func isSecret(mentionsCode: Bool, before: Substring, after: Substring) -> Bool {
         let digits = count(where: \.isNumber), hasLetter = contains(where: \.isLetter)
-        let isLink = hasPrefix("http") || contains(/^[^\/]+\.[A-Za-z]{2,}(?:\/|$)/)
+        let isLink = hasPrefix("http") || contains(Self.domain)
         guard digits > 0, !isLink else { return false }
         // The second digit is 1 or 2 for citizens, and 8 or 9 for residents from abroad.
-        if filter({ $0.isLetter || $0.isNumber }).wholeMatch(of: /[A-Za-z][1289]\d{8}/) != nil { return true }
+        if filter({ $0.isLetter || $0.isNumber }).wholeMatch(of: Self.personalID) != nil { return true }
         if before.contains(Self.orderLabel) { return false }
         // More than 10 digits are a card or account number.
         if digits > 10 && first != "+" { return true }
         // Three digits are a secret only right after the name of the code on a card, because 165 and 110 are what to call.
-        if wholeMatch(of: /\d{3}/) != nil { return before.contains(/(?:[三3３]碼|安全碼|(?i:cvv|cvc)2?)[^\d，。,；;！!？?\n]{0,4}$/) }
-        let isAmount = after.contains(/^ ?[元塊萬]/) || before.contains(/(?:[$＄幣]|(?i:twd)) ?$/)
+        if digits == 3, count == 3 { return before.contains(Self.cardCodeLabel) }
+        let isAmount = after.contains(Self.amountUnit) || before.contains(Self.currency)
         if isAmount { return false }
         // A value directly after a code or account label overrides date and phone shapes (e.g. "驗證碼為 12-05", "帳號 0123456789").
         if count >= 4, before.contains(Self.directCodeLabel) { return true }
         if digits >= 6, before.contains(Self.directAccountLabel) { return true }
-        let isDate = wholeMatch(of: /(?:(?:20\d\d|1\d\d|\d\d)[-\/])?(?:0?\d|1[0-2])[-\/](?:[0-2]?\d|3[01])/) != nil
-            || (wholeMatch(of: /20\d\d/) != nil && after.contains(/^(?: ?年|\/\d)/))
+        let isDate = wholeMatch(of: Self.date) != nil || (count == 4 && digits == 4 && hasPrefix("20") && after.contains(Self.yearEnding))
         let isPhone = digits >= 9 && (first == "0" || first == "+")
         // Digits around a dot are a date or an amount when not directly labelled as a code.
         return mentionsCode && count >= 4 && !isDate && !isPhone && (hasLetter || !contains("."))
     }
 
+    // Kept, because a pattern written where it's used is built again for every word of a long chat.
+    private nonisolated(unsafe) static let domain = /^[^\/]+\.[A-Za-z]{2,}(?:\/|$)/
+    private nonisolated(unsafe) static let amountUnit = /^ ?[元塊萬]/
+    private nonisolated(unsafe) static let currency = /(?:[$＄幣]|(?i:twd)) ?$/
+    private nonisolated(unsafe) static let personalID = /[A-Za-z][1289]\d{8}/
+    private nonisolated(unsafe) static let cardCodeLabel = /(?:[三3３]碼|安全碼|(?i:cvv|cvc)2?)[^\d，。,；;！!？?\n]{0,4}$/
+    private nonisolated(unsafe) static let date = /(?:(?:20\d\d|1\d\d|\d\d)[-\/])?(?:0?\d|1[0-2])[-\/](?:[0-2]?\d|3[01])/
+    private nonisolated(unsafe) static let yearEnding = /^(?: ?年|\/\d)/
     private nonisolated(unsafe) static let seedPhrase =
         /(?<label>(?:復原詞|恢復詞|助記詞|備份詞|(?i:seed\s*phrase|recovery\s*phrase))[：:為是 \t]*)(?<words>(?:\d+[.、)]\s*)?[A-Za-z]{2,}(?:[ \t,，、\n]+(?:\d+[.、)]\s*)?[A-Za-z]{2,}){3,})/
     private nonisolated(unsafe) static let passwordValue =

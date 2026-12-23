@@ -66,7 +66,7 @@ struct RiskView: View {
     }
 
     private var breaches: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        LazyVStack(alignment: .leading, spacing: 24) {
             HStack {
                 Text("出事的公司").font(.title.weight(.semibold)).accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -111,9 +111,12 @@ private struct CountingNumber: View {
     @State private var shown = 0
 
     var body: some View {
-        Text("\(reduceMotion ? value : shown)")
-            .contentTransition(.numericText(value: Double(shown)))
-            .accessibilityLabel("\(value)")
-            .onChange(of: value, initial: true) { withAnimation(.spring(duration: 0.9, bounce: 0.1)) { shown = value } }
+        // Room for the final number, so the words beside it don't slide while it counts.
+        Text("\(value)").hidden().overlay(alignment: .leading) {
+            Text("\(reduceMotion ? value : shown)").contentTransition(.numericText(value: Double(shown))).fixedSize()
+        }
+        .accessibilityElement()
+        .accessibilityLabel("\(value)")
+        .onChange(of: value, initial: true) { withAnimation(.spring(duration: 0.9, bounce: 0.1)) { shown = value } }
     }
 }

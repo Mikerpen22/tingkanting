@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Teaches a few taps by doing them: a drawn screen, the app's own hand pressing each spot, and the words for it.
-/// It plays by itself, over and over. A tap on the picture moves it along.
+/// It plays by itself three times. A tap on the picture moves it along, and starts it again.
 struct HowTo<Screen: View>: View {
     let steps: [HowToStep]
     /// Said once every step is done.
@@ -60,8 +60,10 @@ struct HowTo<Screen: View>: View {
         }
     }
 
+    /// Three times is enough to learn it. A picture that never stopped would cost battery for as long as it's open.
     private func play() async {
-        while !Task.isCancelled {
+        var rounds = 0
+        while rounds < 3 {
             try? await Task.sleep(for: .seconds(done < steps.count ? 1.9 : 3))
             guard !Task.isCancelled else { return }
             if done < steps.count {
@@ -71,6 +73,7 @@ struct HowTo<Screen: View>: View {
                 guard !Task.isCancelled else { return }
             }
             advance()
+            if done == steps.count { rounds += 1 }
         }
     }
 
