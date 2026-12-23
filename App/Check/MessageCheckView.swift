@@ -8,6 +8,7 @@ struct MessageCheckView: View {
     private let onAlreadyPaid: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isPrivateCovered) private var isCovered
     @Environment(\.scenePhase) private var scenePhase
     @State private var canPaste = Self.hasText
     @State private var copies = UIPasteboard.general.changeCount
@@ -64,6 +65,7 @@ struct MessageCheckView: View {
                     .font(.title3)
                     .lineLimit(4...8)
                     .focused($isTyping)
+                    .opacity(isCovered ? 0 : 1)
                     .padding(20)
                     .background(Color(.soft), in: .rect(cornerRadius: 26))
                     .onAppear { isTyping = true }

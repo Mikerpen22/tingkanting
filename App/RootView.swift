@@ -14,6 +14,7 @@ struct RootView: View {
             Tab("設定", systemImage: "gearshape.fill", value: .settings) { SettingsView() }
         }
         .chosenPaint()
+        .environment(\.isPrivateCovered, scenePhase != .active)
         .onOpenURL { url in
             guard url.host() == "message" else { return navigator.showRisk() }
             navigator.show(.message())

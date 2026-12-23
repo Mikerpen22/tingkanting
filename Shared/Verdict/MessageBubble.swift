@@ -9,6 +9,7 @@ struct MessageBubble: View {
     let verdict: Verdict?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isPrivateCovered) private var isCovered
     @State private var marked = 0.0
 
     var body: some View {
@@ -23,6 +24,7 @@ struct MessageBubble: View {
                 }
                 .foregroundStyle(Color(verdict == .scam ? .dangerMark : .cautionMark))
             }
+            .opacity(isCovered ? 0 : 1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
             .background(Color(.soft), in: BubbleShape())
@@ -107,4 +109,10 @@ struct BubbleShape: Shape {
         tail.closeSubpath()
         return Path(roundedRect: rect, cornerRadius: 26).union(tail)
     }
+}
+
+extension EnvironmentValues {
+    /// True while the app is inactive or in the switcher, so private words stay out of the switcher snapshot.
+    /// Defaults to false so extensions without a SwiftUI scene still show their message bubbles.
+    @Entry var isPrivateCovered = false
 }
