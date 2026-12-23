@@ -286,6 +286,8 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 
 **Fix the class, not the case.** The easy answer to the search page was a list of search addresses to refuse. The better one was a single rule: an address may hold only plain letters. A page can't repeat a Chinese sentence that its address can't carry. Each time a fix starts to look like a list of bad examples, look for the property they share.
 
+**Ask for a second look at the fix, not just at the bug.** A scammer could hide behind quotation marks, so we stopped trusting quotes. Neon looked again, with 41 honest messages this time, and five warnings from banks and families had turned into 「這是詐騙」. They all listed what scammers say: 「監管帳戶」、「解除分期」. Someone who really wants your money quotes one thing at most. So the list became the rule, and no word was added to any list of words.
+
 **The person who needs big text got an empty bubble.** At the largest text size, a 300-character message showed up as a grey box with nothing in it. The verdict was right and every test passed. The highlighter drew the whole message as one picture, and a picture that tall can't be drawn. We found it only because a silly test, 2,000 links in one message, made us look at the screen. Try long text and large text together, on every screen.
 
 **Look at the pixels nobody sees.** The app was 20 MB, and most of that was six icons that looked like flat drawings. They carried a layer of invisible noise that the drawing code adds to smooth its gradients, and noise doesn't compress. Drawn again without it they look the same, and the app is a third smaller.
