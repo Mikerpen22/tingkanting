@@ -20,7 +20,7 @@ public struct DisclosureParser: Sendable {
         let row = Dictionary(row.map { ($0.key.trimmingCharacters(in: .whitespaces), $0.value) }, uniquingKeysWith: { first, _ in first })
         guard let subject = row["主旨"].map(Self.unwrapped),
               let code = row["公司代號"] ?? row["SecuritiesCompanyCode"],
-              let name = row["公司名稱"] ?? row["CompanyName"],
+              let name = (row["公司名稱"] ?? row["CompanyName"])?.replacing(Self.marketMark, with: ""),
               let date = row["發言日期"].flatMap(Self.date),
               let detail = row["說明"].map(Self.unwrapped),
               subject.contains(Self.incident), !subject.contains(Self.noIncident) else { return nil }
@@ -57,6 +57,8 @@ public struct DisclosureParser: Sendable {
     }
 
     // Regex isn't Sendable, but these are never changed.
+    /// The exchange's notes for investors, as in 國巨*, 麗豐-KY and 太景*-KY.
+    private nonisolated(unsafe) static let marketMark = /\*?(?:-(?:KY|DR|創))?$/
     /// Something happened. New security officers and certificates get filed with the same words.
     private nonisolated(unsafe) static let incident =
         /駭客|網路攻擊|勒索|(?:資安|資通安全|資訊安全|個資|個人資料|客戶資料).{0,12}(?:事件|事故|外洩|洩漏|攻擊|入侵|異常|遭)/

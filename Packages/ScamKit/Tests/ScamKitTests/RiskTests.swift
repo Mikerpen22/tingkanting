@@ -127,6 +127,11 @@ struct RiskTests {
         #expect(try filing("公告本公司發生資安事件", code: "2912", name: "統一超")?.company == "7-ELEVEN")
     }
 
+    @Test(arguments: [("國巨*", "國巨"), ("麗豐-KY", "麗豐"), ("太景*-KY", "太景"), ("青新-創", "青新"), ("中華電", "中華電")])
+    func leavesOutTheExchangesNotesForInvestors(name: String, company: String) throws {
+        #expect(try filing("公告本公司發生資安事件", code: "0000", name: name)?.company == company)
+    }
+
     @Test func mergingTwiceChangesNothing() throws {
         let found = try DisclosureParser().breaches(in: fixture("twse"))
         let once = Breach.merge(Breach.archive, found)

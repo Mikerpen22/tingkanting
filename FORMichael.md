@@ -108,7 +108,11 @@ The list's file name is the fingerprint of its contents (SHA-256). A phone compa
 | Opening it again, hours later | 225 KB | 0.24 KB |
 | The scam-site list | 1.08 MB every day | 1.08 MB when it changes |
 
-GitHub Pages asks sites to stay under about 100 GB a month. At four visits a day, that was room for about 3,000 phones. Now it's about 800,000.
+GitHub Pages asks sites to stay under about 100 GB a month. At four visits a day, that was room for about 3,000 phones. Now it's about 200,000, counting a list of 53 incidents that changes twice a day.
+
+Why files, when there's a database? Because everyone gets the same answer. Asking the database would be like phoning the newsroom to have today's front page read out, once per reader. We print it instead. If the newsroom's phones go down, the paper is still on the doorstep.
+
+Two things here could be better. jsDelivr copies from our GitHub, so one lost account would hurt both. And the address is GitHub's, so moving house needs an app update. The next step is a domain you own, on Cloudflare's network, with GitHub as the spare. A phone should only ever talk to the database when its answer is its own, like a report it sends in.
 
 What an attacker could still do: take over the GitHub account. Keep two-factor sign-in on. Even then the app can't be told to trust anything, and an official site can't be marked as a scam. They could publish a false story about a company.
 
