@@ -177,14 +177,14 @@ The detector was already fast on ordinary messages, so at first we left it alone
 ## What it's built with, and why
 
 - **SwiftUI on iOS 26, no third-party packages.** Apple's own frameworks cover text recognition, speech, widgets and SMS filtering. For an app that handles people's private messages, fewer strangers' code is a feature.
-- **Rules first, then a very small model.** Rules run instantly on any phone, work offline, and can say *why*. "Because it asked for your code" teaches something. "The model said so" doesn't. But a rule only knows the stories we've read, so behind the rules sits `Wording`: about 14,000 weights in a 70 KB file, learned from real messages. It costs 0.03 ms.
+- **Rules first, then a very small model.** Rules run instantly on any phone, work offline, and can say *why*. "Because it asked for your code" teaches something. "The model said so" doesn't. But a rule only knows the stories we've read, so behind the rules sits `Wording`: about 14,000 weights in a 70 KB file, learned from real messages and from the ones an AI wrote for us. It costs 0.03 ms.
 - **No language model, and no vote.** Adding a language model as a second judge was a fair idea, so we tested it, on real messages from pages it hadn't seen. Apple's on-device model, alone, is right about which of two messages is the scam 72% of the time. The word model is right 88% of the time. Letting them vote was no better than the word model alone, and it would take 0.8 seconds and a newer iPhone. Apple's sentence model did no better. A bandit, which learns from being told when it was wrong, has nobody to tell it: what people check never leaves their phone, and that's a promise worth more than the points.
 - **XcodeGen.** The project file is generated from 113 readable lines of `project.yml`.
 - **The hand is drawn in code, not a video or an image.** `PalmShape` is five fingers, a palm and a bubble tail with a few numbers to pose them. The same code draws the app, the widget and all six app icons, so they can't drift apart.
 
 ## Choices worth knowing about
 
-- **The SMS filter hides a text only for its link, never for its wording.** The link must be on the police list or imitate an official site. Nobody checks Junk, so hiding a real clinic reminder costs more than letting a doubtful message through. The price is that it hides only about one scam in five. The rest still arrive, and the person can check them in the app.
+- **The SMS filter hides a text only for its link, never for its wording.** The link must be on the police list or imitate an official site. Nobody checks Junk, so hiding a real clinic reminder costs more than letting a doubtful message through. The price is that it hides only about one scam SMS in five. The rest still arrive, and the person can check them in the app.
 - **「先別刪掉」, not "delete it".** The first version said to delete the message. A reviewer pointed out that the police need it.
 - **An infected phone doesn't dial.** If someone installed the scammer's app, the rescue steps show numbers to call from another phone.
 - **問親友 hides codes and account numbers** but leaves links, amounts and phone numbers, because whoever you ask needs those to judge.
@@ -193,22 +193,27 @@ The detector was already fast on ordinary messages, so at first we left it alone
 
 ## How good is it, honestly?
 
-We scored it six times on messages that nobody had tuned for:
+The only score worth quoting comes from messages nobody has tuned for. So another AI collected real ones from Taiwan: scams that people posted or the police published, notices from banks, shops, schools and hospitals, and ordinary posts and chats. Nobody looked at them. We froze the app, and scored them once.
 
-| Fresh set | Scams flagged | Honest messages wrongly flagged |
-| :--- | ---: | ---: |
-| 1 | 50% | 12% |
-| 2 | 81% | 11% |
-| 3 | 84% | 6% |
-| 4 | 88% | 9% |
-| 5 | 75% | 4% |
-| 6 | **88%** | **4%** |
+| Real messages the app had never seen | Builds 8 to 10 | Build 11, rules alone | Build 11 |
+| :--- | ---: | ---: | ---: |
+| 113 scams, noticed | 32% | 32% | **84%** |
+| 83 ordinary posts and chats, cautioned | 12% | 11% | **24%** |
+| 120 notices and service messages, cautioned | 22% | 11% | **25%** |
+| Honest ones called 「很像詐騙」, of 203 | 4 | 4 | **4** |
+| Honest ones called 「這是詐騙」 and hidden by the SMS filter, of 203 | 1 | 0 | **0** |
 
-**Quote the last row.** The rules were frozen first and haven't changed since. Between them, the last two sets say to expect the app to miss somewhere between one scam in eight and one in four. No honest message in set 6 was called 「這是詐騙」, and none would have been hidden by the SMS filter.
+**Quote the last column, and quote its price.** The app used to miss two scams in three, and now it misses about one in six. In return it cautions about one honest message in four, nearly always with 「先不要照做」. We chose that. A needless caution costs a minute, and a missed scam can cost someone their savings.
 
-Most of what it misses is the friendly first hello: a wrong-number text, a compliment, an offer to share stock tips. There's nothing false in those yet. That's why 「沒找到詐騙特徵」 goes on to ask what the sender wanted, and one tap on the right answer turns the light red.
+The middle column shows who did what. Better rules halved the false alarms on notices and ended the one false 「這是詐騙」. The word model then found the scams that rules can't see, and spent those savings doing it.
 
-All six sets were written by another AI model from published scam wording. None contains verbatim messages from real victims. Before you quote a number in public, collect a few hundred real messages and score those.
+We set the pass marks before looking. Scams had to reach 85%, and came in just under. Honest messages had to stay below 5%, and that failed by a lot. None could be called 「這是詐騙」 or hidden, and that passed. Read the 84% loosely. Chance alone puts it anywhere from 76% to 90%, and a bit wider still, because the 113 scams came from only 75 pages. Nine of them reuse a script the word model had learned. Without those, it's 83%.
+
+It isn't only the tricky messages that get a caution. We picked 62 of the notices because they look like scams, and 29% of those were cautioned. So were 21% of the plain ones. The four that got 「很像詐騙」 were two adverts that rush you to a link or a payment, a charity warning its donors about scams, and a shopper asking for missing points. A warning about a scam says the same words as the scam.
+
+We read all 18 misses. About a third are small talk that nobody could judge alone, like 「晚安，睡了嗎」. That's why 「沒找到詐騙特徵」 goes on to ask what the sender wanted, and one tap on the right answer turns the light red. Another third pass for ordinary adverts, job posts or receipts. Five are real gaps: a fake court notice that threatens a shooting, a stock tip in look-alike characters, a group member boasting of 30% gains, a loan broker who wants your signature on a blank page, and a threat about spyware on your phone.
+
+The sets in `Packages/ScamKit/Evaluation` were written by an AI, and all of them have been used to tune the rules or teach the word model. They catch a rule that breaks. They can't tell you how good the app is, and the lessons below tell what happened when we believed they could. The real messages aren't in the repo, because other people wrote them.
 
 ## Lessons learned
 
@@ -218,7 +223,7 @@ All six sets were written by another AI model from published scam wording. None 
 
 **The bias was in the honest half.** The word model first looked wonderful: 95% of scams at the price of a caution on one honest message in five. But most of the honest messages were notices from companies, and most of the scams were chats, so it had partly learned that chatting is suspicious. We collected ordinary chats, and the 95% became 76%. When a model does surprisingly well, ask what else differs between the two piles.
 
-**A test that fails can be the best teacher.** 「媽我今天加班，晚餐不用等我」 got a caution. The tempting fix was to change the example. Instead we wrote 195 everyday messages and taught it those. It now cautions about 2% of everyday messages it hasn't seen, instead of 27%, and it catches just as many scams.
+**A test that fails can be the best teacher.** 「媽我今天加班，晚餐不用等我」 got a caution. The tempting fix was to change the example. Instead we wrote 195 everyday messages and taught it those. It then cautioned about 2% of such messages it hadn't seen, instead of 27%, and caught just as many scams. But we wrote those too. On real posts and chats it still cautions 24%. A test you write yourself flatters you, even when you know that it does.
 
 **Get someone else to attack it.** Three independent reviews each found real problems after everything looked finished: seven in the second and nine in the third. The best ones:
 - 「請勿」 excused a whole sentence, because banks write 「請勿提供驗證碼」. Scammers write 「請勿聲張，將存款匯入監管帳戶」. Now it excuses only its own clause.

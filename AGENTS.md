@@ -40,7 +40,10 @@ Run `Scripts/verify.sh` before you call a change done. It runs the tests of the 
 ## Changing detection rules
 
 - A new warning sign goes in `Sign`. The text rules and the tap-what-they-said lists both read it from there.
-- After a rule change, score every set in `Packages/ScamKit/Evaluation`. All but set 6 have been used for tuning, so their scores show regressions, not real performance. The last honest score, on set 6 with the rules as they are now, was 88% of scams flagged and 4% of honest messages wrongly flagged. For an honest number, have someone else write a new set and score it once before you read it.
+- After a rule change, score every set in `Packages/ScamKit/Evaluation`. An AI wrote them, and all of them have been used to tune the rules or teach the word model, so they show regressions, not real performance.
+- The last honest score, on real messages that nobody looked at until the rules and the word model were frozen: 84% of 113 scams noticed, 24% of 83 ordinary posts and chats and 25% of 120 notices cautioned. Of those 203 honest messages, 4 were called 「很像詐騙」, and none 「這是詐騙」 or hidden. For a new one, have someone else collect real messages and score them once before you read them.
+- Missing a scam costs more than a needless 「先不要照做」. Red and hiding stay strict.
+- `ScamTrain` learns the word model behind the rules. `check` tells you what a limit costs, and a limit writes `wording.bin`. The real messages it learned from aren't in the repo, because other people wrote them. Don't retrain on `Evaluation` alone: the model would forget what real scams sound like.
 
 ## iOS simulator resources
 

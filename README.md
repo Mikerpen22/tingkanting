@@ -14,7 +14,7 @@ An iPhone app that helps anyone in Taiwan, 阿公阿嬤 included, find out wheth
 - **Your colour and icon.** Four colours and six icons, 珍珠奶茶 and 藍白拖 among them.
 - **Siri, Spotlight and Shortcuts.** Search the phone for 安全帳戶 and the answer is there. Visual Intelligence and Siri AI (iOS 27.3) are supported on iPhones with Apple Intelligence, but nobody has tried those two on a real phone yet.
 
-**It never says that something is safe.** It can recognise a scam. It can't tell that a message is honest. On a fresh set of 200 test messages it flagged 88% of the scams and wrongly flagged 4% of the honest ones. [FORMichael.md](FORMichael.md) explains how it works, how that was measured, and what went wrong along the way.
+**It never says that something is safe.** It can recognise a scam. It can't tell that a message is honest. On real messages and posts from Taiwan that it had never seen, it noticed 95 of 113 scams (84%). It also cautioned about 50 of 203 honest ones (25%), four of them in red. It hid none of those, and called none of them a certain scam. [FORMichael.md](FORMichael.md) explains how it works, how that was measured, and what went wrong along the way.
 
 ## Build it
 
@@ -24,7 +24,7 @@ You need Xcode 27.3 or later, [XcodeGen](https://github.com/yonaskolb/XcodeGen) 
 | :--- | :--- |
 | Build and install on a simulator | `Scripts/run.sh <UDID>` |
 | Check a change | `Scripts/verify.sh` |
-| Score the detector on labelled messages | `cd Packages/ScamKit && swift run -c release ScamEval Evaluation/set6-unseen.jsonl --show-errors` |
+| Score the detector on labelled messages | `cd Packages/ScamKit && swift run -c release ScamEval Evaluation/set6-tuned.jsonl --show-errors` |
 | Refresh the data the app ships with, from Taiwan | `Scripts/bundle_data.sh` |
 | Draw the App Store images | `Store/art/render.sh` |
 
