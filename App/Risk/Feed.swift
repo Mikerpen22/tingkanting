@@ -7,8 +7,11 @@ import ScamKit
 /// filings from days when this phone wasn't looking. It's also how we correct what we said about a company
 /// without waiting for an app update.
 enum Feed {
+    /// Ours to move, and no limit on traffic.
+    private static let site = URL(string: "https://tingkanting.withallab.com/data/")!
+    /// The same files at another company, for when the first is down or flooded with requests.
     private static let copy = URL(string: "https://mikerpen22.github.io/tingkanting/data/")!
-    /// The same files on other networks, for when GitHub is down or flooded with requests. Its feed can be 12 hours old.
+    /// A mirror of that copy, on other networks again. Its feed can be 12 hours old.
     private static let mirror = URL(string: "https://cdn.jsdelivr.net/gh/Mikerpen22/tingkanting@gh-pages/data/")!
     private static let dashboard = URL(string: "https://165dashboard.tw/CIB_DWS_API/api/")!
     private static let exchanges = [
@@ -35,19 +38,19 @@ enum Feed {
         await all(exchanges, read: DisclosureParser().breaches).flatMap { $0 }
     }
 
-    /// Nil when neither network has our copy, or only one older than the phone has used. An old one could undo a correction,
+    /// Nil when no network has our copy, or only one older than the phone has used. An old one could undo a correction,
     /// and one from the future would make the phone refuse every copy after it.
     static func hosted(since used: Date?) async -> HostedFeed? {
-        for host in [copy, mirror] {
+        for host in [site, copy, mirror] {
             let feed = await all([host.appending(path: "feed.json")], read: HostedFeed.init).first
             if let feed, feed.changed >= used ?? .distantPast, feed.changed < .now.addingTimeInterval(24 * 3600) { return feed }
         }
         return nil
     }
 
-    /// About 1 MB, against 15 MB for the police files it's made from. The mirror goes first because GitHub limits traffic.
+    /// About 1 MB, against 15 MB for the police files it's made from. The mirror goes first: it was quick on every Taiwanese network we measured.
     static func blocklist(_ version: String) async -> Blocklist? {
-        for host in [mirror, copy] {
+        for host in [mirror, site, copy] {
             var request = URLRequest(url: host.appending(path: "blocklist-\(version).bin"), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
             request.allowsConstrainedNetworkAccess = false
             if let file = try? await data(for: request), Blocklist.version(of: file) == version { return Blocklist(data: file) }

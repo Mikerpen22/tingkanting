@@ -13,6 +13,7 @@ build=$!
 failed=0
 python3 "$root/Hosted/test_build.py" || failed=1
 python3 "$root/Hosted/test_claims.py" || failed=1
+python3 "$root/Hosted/test_cloudflare.py" || failed=1
 node --test --test-reporter dot "$root/Hosted/clock/worker.test.mjs" "$root/Hosted/database/worker.test.mjs" || failed=1
 wait $tests || failed=1
 grep -E "✘|error:|Test run with" "$root/.build/tests.log" || true

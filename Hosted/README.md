@@ -1,6 +1,6 @@
 # Data and pages
 
-This folder makes what is served at <https://mikerpen22.github.io/tingkanting/>:
+This folder makes what is served at <https://tingkanting.withallab.com/> and <https://mikerpen22.github.io/tingkanting/>:
 
 - the support page and the privacy policy, in `site/`
 - the public data the app reads, in `data/` on the `gh-pages` branch
@@ -23,14 +23,14 @@ The app reads the police statistics straight from 165dashboard.tw, because that 
 | `withdrawn` | IDs of incidents that turned out to be wrong. The app stops showing them |
 | `blocklist` | The name of the current blocklist. A phone downloads the list only when this changes |
 
-Every phone reads `feed.json`, so apps already installed must be able to read each new version of it. Adding a key is safe. Renaming one, or using an `exposed` value the app doesn't know, is not.
+Every phone reads `feed.json`, so apps already installed must be able to read each new version of it. Adding a key is safe. Renaming one, or using an `exposed` value the app doesn't know, is not. The three addresses in `App/Risk/Feed.swift` must keep working too.
 
 ## How data gets there
 
 ```
 exchanges, police ──────────────┐
 morning task ─► inbox ─► claims.py ─► build.py ─► database
-                                         └──────► files on two networks ─► phones
+                                         └──────► files on three networks ─► phones
 ```
 
 Code, data and proposals live in three places, so none of them can break the others:
@@ -47,7 +47,7 @@ Phones never talk to the database. They read files made from it, so a flood of v
 
 A small Cloudflare Worker in `clock/` starts `refresh.yml` at 05:20, 07:20, 12:20 and 18:20, Taipei time. The exchanges publish once a day, at about 05:00. A change here that reaches `main` starts it too.
 
-`refresh.yml` runs `build.py`, which saves what's new, makes the files, and publishes only if something changed. Then `check.py` fetches them from both networks, as a phone would.
+`refresh.yml` runs `build.py`, which saves what's new, makes the files, and publishes to GitHub Pages only if something changed. `cloudflare.py` puts the same files on Cloudflare after every run, so a failed upload is put right by the next one. Then `check.py` fetches them from every network, as a phone would.
 
 ## The morning task
 
@@ -90,7 +90,15 @@ A source that fails or looks wrong changes nothing: its last good part stays. If
 
 ## If someone floods it
 
-The files sit on two separate networks: GitHub Pages, and [jsDelivr](https://www.jsdelivr.com/), which copies the `gh-pages` branch to Cloudflare and Fastly. A phone that can't reach one tries the other. The mirror's `feed.json` can be up to 12 hours old, so phones ask GitHub Pages for it first. A new blocklist has a new name, so the mirror has it at once and phones ask there first. If both are down, a phone keeps what it has and asks the exchanges directly. It uses a blocklist only if the SHA-256 matches.
+A phone that can't reach one network tries the next:
+
+| Network | Asked for the feed | Asked for the blocklist | Why |
+| --- | --- | --- | --- |
+| Cloudflare, at our own address | 1st | 2nd | No limit on traffic, and we can move the address without an app update |
+| GitHub Pages | 2nd | 3rd | A separate company. It asks sites to stay under 100 GB a month |
+| [jsDelivr](https://www.jsdelivr.com/), which copies the `gh-pages` branch | 3rd | 1st | Quick on all 14 Taiwanese networks we measured. Its `feed.json` can be 12 hours old, but a new blocklist has a new name, so it's there at once |
+
+From Chunghwa Telecom, Cloudflare's free plan answers from the US, about 0.3 seconds later than GitHub. On the other networks we measured it's the fastest. If all three are down, a phone keeps what it has and asks the exchanges directly. It uses a blocklist only if the SHA-256 matches.
 
 The database answers only to its key, and its address isn't published. The clock has no address at all.
 
@@ -109,6 +117,13 @@ gh secret set DATABASE_URL               # the address that deploy printed
 cd ../clock
 npx wrangler@4 deploy
 npx wrangler@4 secret put GITHUB_TOKEN   # fine-grained, this repository only, Actions: read and write
+```
+
+For the copy on Cloudflare, make an empty Worker called `tingkanting`, give it your address under Domains, and change that address in `Feed.swift` and `check.py`. Then make an account API token with the role Workers Editor, limited to that one Worker:
+
+```sh
+gh secret set CLOUDFLARE_ACCOUNT         # the account's ID
+gh secret set CLOUDFLARE_KEY
 ```
 
 The clock's token can start and stop runs. It can't change code. In a copy of this repository, change the address at the top of `clock/worker.js` first.

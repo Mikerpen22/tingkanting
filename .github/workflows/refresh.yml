@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: python3 Hosted/test_build.py && python3 Hosted/test_claims.py
+      - run: python3 Hosted/test_build.py && python3 Hosted/test_claims.py && python3 Hosted/test_cloudflare.py
       # Without it, the rest of the data still goes out and the run ends with an error.
       - run: git clone --quiet --depth 1 https://github.com/Mikerpen22/tingkanting-incidents inbox || true
       # The published branch holds one commit. Keeping every copy of the blocklist would add up.
@@ -45,6 +45,9 @@ jobs:
           commit=$(git commit-tree "$tree" -m 'data: refresh')
           git push --force origin "$commit:refs/heads/gh-pages"
           exit $failed
+      - if: "!cancelled()"
+        run: python3 Hosted/cloudflare.py public
+        env: { CLOUDFLARE_ACCOUNT: "${{ secrets.CLOUDFLARE_ACCOUNT }}", CLOUDFLARE_KEY: "${{ secrets.CLOUDFLARE_KEY }}" }
       - if: "!cancelled()"
         run: python3 Hosted/check.py public/data
       # The clock starts four runs a day. If it stops, this spare timer is what notices.

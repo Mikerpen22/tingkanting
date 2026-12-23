@@ -79,7 +79,7 @@ Nothing in the copy can make the app trust a phone number or a website. Those li
 
 Think of a bakery. There's a kitchen in the back, where the recipes and the ledger are, and a counter in front, where people pick up bread. Customers never walk into the kitchen. If the kitchen burns down at noon, this morning's bread is still on the counter.
 
-**The counter is files.** Two companies hand them out. GitHub Pages serves the feed. jsDelivr, a free network for open-source files that runs on Cloudflare and Fastly, serves the big list. Each is the other's backup. If both go down, the app keeps the list it has and asks the exchanges itself, and checking a message never needed the internet at all.
+**The counter is files.** Three companies hand them out. Cloudflare serves the feed, at `tingkanting.withallab.com`. jsDelivr, a free network for open-source files, serves the big list. GitHub Pages has both, in case. If all three go down, the app keeps the list it has and asks the exchanges itself, and checking a message never needed the internet at all.
 
 **The kitchen is a small database.** It's D1, Cloudflare's SQLite. It holds the incidents, the filings, what we took back and why, every proposal and what we decided, and every earlier version of a story. Only the data job has the key, and phones don't know it exists.
 
@@ -100,7 +100,7 @@ Four alarms watch each other, and none of them needs your email address:
 
 The clock is a 17-line Worker on your Cloudflare account. It has no web address, so nobody else can ring it. Its key can start and stop jobs in this one repository and can't change a line of code.
 
-The list's file name is the fingerprint of its contents (SHA-256). A phone compares names and downloads only when it sees a new one. If the bytes don't match the name, it throws them away and tries the other network.
+The list's file name is the fingerprint of its contents (SHA-256). A phone compares names and downloads only when it sees a new one. If the bytes don't match the name, it throws them away and tries the next network.
 
 | Measured on a simulator | Before | Now |
 | :--- | ---: | ---: |
@@ -112,7 +112,13 @@ GitHub Pages asks sites to stay under about 100 GB a month. At four visits a day
 
 Why files, when there's a database? Because everyone gets the same answer. Asking the database would be like phoning the newsroom to have today's front page read out, once per reader. We print it instead. If the newsroom's phones go down, the paper is still on the doorstep.
 
-Two things here could be better. jsDelivr copies from our GitHub, so one lost account would hurt both. And the address is GitHub's, so moving house needs an app update. The next step is a domain you own, on Cloudflare's network, with GitHub as the spare. A phone should only ever talk to the database when its answer is its own, like a report it sends in.
+You asked whether that was really the best design. It made me look again, and two things weren't. jsDelivr copies from our GitHub, so one lost account would have hurt both networks. And the only address in the app was GitHub's, so moving house needed an app update. Now the first address is yours, on Cloudflare, where serving files is free and has no limit. `withallab.com` has to stay renewed: whoever owns it decides what the app downloads.
+
+Then a surprise. I expected Cloudflare to win everywhere. From this Mac it was three times slower than GitHub, because Chunghwa Telecom sends Cloudflare's free traffic to the US. On the other networks in Taiwan it answered in about 4 milliseconds, against 31. Nobody waits for that download, since the app shows what it saved first. But the big list goes through jsDelivr, which was quick from all 14 networks I tried. Measure from where your users are, not from where the diagram says they are.
+
+The key that publishes there can change that one site and nothing else in the account. I tried it on your other projects, and Cloudflare turned it away.
+
+A phone should only ever talk to the database when its answer is its own, like a report it sends in.
 
 What an attacker could still do: take over the GitHub account. Keep two-factor sign-in on. Even then the app can't be told to trust anything, and an official site can't be marked as a scam. They could publish a false story about a company.
 
