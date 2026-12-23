@@ -65,27 +65,40 @@ It refreshes when the app opens, and iOS also runs it in the background a few ti
 | Cases, losses and real stories | The police 165 dashboard, read directly by the phone | Until yesterday's figures arrive, then not again that day |
 | Company breaches | The stock exchanges' filings, through our copy. Directly if our copy is behind | At every refresh |
 | 135,407 blocked scam sites | Two police lists on data.gov.tw, through our copy | When the list changes, about once a month |
-| Breaches we confirmed by hand, and ones we took back | Our copy | At every refresh |
+| Breaches in the news, and ones we took back | Our copy | At every refresh |
 
-"Our copy" is two files made from the public repository [tingkanting](https://github.com/Mikerpen22/tingkanting): a 3 KB feed and a 1 MB list of scam sites. `Hosted/` holds the job that makes them. It exists for three reasons:
+"Our copy" is two files: a feed of under 10 KB and a 1 MB list of scam sites. `Hosted/` holds the job that makes them from our database. It exists for three reasons:
 
 - **The exchanges only publish the latest day.** A phone that stays in a drawer for a week would miss a breach. The copy remembers 90 days.
 - **The police lists are 15 MB.** The copy boils them down to 1 MB.
-- **We can fix a mistake about a real company in hours.** Edit one file and push. An App Store update would take days.
-
-Companies that aren't on the stock market file nothing with the exchanges. So a second job collects breach headlines every morning and opens an issue with them. A person reads the articles and decides, because one wrong headline about a real company is worse than a day's delay.
+- **We can fix a mistake about a real company the same day.** One line to the database. An App Store update would take days.
 
 Nothing in the copy can make the app trust a phone number or a website. Those live in `directory.json` inside the app, and official sites are checked before the blocklist, so a bad download can't call your bank a scam.
 
-### The backend that isn't there
+### The backend: a kitchen and a counter
 
-You can't knock over a server that doesn't exist. There's no database, no login, no code of ours answering requests, and nothing to pay for. There are files, like a newspaper: printed once, then handed out by someone with more delivery vans than any attacker.
+Think of a bakery. There's a kitchen in the back, where the recipes and the ledger are, and a counter in front, where people pick up bread. Customers never walk into the kitchen. If the kitchen burns down at noon, this morning's bread is still on the counter.
 
-Two companies hand them out. GitHub Pages serves the feed. jsDelivr, a free network for open-source files that runs on Cloudflare and Fastly, serves the big list. Each is the other's backup. If both go down, the app keeps the list it has and asks the exchanges itself, and checking a message never needed the internet at all.
+**The counter is files.** Two companies hand them out. GitHub Pages serves the feed. jsDelivr, a free network for open-source files that runs on Cloudflare and Fastly, serves the big list. Each is the other's backup. If both go down, the app keeps the list it has and asks the exchanges itself, and checking a message never needed the internet at all.
 
-The job runs four times a day. The exchanges publish yesterday's filings once a day, at about 05:00, so the first run is at 05:20. It publishes only when something changed. Then it fetches the files back from both networks, as a phone would. If anything fails, it assigns you an issue called 資料更新失敗, and GitHub tells you about it.
+**The kitchen is a small database.** It's D1, Cloudflare's SQLite. It holds the incidents, the filings, what we took back and why, every proposal and what we decided, and every earlier version of a story. Only the data job has the key, and phones don't know it exists.
 
-GitHub does the work, but it doesn't keep the time. A 36-line Worker on your Cloudflare account does. It works like the night guard who rings the baker at five: it starts the job, checks that a run has worked since yesterday, and emails you if not. It has no web address, so nobody else can ring. Its key can start and stop jobs in this one repository and can't change a line of code.
+**The supplier leaves goods at the back door.** Every morning at 06:30 a Claude task reads the news and leaves proposals in a separate public repository, the inbox. It can't get into the kitchen and it can't touch the code.
+
+**The job checks every delivery.** Each proposal must quote its article. `claims.py` opens the article itself and looks for those exact words. The quotes must name the company, say what happened, and cover every kind of data and every number in the claim. If they don't, the claim stays at the door and you hear why.
+
+Before this, incidents lived in a file in the app's own repository. Adding one meant a branch, a pull request, a merge and a deploy: the ceremony for changing code, used for changing a fact. It was clumsy, and it was also risky. A robot that can propose a news story shouldn't be one careless click from changing the program.
+
+Four alarms watch each other, and none of them needs your email address:
+
+| If this stops | This notices |
+| :--- | :--- |
+| A source, the database or publishing | The job, which assigns you an issue called 資料更新失敗 |
+| The clock that starts the job four times a day | GitHub's own unreliable timer, which is good enough to ask "has the clock been here today?" |
+| The morning task | The job, when nobody has read the news for 30 hours |
+| All of GitHub's side | The morning task, which reads the feed as a phone would and sends you a notification |
+
+The clock is a 17-line Worker on your Cloudflare account. It has no web address, so nobody else can ring it. Its key can start and stop jobs in this one repository and can't change a line of code.
 
 The list's file name is the fingerprint of its contents (SHA-256). A phone compares names and downloads only when it sees a new one. If the bytes don't match the name, it throws them away and tries the other network.
 
@@ -98,6 +111,8 @@ The list's file name is the fingerprint of its contents (SHA-256). A phone compa
 GitHub Pages asks sites to stay under about 100 GB a month. At four visits a day, that was room for about 3,000 phones. Now it's about 800,000.
 
 What an attacker could still do: take over the GitHub account. Keep two-factor sign-in on. Even then the app can't be told to trust anything, and an official site can't be marked as a scam. They could publish a false story about a company.
+
+And what a machine could still get wrong: no person reads a story before it goes out. The check proves that the quotes are real. It can't prove that the 60-character summary, which a model writes, is fair to the whole article. A second agent tries to knock each one down first, and you can take one back with a single command. `Hosted/README.md` has it.
 
 ### Siri, and the doors outside the app
 
@@ -139,8 +154,8 @@ The detector was already fast, so we left it alone. The two real problems were e
 | `App` | The four tabs, one folder per feature: `Check`, `Rescue`, `Risk`, `Family`, `Settings`. `HowTo` plays the demos. `Siri` holds the doors outside the app |
 | `Shared` | What the app and its extensions both draw: the hand, the picture tiles and the verdict screen |
 | `Extensions` | Share sheet, SMS filter, widget |
-| `Hosted` | The data job, the morning news list, the support page and the privacy policy |
-| `.github` | The job that runs them and books its next turn, and the checks on every push |
+| `Hosted` | The data job, the claim checker, the database, the clock, the morning task's instructions, the support page and the privacy policy |
+| `.github` | The job that runs them, and the checks on every push |
 | `Design` | How the character was chosen |
 | `Store` | The App Store listing, the notes for Apple's reviewers, and the code that draws the store images from real screens |
 | `Scripts` | Verify, build, run, refresh the bundled data, and draw the icon |
@@ -259,6 +274,12 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 
 **How good engineers work, as seen here:** they name the thing that must never happen before writing code, they reproduce a bug before fixing it, and they say what they didn't check.
 
+**Facts and code change for different reasons, so keep them apart.** We put incidents in the code repository because it was there. Every fact then needed a code review, and anyone who could add a fact could change the code. Splitting them took three small places instead of one: a repository for code, a database for facts, and an inbox for things nobody has checked. Ask who may write to a file before you ask where to put it.
+
+**Don't ask the author if the quote is real.** The first plan had a model write a claim and another model approve it. Two polite colleagues will happily agree on the same mistake. So the last word belongs to a dull little program that opens the article and looks for the sentence. A model is good at reading the news. A string comparison is good at not being talked into things.
+
+**Passing for the wrong reason is failing.** The first tests of the claim checker were all green, because every bad example was refused. When we looked, several were refused by some other rule than the one being tested. Now each test names the exact reason it expects.
+
 ## Things that will need care
 
 - **The police dashboard has no published API.** It works without a key today and could change without notice. The app keeps the last numbers and says so when it can't update.
@@ -266,7 +287,7 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 - **Ten organisations have no phone number**, because none could be confirmed on an official page. The app offers 165 for those.
 - **Nobody has test-dialled the numbers.** Do that before release.
 - **Siri AI, Visual Intelligence and the spoken phrases haven't been tried on a real iPhone.** They compile, and the parts a simulator can run work. Try each one once.
-- **An issue called 資料更新失敗 means that the data job failed.** One source failing keeps its last good part, so a single failure isn't urgent. Several days in a row are. An email called 停看聽的資料沒有更新 is more serious: GitHub refused the clock, or no run has worked since yesterday. Phones ask the exchanges themselves when the copy is behind, but the scam-site list and our corrections would wait. The usual cause would be a cancelled key. `Hosted/README.md` says how to make a new one.
+- **An issue called 資料更新失敗 means that the data job failed.** One source failing keeps its last good part, so a single failure isn't urgent. Several days in a row are. If it says that the clock hasn't started a run for a day, the usual cause would be a cancelled key. Phones ask the exchanges themselves when the copy is behind, but the scam-site list and our corrections would wait. `Hosted/README.md` says how to make a new one.
 - **Installed apps read `feed.json` forever.** You can add to it. You can't rename things in it, or use an `exposed` value that older versions don't know.
 - **The rescue steps need a yearly check.** Older police pages say banks hold money for 24 hours. The current rule says 48.
 

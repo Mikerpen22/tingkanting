@@ -17,56 +17,104 @@ The app reads the police statistics straight from 165dashboard.tw, because that 
 | Key in `feed.json` | Source |
 | --- | --- |
 | `changed` | When anything in the feed last changed. A phone ignores a feed older than one it has used, so an old copy can't undo a correction |
-| `filings` | Security-related 重大訊息 from TWSE and TPEx, kept for 90 days because the exchanges only publish the latest day |
+| `filings` | Security-related 重大訊息 from TWSE and TPEx, for the last 90 days. The exchanges only publish the latest day |
 | `exchanges` | The day we last read each exchange. If it's behind, phones ask the exchanges themselves |
-| `breaches` | Incidents we confirmed by hand, with a source |
+| `breaches` | Incidents from the last 120 days whose source says so, word for word |
 | `withdrawn` | IDs of incidents that turned out to be wrong. The app stops showing them |
 | `blocklist` | The name of the current blocklist. A phone downloads the list only when this changes |
 
 Every phone reads `feed.json`, so apps already installed must be able to read each new version of it. Adding a key is safe. Renaming one, or using an `exposed` value the app doesn't know, is not.
 
-## When it runs
+## How data gets there
 
-A small Cloudflare Worker in `clock/` starts `refresh.yml` at 05:20, 09:20, 13:20 and 17:20, Taipei time. The exchanges publish once a day, at about 05:00. A change here that reaches `main` starts it too.
-
-`refresh.yml` runs `build.py` and publishes only if something changed. Then `check.py` fetches the files from both networks, as a phone would. If any of that fails, the job assigns the owner an issue called 資料更新失敗, at most one a day.
-
-The clock watches from outside. It emails the owner when GitHub refuses to start a run, or when no run has worked since the same time yesterday. The `schedule` in `refresh.yml` is only a spare. GitHub runs those hours late and skips about half of them.
-
-### Set up the clock
-
-It needs three secrets:
-
-| Secret | What it is |
-| --- | --- |
-| `GITHUB_TOKEN` | A fine-grained token for this repository only, with Actions set to read and write. It can start and stop runs. It can't change code |
-| `ALERT_FROM` | An address on a domain that uses Cloudflare Email Routing |
-| `ALERT_TO` | Your address, verified in Email Routing |
-
-```sh
-cd Hosted/clock
-npx wrangler@4 deploy
-npx wrangler@4 secret put GITHUB_TOKEN   # and the other two
+```
+exchanges, police ──────────────┐
+morning task ─► inbox ─► claims.py ─► build.py ─► database
+                                         └──────► files on two networks ─► phones
 ```
 
-In a copy of this repository, change the address at the top of `worker.js` first. The clock has no web address, so nobody else can set it off.
+Code, data and proposals live in three places, so none of them can break the others:
 
-## If someone floods it
+| Place | What it holds | Who can write |
+| --- | --- | --- |
+| This repository | The code | The owner |
+| `database/`, a Cloudflare D1 (SQLite) database | Incidents, filings, what we took back, and every earlier version | The data job, and the owner |
+| [tingkanting-incidents](https://github.com/Mikerpen22/tingkanting-incidents), the inbox | Proposals nobody has checked yet | The morning task |
 
-There's no server, database or login to attack. The files sit on two separate networks: GitHub Pages, and [jsDelivr](https://www.jsdelivr.com/), which copies the `gh-pages` branch to Cloudflare and Fastly. A phone that can't reach one tries the other. The mirror's `feed.json` can be up to 12 hours old, so phones ask GitHub Pages for it first. A new blocklist has a new name, so the mirror has it at once and phones ask there first. If both are down, it keeps what it has and asks the exchanges directly. It uses a blocklist only if the SHA-256 matches.
+Phones never talk to the database. They read files made from it, so a flood of visitors can't reach it, and phones keep working when it's down.
 
-## Every morning
+## When it runs
 
-The first run after midnight opens an issue with the past day's headlines about breaches, from `news.py`, because a company that isn't listed on an exchange files nothing. Read the article. If a company that people here use confirmed it, add it to `curated/breaches.json` with the source, and close the issue. Nothing from the news reaches phones by itself.
+A small Cloudflare Worker in `clock/` starts `refresh.yml` at 05:20, 07:20, 12:20 and 18:20, Taipei time. The exchanges publish once a day, at about 05:00. A change here that reaches `main` starts it too.
+
+`refresh.yml` runs `build.py`, which saves what's new, makes the files, and publishes only if something changed. Then `check.py` fetches them from both networks, as a phone would.
+
+## The morning task
+
+A Claude task in the cloud follows [`morning.md`](morning.md) at 06:30. It reads the news, because a company that isn't listed on an exchange files nothing. It puts proposals in the inbox, and that's all it can do. It has no key to the database and can't change this repository.
+
+`claims.py` decides. It opens the article a proposal cites and publishes the incident only if all of this holds:
+
+- The article is at one of the outlets in `newsrooms.json`, or is the company's own filing.
+- Each quote in the proposal is in the article, word for word.
+- The quotes name the company, say what happened, and cover each kind of data and each number in the claim.
+- A denial is shown when the quotes have one.
+- We never took this incident back, and no other entry covers it.
+
+At most 10 go out in one run. No person reads them first. The program can check that the quotes are real. It can't check that the summary, which a model writes, is fair to the whole article.
 
 ## Correct something
 
-Edit `curated/breaches.json`, or add the incident's ID to `curated/withdrawn.json`. Pushing to `main` publishes the change, and phones pick it up at their next refresh.
+Take an incident off every phone:
+
+```sh
+cd Hosted/database
+npx wrangler@4 d1 execute tingkanting --remote --command "INSERT INTO withdrawals (id, why) VALUES ('ikea-20261111', 'The leak was at another company')"
+gh workflow run refresh.yml
+```
+
+It's gone from the public files within a few minutes, and from each phone at its next refresh. Nothing proposed later brings it back. To change one, `UPDATE incidents SET summary = '…' WHERE id = '…'` the same way. Your word is final: `claims.py` doesn't check it. The earlier version stays in `history`, and D1's Time Travel can restore the whole database to an earlier minute.
+
+## When something breaks
+
+| What | Who notices |
+| --- | --- |
+| A source, the database or publishing fails, or a proposal is refused | `refresh.yml` assigns the owner an issue called 資料更新失敗, at most one a day |
+| The clock stops | The spare `schedule` in `refresh.yml` finds no run from the clock for a day, and does the same |
+| The morning task stops | `build.py` finds `checked.json` more than 30 hours old, and does the same |
+| Phones stop getting new data | The morning task reads the public feed, and sends the owner a notification |
+
+A source that fails or looks wrong changes nothing: its last good part stays. If the database has lost an incident, nothing is published.
+
+## If someone floods it
+
+The files sit on two separate networks: GitHub Pages, and [jsDelivr](https://www.jsdelivr.com/), which copies the `gh-pages` branch to Cloudflare and Fastly. A phone that can't reach one tries the other. The mirror's `feed.json` can be up to 12 hours old, so phones ask GitHub Pages for it first. A new blocklist has a new name, so the mirror has it at once and phones ask there first. If both are down, a phone keeps what it has and asks the exchanges directly. It uses a blocklist only if the SHA-256 matches.
+
+The database answers only to its key, and its address isn't published. The clock has no address at all.
+
+## Set it up
+
+```sh
+cd Hosted/database
+npx wrangler@4 d1 create tingkanting
+npx wrangler@4 d1 execute tingkanting --remote --file schema.sql
+npx wrangler@4 deploy
+key=$(openssl rand -hex 32)
+printf %s "$key" | npx wrangler@4 secret put KEY
+printf %s "$key" | gh secret set DATABASE_KEY
+gh secret set DATABASE_URL               # the address that deploy printed
+
+cd ../clock
+npx wrangler@4 deploy
+npx wrangler@4 secret put GITHUB_TOKEN   # fine-grained, this repository only, Actions: read and write
+```
+
+The clock's token can start and stop runs. It can't change code. In a copy of this repository, change the address at the top of `clock/worker.js` first.
 
 ## Run it locally
 
 ```sh
-python3 Hosted/build.py .build/data
+DATABASE_URL=… DATABASE_KEY=… python3 Hosted/build.py .build/data ../tingkanting-incidents
 ```
 
-It needs only Python 3. If a source is down, its last good part stays and the run ends with an error. `python3 Hosted/test_build.py` runs the job's tests, and `node --test Hosted/clock/worker.test.mjs` runs the clock's.
+It saves to the real database, so use one of your own to experiment. It needs only Python 3. `Scripts/verify.sh` runs all of the tests here.

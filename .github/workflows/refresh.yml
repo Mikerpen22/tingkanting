@@ -9,16 +9,21 @@ on:
 permissions: {}
 jobs:
   refresh:
+    # The clock's key could start a run on any branch.
+    if: github.ref == 'refs/heads/main'
     permissions: { contents: write, actions: write }
     concurrency: { group: refresh }
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: python3 Hosted/test_build.py
+      - run: python3 Hosted/test_build.py && python3 Hosted/test_claims.py
+      # Without it, the rest of the data still goes out and the run ends with an error.
+      - run: git clone --quiet --depth 1 https://github.com/Mikerpen22/tingkanting-incidents inbox || true
       # The published branch holds one commit. Keeping every copy of the blocklist would add up.
-      - run: |
-          # Starts over only when the branch really isn't there (2). A failed fetch must stop here, or it would wipe the saved filings.
+      - env: { DATABASE_URL: "${{ secrets.DATABASE_URL }}", DATABASE_KEY: "${{ secrets.DATABASE_KEY }}" }
+        run: |
+          # Starts over only when the branch really isn't there (2). After a failed fetch it must stop, or phones would lose what they have.
           found=0; git ls-remote --exit-code origin gh-pages >/dev/null || found=$?
           case $found in
             0) git fetch origin gh-pages:gh-pages; git worktree add public gh-pages ;;
@@ -28,7 +33,7 @@ jobs:
           cp -R Hosted/site/. public/
           sed -i "s/{year}/$(TZ=Asia/Taipei date +%Y)/g" public/index.html
           failed=0
-          python3 Hosted/build.py public/data || failed=1
+          python3 Hosted/build.py public/data inbox || failed=1
           cd public
           touch .nojekyll
           tree=$(git add -A && git write-tree)
@@ -42,28 +47,16 @@ jobs:
           exit $failed
       - if: "!cancelled()"
         run: python3 Hosted/check.py public/data
+      # The clock starts four runs a day. If it stops, this spare timer is what notices.
+      - if: always() && github.event_name == 'schedule'
+        run: |
+          started=$(gh run list --workflow refresh.yml --event workflow_dispatch --created ">$(date -u -d '1 day ago' +%FT%TZ)" --limit 1 --json databaseId --jq length)
+          if [ "$started" = 0 ]; then echo "::error::The clock hasn't started a run for a day"; exit 1; fi
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
       # GitHub switches a schedule off after 60 days without a commit. Enabling it again restarts that clock.
       - if: always()
         run: gh workflow enable refresh.yml
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
-
-  news:
-    permissions: { contents: read, issues: write }
-    concurrency: { group: news }
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # Google sometimes turns GitHub away. The next run tries again.
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # One list a day, and only our own count, since anyone can open an issue. The headlines go through a file, so text from the web never becomes part of a command.
-      - run: |
-          title="可能的資安事件 $(TZ=Asia/Taipei date +%F)"
-          titles=$(gh issue list --state all --limit 100 --json title,author --jq '.[] | select(.author.login == "app/github-actions").title')
-          if grep -qxF "$title" <<< "$titles"; then echo "Already listed today"; exit; fi
-          python3 Hosted/news.py > headlines.md
-          if [ -s headlines.md ]; then gh issue create --title "$title" --body-file headlines.md; fi
-        env: { GH_TOKEN: "${{ github.token }}" }
 
   # GitHub emails whoever started a run, and here that is a bot. An issue assigned to the owner reaches them instead, once a day.
   alarm:
@@ -76,7 +69,7 @@ jobs:
     steps:
       - run: |
           title="資料更新失敗 $(TZ=Asia/Taipei date +%F)"
-          titles=$(gh issue list --state all --limit 100 --json title,author --jq '.[] | select(.author.login == "app/github-actions").title')
+          titles=$(gh issue list --state all --author app/github-actions --limit 100 --json title --jq '.[].title')
           if grep -qxF "$title" <<< "$titles"; then echo "Already reported today"; exit; fi
           gh issue create --title "$title" --body "$RUN" --assignee "$GITHUB_REPOSITORY_OWNER"
         env:

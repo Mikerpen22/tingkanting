@@ -1,46 +1,63 @@
 #!/usr/bin/env python3
-"""Refresh the data the app reads. Usage: python3 build.py PUBLISHED_DIR
+"""Save what's new in the database, and make the files that phones read. Usage: python3 build.py PUBLISHED_DIR INBOX_DIR
 
-It writes feed.json, and a blocklist named by its hash. Each source fills in its own parts of feed.json. One that
-fails or looks wrong leaves its last good parts in place, and the run ends with an error.
+It needs DATABASE_URL and DATABASE_KEY. A source that fails or looks wrong changes nothing, and the run ends with an
+error. The files are feed.json, and a blocklist named by its hash.
 """
 import csv
 import datetime
-import functools
 import hashlib
 import http.client
 import io
 import json
+import os
 import pathlib
 import re
 import struct
 import sys
 import urllib.request
 
+import claims
+
 # Listed (L) and over-the-counter (O), both from the TWSE's open data site. TPEx's own server refuses GitHub's machines.
 MARKETS = ["L", "O"]
 # The police's datasets on data.gov.tw, by the column that holds the site.
 DOMAINS = {"網域": 176455, "網址": 160055}
-TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
-FILING_DAYS = 90
+LARGEST_FILE = 50_000_000
 # What a source can throw when it's down, cut short or serving something else.
 UNREADABLE = (OSError, ValueError, LookupError, TypeError, csv.Error, http.client.HTTPException)
-EXPOSURES = {"name", "phone", "address", "email", "nationalID", "card", "password", "order", "photo"}
-# What the app needs. It can't read a feed without all of it.
-FEED_FIELDS = {"changed", "breaches", "withdrawn", "filings", "exchanges", "blocklist"}
-BREACH_FIELDS = {"id", "company", "organisationID", "date", "summary", "exposed", "deniesLeak", "source"}
+# The morning task looks at the news every day. A little over a day without it means that it stopped.
+LONGEST_SILENCE = datetime.timedelta(hours=30)
 # Wider than the app's own rule, which makes the final call.
 SECURITY = re.compile("駭客|攻擊|勒索|資安|資通安全|資訊安全|個資|個人資料|客戶資料|外洩")
-# Hosting and social services that many honest sites share. Listing one would flag all of them.
-SHARED = {"netlify.app", "vercel.app", "github.io", "web.app", "pages.dev", "google.com", "sites.google.com",
-          "facebook.com", "line.me", "lin.ee", "instagram.com", "t.me", "myshopify.com", "wixsite.com", "blogspot.com",
-          "apple.com", "apps.apple.com", "play.google.com", "youtube.com", "shopee.tw"}
+# Hosting, mail, social and link-shortening services that many honest sites share. Listing one would flag all of them.
+SHARED = {"netlify.app", "vercel.app", "github.io", "web.app", "firebaseapp.com", "pages.dev", "workers.dev", "herokuapp.com",
+          "onrender.com", "google.com", "sites.google.com", "drive.google.com", "docs.google.com", "forms.gle", "goo.gl", "gmail.com",
+          "facebook.com", "m.facebook.com", "fb.me", "messenger.com", "line.me", "lin.ee", "instagram.com", "t.me", "telegram.org",
+          "whatsapp.com", "wa.me", "x.com", "threads.net", "threads.com", "tiktok.com", "youtube.com", "youtu.be", "myshopify.com",
+          "wixsite.com", "weebly.com", "blogspot.com", "wordpress.com", "medium.com", "notion.site", "linktr.ee", "portaly.cc",
+          "bit.ly", "reurl.cc", "tinyurl.com", "lihi.cc", "lihi1.com", "lihi2.com", "lihi3.com", "ppt.cc", "pse.is", "s.id", "is.gd",
+          "apple.com", "apps.apple.com", "play.google.com", "outlook.com", "yahoo.com", "shopee.tw", "amazonaws.com", "cloudfront.net"}
+# Endings like com.tw, under which anyone can register.
+ENDING = re.compile(r"(com|org|net|gov|edu|idv|game|ebiz|club|co|or|ne|ac|go|mil)\.[a-z]{2}")
 
 
 def fetch(url):
+    if not url.startswith("https://"):
+        raise ValueError(f"not a secure address: {url}")
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(request, timeout=60) as response:
-        return response.read().decode("utf-8-sig")
+        if len(data := response.read(LARGEST_FILE + 1)) > LARGEST_FILE:
+            raise ValueError("far too large")
+        return data.decode("utf-8-sig")
+
+
+def database(found=None):
+    """What we know. With something found, it's saved first, all of it or none."""
+    headers = {"Authorization": f"Bearer {os.environ['DATABASE_KEY']}", "User-Agent": "tingkanting"}
+    body = None if found is None else json.dumps(found, ensure_ascii=False).encode()
+    with urllib.request.urlopen(urllib.request.Request(os.environ["DATABASE_URL"], body, headers), timeout=60) as response:
+        return json.load(response)
 
 
 def table(text, column):
@@ -52,30 +69,26 @@ def table(text, column):
     return rows
 
 
-def minguo(date):
-    return f"{date.year - 1911}{date:%m%d}"
+def day(minguo):
+    """The exchanges count years from 1911: 1151223 is 2026-12-23."""
+    return f"{datetime.datetime.strptime(str(int(minguo) + 1911_0000), '%Y%m%d'):%Y-%m-%d}"
 
 
-def filings(market, feed, _):
-    """The exchanges only publish the latest day, so the feed remembers the rest."""
+def filings(market):
+    """The security incidents in the exchange's file, and the day it's from."""
     rows = table(fetch(f"https://mopsfin.twse.com.tw/opendata/t187ap04_{market}.csv"), "出表日期")
-    today = datetime.datetime.now(TAIPEI)
     # A day without filings leaves only the header.
-    made = rows[0]["出表日期"] if rows else minguo(today)
-    day = datetime.datetime.strptime(str(int(made) + 1911_0000), "%Y%m%d")
-    limit = minguo(today - datetime.timedelta(days=FILING_DAYS))
-    found = feed.get("filings", []) + [row for row in rows if SECURITY.search(row["主旨"])]
-    unique = {(row["發言日期"], row["發言時間"], row["公司代號"]): row for row in found if row["發言日期"] >= limit}
-    return {
-        "filings": [unique[key] for key in sorted(unique, reverse=True)],
-        "exchanges": {**feed.get("exchanges", {}), market: f"{day:%Y-%m-%d}T00:00:00+08:00"},
-    }
+    made = day(rows[0]["出表日期"]) if rows else f"{datetime.datetime.now(claims.TAIPEI):%Y-%m-%d}"
+    found = [{"id": claims.filing_id(row), "filed": day(row["發言日期"]), "company": row["公司名稱"], "original": row}
+             for row in rows if SECURITY.search(row["主旨"])]
+    return found, f"{made}T00:00:00+08:00"
 
 
 def host(field):
     text = re.sub(r"^\??(https?://)?(www\.)?", "", field.strip().lower())
     name = re.split(r"[/?:#]", text)[0].strip()
-    return name if re.fullmatch(r"[a-z0-9._-]+\.[a-z0-9-]+", name) and name not in SHARED else None
+    is_one_site = re.fullmatch(r"[a-z0-9._-]+\.[a-z0-9-]+", name) and name not in SHARED and not ENDING.fullmatch(name)
+    return name if is_one_site else None
 
 
 def fnv1a(name):
@@ -91,53 +104,73 @@ def police_file(dataset):
     return fetch(record["result"]["distribution"][0]["resourceDownloadUrl"])
 
 
-def blocklist(_, out):
+def blocklist(out):
+    """The police's scam sites as one file: sorted hashes, 8 bytes each."""
     names = {host(row[column]) for column, dataset in DOMAINS.items() for row in table(police_file(dataset), column)} - {None}
     hashes = sorted({fnv1a(name) for name in names})
     # One list covers the last 12 months, so it may lose a month as it gains one. Losing a fifth means something is wrong.
     if any(len(hashes) < old.stat().st_size // 8 * 8 // 10 for old in out.glob("blocklist-*.bin")):
         raise ValueError(f"only {len(hashes)} domains")
-    data = struct.pack(f"<{len(hashes)}Q", *hashes)
-    version = hashlib.sha256(data).hexdigest()
-    for old in out.glob("blocklist-*.bin"):
-        old.unlink()
-    (out / f"blocklist-{version}.bin").write_bytes(data)
-    return {"blocklist": version}
+    return struct.pack(f"<{len(hashes)}Q", *hashes)
 
 
-def curated(_, __):
-    here = pathlib.Path(__file__).parent / "curated"
-    breaches = json.loads((here / "breaches.json").read_text(encoding="utf-8"))
-    # The app drops the whole feed over one bad entry, and with it every correction.
-    for breach in breaches:
-        if breach.keys() != BREACH_FIELDS or not EXPOSURES.issuperset(breach["exposed"]):
-            raise ValueError(f"{breach.get('id')}: wrong fields or exposures")
-        # The app reads dates only in this form.
-        datetime.datetime.strptime(breach["date"], "%Y-%m-%dT%H:%M:%S%z")
-    return {"breaches": breaches, "withdrawn": json.loads((here / "withdrawn.json").read_text(encoding="utf-8"))}
+def silence(inbox, now):
+    checked = datetime.datetime.fromisoformat(json.loads((inbox / "checked.json").read_text(encoding="utf-8"))["at"])
+    return [f"the morning task last looked at the news at {checked:%m-%d %H:%M}"] if now - checked > LONGEST_SILENCE else []
 
 
-def main(out):
+def main(out, inbox):
     out.mkdir(parents=True, exist_ok=True)
     path = out / "feed.json"
     last = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    feed = last
-    sources = {"curated": curated, "blocklist": blocklist, **{market: functools.partial(filings, market) for market in MARKETS}}
+    now = datetime.datetime.now(claims.TAIPEI)
     failures = []
-    for name, read in sources.items():
+
+    def attempt(name, work, otherwise):
         try:
-            feed = {**feed, **read(feed, out)}
+            return work()
         except UNREADABLE as error:
             failures.append(f"{name}: {error}")
+            return otherwise
+
+    known = database()
+    markets = {market: attempt(market, lambda market=market: filings(market), ([], last.get("exchanges", {}).get(market))) for market in MARKETS}
+    sites = attempt("blocklist", lambda: blocklist(out), None)
+    failures += attempt("inbox", lambda: silence(inbox, now), [])
+    proposals = claims.open_proposals(inbox, now)
+    accepted, verdicts = claims.review(proposals, known, now)
+    # Said once. The same verdict again is no news.
+    failures += [f"{file}: {verdict}" for file, verdict in verdicts.items() if verdict not in (claims.PUBLISHED, known["verdicts"].get(file))]
+    known = database({
+        "incidents": accepted,
+        "filings": [filing for found, _ in markets.values() for filing in found],
+        "proposals": [{"file": file, "content": proposals[file], "verdict": verdict} for file, verdict in verdicts.items()],
+    })
+
+    feed = {
+        "breaches": sorted((breach for breach in known["incidents"] if claims.is_shown(breach, now) and breach["id"] not in known["withdrawn"]),
+                           key=lambda breach: (breach["date"], breach["id"]), reverse=True),
+        "withdrawn": known["withdrawn"],
+        "filings": known["filings"],
+        "exchanges": {market: made for market, (_, made) in markets.items() if made},
+        "blocklist": hashlib.sha256(sites).hexdigest() if sites else last.get("blocklist"),
+    }
+    kept = {breach["id"] for breach in feed["breaches"]} | set(feed["withdrawn"])
+    # Incidents only leave by being taken back or growing old. Anything else means that the database is wrong.
+    if lost := [breach["id"] for breach in last.get("breaches", []) if claims.is_shown(breach, now) and breach["id"] not in kept]:
+        sys.exit(f"nothing written, because the database has lost {lost}")
+    if not feed["blocklist"] or len(feed["exchanges"]) < len(MARKETS):
+        sys.exit("\n".join(["nothing written without every source once", *failures]))
     # Phones ignore a feed older than one they've used, so an old copy can't undo a correction.
-    if feed != last:
-        feed = {**feed, "changed": datetime.datetime.now(TAIPEI).isoformat(timespec="seconds")}
-    if missing := FEED_FIELDS - feed.keys():
-        sys.exit("\n".join([f"nothing written without {sorted(missing)}", *failures]))
-    path.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    changed = last["changed"] if feed == {key: last.get(key) for key in feed} else now.isoformat(timespec="seconds")
+    path.write_text(json.dumps({"changed": changed, **feed}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if sites and feed["blocklist"] != last.get("blocklist"):
+        for old in out.glob("blocklist-*.bin"):
+            old.unlink()
+        (out / f"blocklist-{feed['blocklist']}.bin").write_bytes(sites)
     print("\n".join(f"{file.name} {file.stat().st_size:,} bytes" for file in sorted(out.iterdir())))
     sys.exit("\n".join(failures) or None)
 
 
 if __name__ == "__main__":
-    main(pathlib.Path(sys.argv[1]))
+    main(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]))

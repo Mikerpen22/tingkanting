@@ -6,7 +6,7 @@ public struct HostedFeed: Sendable {
     public let changed: Date
     /// Security incidents filed in the last 90 days. The exchanges only publish the latest day.
     public let filings: [Breach]
-    /// Incidents we confirmed by hand.
+    /// Incidents from the news.
     public let breaches: [Breach]
     /// Incidents we got wrong and took back.
     public let withdrawn: Set<Breach.ID>

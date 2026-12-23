@@ -1,7 +1,7 @@
 import Foundation
 
 extension Breach {
-    /// Incidents confirmed by hand, as of the day the app was built.
+    /// Incidents from the news, as of the day the app was built.
     public static let archive = Resource.decode("breaches", as: [Breach].self)
 
     /// Adds newly found incidents, newest first, without repeating ones already known.
