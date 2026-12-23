@@ -35,11 +35,12 @@ enum Feed {
         await all(exchanges, read: DisclosureParser().breaches).flatMap { $0 }
     }
 
-    /// Nil when neither network has our copy, or only one older than the phone has used. An old one could undo a correction.
+    /// Nil when neither network has our copy, or only one older than the phone has used. An old one could undo a correction,
+    /// and one from the future would make the phone refuse every copy after it.
     static func hosted(since used: Date?) async -> HostedFeed? {
         for host in [copy, mirror] {
             let feed = await all([host.appending(path: "feed.json")], read: HostedFeed.init).first
-            if let feed, feed.changed >= used ?? .distantPast { return feed }
+            if let feed, feed.changed >= used ?? .distantPast, feed.changed < .now.addingTimeInterval(24 * 3600) { return feed }
         }
         return nil
     }

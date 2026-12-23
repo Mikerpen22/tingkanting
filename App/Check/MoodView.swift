@@ -67,9 +67,10 @@ struct MoodView: View {
 
     /// Each keeps its own time, so the four never blink together like a machine.
     private func blink() async {
-        guard !reduceMotion else { return }
+        guard !reduceMotion, !ProcessInfo.processInfo.isLowPowerModeEnabled else { return }
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(.random(in: 3...8)))
+            guard !Task.isCancelled else { return }
             withAnimation(.easeIn(duration: 0.07)) { isBlinking = true }
             try? await Task.sleep(for: .seconds(0.1))
             withAnimation(.easeOut(duration: 0.12)) { isBlinking = false }

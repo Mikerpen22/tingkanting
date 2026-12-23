@@ -37,6 +37,10 @@ public struct FraudStats: Codable, Equatable, Sendable {
             let body: Body
         }
         let body = try JSONDecoder.scamKit.decode(Response.self, from: data).body
+        // The screen draws one bubble per person. Taiwan loses about NT$10 billion in a bad month, or 1 million of these units.
+        guard (1...1_000_000).contains(body.TotalCases), ([body.TotalLosses] + body.TopFive.map(\.Losses)).allSatisfy((0...1e9).contains) else {
+            throw CocoaError(.coderInvalidValue)
+        }
         self.init(
             date: body.Date, cases: body.TotalCases, loss: Int(body.TotalLosses * 10_000),
             // The police split 假交友 by what comes after it. People only need it once.

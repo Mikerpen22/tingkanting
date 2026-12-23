@@ -57,6 +57,7 @@ struct DrawnSettings<Row: View>: View {
     var scroll = 0.0
     @ViewBuilder let row: Row
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isScrolled = false
 
     var body: some View {
@@ -72,7 +73,7 @@ struct DrawnSettings<Row: View>: View {
         }
         .padding(.horizontal, 18)
         .offset(y: isScrolled ? -scroll : 0)
-        .onAppear { withAnimation(.easeInOut(duration: 0.8).delay(0.7)) { isScrolled = true } }
+        .onAppear { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.8).delay(0.7)) { isScrolled = true } }
     }
 
     private func group(_ rows: [Double]) -> some View {

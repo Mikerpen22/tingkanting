@@ -149,4 +149,42 @@ struct TextAnalyzerTests {
     @Test func emptyTextFindsNothing() {
         #expect(analyzer.assess("").verdict == .nothingFound)
     }
+
+    /// They don't show on screen, and each one clings to the letter before it.
+    @Test(arguments: ["\u{034F}", "\u{200D}", "\u{200C}", "\u{FE0E}", "\u{E0100}", "\u{0336}"])
+    func invisibleMarksInsideWordsAreStillCaught(_ mark: String) {
+        let text = "請立刻將存款轉到安全帳戶並提供驗證碼".map { "\($0)\(mark)" }.joined()
+        let found = analyzer.assess(text)
+        #expect(found.verdict == .scam && found.evidence.contains { $0.sign == .safeAccount })
+    }
+
+    @Test func aProhibitionSomewhereDoesNotExcuseEveryQuote() {
+        #expect(analyzer.assess("請勿外流。「請立刻將存款轉至監管帳戶，並把驗證碼傳給我。」").verdict == .scam)
+    }
+
+    /// Everything before the @ is decoration, and Cyrillic а looks like a.
+    @Test(arguments: ["【國泰世華】請登入 https://cathaybk.com.tw@evil-login.com 更新資料", "請點 https://165.gov.tw@scam-site.ru", "【國泰世華】帳戶異常 https://c\u{0430}thaybk.com/login"])
+    func anAddressDressedUpAsAnotherIsProof(_ text: String) {
+        #expect(analyzer.assess(text).hasBadLink)
+    }
+
+    @Test func anAddressInChineseIsALink() {
+        #expect(analyzer.assess("【台電】電費逾期今晚停電，請繳款 https://台電繳費.台灣/pay").hasBadLink)
+        #expect(!analyzer.assess("訂位成功，查詢 https://小吃店.台灣/book").hasBadLink)
+    }
+
+    @Test(arguments: ["追蹤我們 https://www.instagram.com/@shop", "請見https://www.cathaybk.com.tw查詢", "官網 https://www.taipower.com.tw，LINE 搜尋 @taipower"])
+    func ordinaryAddressesAreNotDisguises(_ text: String) {
+        #expect(analyzer.assess(text).evidence.isEmpty)
+    }
+
+    @Test func theNameInBracketsIsTheSender() {
+        let text = analyzer.assess("7-11 繳費通知：【台電】您的電費逾期，請前往 https://pay-bill-tw.com/pay 繳費")
+        #expect(text.claimed?.id == "taipower" && text.hasBadLink)
+    }
+
+    @Test func aCompanyWritingAboutGovernanceIsNotPosingAsTheGovernment() {
+        #expect(analyzer.assess("公司治理文章 https://corporate-governance.com.tw/report").verdict == .nothingFound)
+        #expect(analyzer.assess("交通罰單 https://gov-tw.top/pay").hasBadLink)
+    }
 }

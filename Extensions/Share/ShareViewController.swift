@@ -44,9 +44,9 @@ private enum SharedContent {
         item as? String ?? (item as? URL)?.absoluteString ?? (item as? Data).flatMap { String(data: $0, encoding: .utf8) }
     }
 
-    /// Photos hands over a file, and the screenshot editor the picture itself.
+    /// Photos hands over a file, and the screenshot editor the picture itself. A web address would be fetched, so it's left alone.
     @Sendable private static func picture(_ item: NSSecureCoding?) -> Data? {
-        item as? Data ?? (item as? URL).flatMap { try? Data(contentsOf: $0) } ?? (item as? UIImage)?.pngData()
+        item as? Data ?? (item as? URL).flatMap { $0.isFileURL ? try? Data(contentsOf: $0) : nil } ?? (item as? UIImage)?.pngData()
     }
 }
 

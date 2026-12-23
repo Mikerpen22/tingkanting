@@ -38,8 +38,25 @@ struct RenderIcon {
     }
 
     @MainActor private static func save(_ icon: some View, isOpaque: Bool, to url: URL) throws {
-        let renderer = ImageRenderer(content: icon)
-        renderer.isOpaque = isOpaque
-        try NSBitmapImageRep(cgImage: renderer.cgImage!).representation(using: .png, properties: [:])!.write(to: url)
+        try NSBitmapImageRep(cgImage: smooth(icon, isOpaque: isOpaque)).representation(using: .png, properties: [:])!.write(to: url)
+    }
+
+    /// In 8 bits, CoreGraphics scatters noise over every gradient. Nobody can see it, but it doubled the size of the app.
+    /// So this draws in 16 bits and rounds.
+    @MainActor private static func smooth(_ icon: some View, isOpaque: Bool) -> CGImage {
+        let side = 1024, space = CGColorSpace(name: CGColorSpace.sRGB)!
+        let alpha = isOpaque ? CGImageAlphaInfo.noneSkipLast : .premultipliedLast
+        let fine = CGContext(
+            data: nil, width: side, height: side, bitsPerComponent: 16, bytesPerRow: side * 8, space: space,
+            bitmapInfo: alpha.rawValue | CGBitmapInfo.byteOrder16Little.rawValue
+        )!
+        ImageRenderer(content: icon).render { _, draw in draw(fine) }
+        let values = UnsafeBufferPointer(start: fine.data!.assumingMemoryBound(to: UInt16.self), count: side * side * 4)
+        let rounded = Data(values.map { UInt8((Int($0) * 255 + 32_767) / 65_535) })
+        return CGImage(
+            width: side, height: side, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: side * 4, space: space,
+            bitmapInfo: CGBitmapInfo(rawValue: alpha.rawValue), provider: CGDataProvider(data: rounded as CFData)!,
+            decode: nil, shouldInterpolate: false, intent: .defaultIntent
+        )!
     }
 }

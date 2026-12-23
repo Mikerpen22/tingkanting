@@ -12,6 +12,7 @@ struct HowTo<Screen: View>: View {
     /// The screen as it looks once this many steps are done.
     @ViewBuilder let screen: (Int) -> Screen
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var done = 0
     @State private var isPressing = false
     @State private var skips = 0
@@ -65,7 +66,7 @@ struct HowTo<Screen: View>: View {
             guard !Task.isCancelled else { return }
             if done < steps.count {
                 let hold = steps[done].holds ? 0.9 : 0.16
-                withAnimation(.easeOut(duration: hold)) { isPressing = true }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: hold)) { isPressing = true }
                 try? await Task.sleep(for: .seconds(hold))
                 guard !Task.isCancelled else { return }
             }
@@ -79,7 +80,7 @@ struct HowTo<Screen: View>: View {
     }
 
     private func advance() {
-        withAnimation(.spring(duration: 0.5, bounce: 0.16)) {
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.16)) {
             isPressing = false
             done = done < steps.count ? done + 1 : 0
         }

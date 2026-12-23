@@ -127,4 +127,11 @@ struct RiskTests {
         #expect(once.count { $0.organisationID == "cathaybk" } == 1)
         #expect(Breach.merge([], found + found).count == found.count)
     }
+
+    /// The police's figures are drawn as one bubble per person and saved, so an absurd one would crash the app at every launch.
+    @Test(arguments: [("0", "1"), ("-3", "1"), ("90000000", "1"), ("487", "1e300"), ("487", "-1")])
+    func figuresThatCannotBeRightAreRefused(_ cases: String, _ losses: String) {
+        let file = #"{"body":{"Date":"2026-12-21T00:00:00+08:00","TotalCases":\#(cases),"TotalLosses":\#(losses),"TopFive":[]}}"#
+        #expect(throws: (any Error).self) { try FraudStats(dashboard: Data(file.utf8)) }
+    }
 }

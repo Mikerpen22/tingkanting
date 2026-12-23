@@ -41,12 +41,13 @@ public struct Directory: Sendable {
 
     /// Prefers the name in 【brackets】 or at the start, because messages often mention several organisations.
     func claimed(in text: String) -> Organisation? {
+        let bracketed = text.firstRange(of: /[【\[][^】\]]{1,20}[】\]]/)
         let mentions = organisations.filter { $0.category != .hotline }.compactMap { organisation -> (Organisation, String.Index, Int)? in
             let hits = organisation.aliases
                 .compactMap { name in Self.firstMention(of: name.lowercased(), in: text).map { ($0, name.count) } }
             return hits.min { ($0.0, -$0.1) < ($1.0, -$1.1) }.map { (organisation, $0.0, $0.1) }
         }
-        return mentions.min { ($0.1, -$0.2) < ($1.1, -$1.2) }?.0
+        return mentions.filter { bracketed?.contains($0.1) == true }.min { ($0.1, -$0.2) < ($1.1, -$1.2) }?.0 ?? mentions.min { ($0.1, -$0.2) < ($1.1, -$1.2) }?.0
     }
 
     /// Chinese has no spaces, so 「平台電話」 contains 「台電」 and 「永遠傳來」 contains 「遠傳」.

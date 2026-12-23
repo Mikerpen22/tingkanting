@@ -3,6 +3,8 @@ import Foundation
 struct Link: Hashable, Sendable {
     let host: String
     let range: Range<String.Index>
+    /// Written to be read as another address: 「https://bank.com.tw@evil.com」, or with a Cyrillic а for an a.
+    var isDisguised = false
 }
 
 /// Decides what a message's links say about its sender.
@@ -11,7 +13,13 @@ struct LinkInspector: Sendable {
     let blocklist: Blocklist
 
     func links(in text: NormalizedText) -> [Link] {
-        text.matches(of: Self.pattern).compactMap { range in
+        let disguised = text.matches(of: Self.disguise), inChinese = text.matches(of: Self.chineseAddress)
+        let unusual = (disguised + inChinese).map { range in
+            let host = text.string[range].drop { $0 != "/" }.drop { $0 == "/" }
+            return Link(host: String(host), range: text.originalRange(of: range), isDisguised: disguised.contains(range))
+        }
+        return unusual + text.matches(of: Self.pattern).compactMap { range in
+            guard !(disguised + inChinese).contains(where: range.overlaps) else { return nil }
             let raw = text.string[range]
             let afterScheme = raw.range(of: "://").map { raw[$0.upperBound...] } ?? raw
             let host = afterScheme.prefix { !"/?:#".contains($0) }.lowercased()
@@ -25,13 +33,14 @@ struct LinkInspector: Sendable {
     }
 
     func evidence(for link: Link, claimed: Organisation?) -> Evidence? {
+        if link.isDisguised { return Evidence(.impostorLink, ranges: [link.range], detail: "這個網址假裝成別的網站。") }
         // First, so a bad entry in a downloaded list can't flag a bank or the police.
         if isOfficial(link.host) { return nil }
         if blocklist.contains(host: link.host) { return Evidence(.blockedLink, ranges: [link.range]) }
         if !isAccountable(link.host), let imitated = directory.organisations.first(where: { $0.tokens.contains { link.host.contains($0) } }) {
             return Evidence(.impostorLink, ranges: [link.range], detail: "這不是\(imitated.name)的官方網址。")
         }
-        if link.host.contains("gov") {
+        if !isAccountable(link.host), link.host.contains("gov") {
             return Evidence(.impostorLink, ranges: [link.range], detail: "這不是政府的網址。")
         }
         if Self.shorteners.contains(link.host) {
@@ -59,15 +68,21 @@ struct LinkInspector: Sendable {
     }
 
     private func isUnusual(_ host: String) -> Bool {
-        host.hasPrefix("xn--") || host.contains(".xn--")
+        host.hasPrefix("xn--") || host.contains(".xn--") || !host.utf8.allSatisfy { $0 < 128 }
             || host.allSatisfy { $0.isNumber || $0 == "." }
             || Self.riskyTopLevels.contains(host.split(separator: ".").last.map(String.init) ?? "")
     }
 
     private static let pattern = try! NSRegularExpression(
-        // Starting only where a word starts, and capping labels at DNS's 63, keeps long runs of letters fast.
-        pattern: #"(?<![a-z0-9-])(?:h[tx]{2}ps?://)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,}|\d{1,3})(?::\d+)?(?:/[a-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]*)?"#
+        // Starting only where a word starts, and capping labels at DNS's 63 and their number, keeps long runs of letters fast.
+        pattern: #"(?<![a-z0-9-])(?:h[tx]{2}ps?://)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){1,20}(?:[a-z]{2,}|\d{1,3})(?::\d+)?(?:/[a-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]*)?"#
     )
+
+    private static let disguise = try! NSRegularExpression(
+        pattern: #"h[tx]{2}ps?://(?:[a-z0-9._%:-]{1,200}@[a-z0-9-]+\.[a-z0-9.-]+|[a-z0-9.-]{0,60}[[\p{Cyrillic}\p{Greek}\p{Latin}]--[a-z]][^\s/?#]{0,60})"#
+    )
+    /// 「https://台電繳費.台灣」. Without the scheme it's only words, and Chinese right after an ordinary address isn't part of it.
+    private static let chineseAddress = try! NSRegularExpression(pattern: #"h[tx]{2}ps?://\p{Han}[^\s/?#]{0,60}"#)
 
     /// The top-level domains most common on the police blocklist, leaving out .com, .net and .tw.
     private static let riskyTopLevels: Set<String> = [

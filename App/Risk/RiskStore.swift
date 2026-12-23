@@ -29,6 +29,10 @@ final class RiskStore {
     private static let recent: TimeInterval = 120 * 24 * 3600
     /// We may correct something at any time, and asking our copy costs almost nothing.
     private static let fresh: TimeInterval = 3600
+    /// The police's figures can be two days behind, and their server answers in full each time.
+    private static let policeRest: TimeInterval = 4 * 3600
+    /// How long a source that didn't answer is left alone. Theirs never answers from abroad.
+    private static let retry: TimeInterval = 600
 
     private init() {}
 
@@ -38,6 +42,8 @@ final class RiskStore {
     private(set) var isRefreshing = false
     /// True when the last attempt couldn't get the police's figures.
     private(set) var isOutdated = false
+    @ObservationIgnored private var asked = Date.distantPast
+    @ObservationIgnored private var askedPolice = Date.distantPast
 
     /// Companies the person uses, so a breach there is about them.
     private(set) var followed: Set<String> = AppGroup.load(followedKey, as: Set<String>.self) ?? [] {
@@ -51,7 +57,11 @@ final class RiskStore {
 
     var unseenAlerts: Int { snapshot.breaches.count { isFollowed($0) && !snapshot.seen.contains($0.id) } }
 
-    func markSeen() { snapshot.seen = Set(snapshot.breaches.map(\.id)) }
+    func markSeen() {
+        let all = Set(snapshot.breaches.map(\.id))
+        // Setting it saves the whole snapshot.
+        if snapshot.seen != all { snapshot.seen = all }
+    }
 
     func setFollowing(_ id: String, _ isOn: Bool) {
         followed = isOn ? followed.union([id]) : followed.subtracting([id])
@@ -64,8 +74,9 @@ final class RiskStore {
 
     /// Asks only for what can have changed. Returns our copy, or nil if it wasn't asked for or didn't answer.
     func refreshIfStale() async -> HostedFeed? {
-        guard isOutdated || snapshot.updated.map({ abs($0.timeIntervalSinceNow) > Self.fresh }) ?? true else { return nil }
-        return await refresh(askingPolice: !hasYesterday)
+        func isOver(_ rest: TimeInterval, since date: Date) -> Bool { abs(date.timeIntervalSinceNow) > rest }
+        guard isOver(Self.retry, since: asked), isOutdated || isOver(Self.fresh, since: snapshot.updated ?? .distantPast) else { return nil }
+        return await refresh(askingPolice: !hasYesterday && (isOutdated || isOver(Self.policeRest, since: askedPolice)))
     }
 
     @discardableResult
@@ -93,7 +104,11 @@ final class RiskStore {
         if hosted != nil, day != nil || !askingPolice, !Task.isCancelled { next.updated = .now }
         snapshot = next
         // Leaving the app cancels a refresh. That says nothing about the source.
-        if !Task.isCancelled { isOutdated = askingPolice && day == nil }
+        if !Task.isCancelled {
+            asked = .now
+            if askingPolice { askedPolice = .now }
+            isOutdated = askingPolice && day == nil
+        }
         for breach in next.breaches where !known.contains(breach.id) && isFollowed(breach) { await Alerts.shared.send(breach) }
         return hosted
     }

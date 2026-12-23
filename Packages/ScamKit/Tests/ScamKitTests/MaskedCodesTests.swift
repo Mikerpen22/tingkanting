@@ -18,4 +18,18 @@ struct MaskedCodesTests {
     func keepsWhatTheFamilyNeedsToJudge(_ message: String) {
         #expect(message.maskingCodes == message)
     }
+
+    @Test(arguments: [
+        ("您的動態碼為 482910，請於 3 分鐘內輸入", "482910"), ("您的驗證碼為 1 2 3 4 5 6，切勿告知他人", "1 2 3 4 5 6"),
+        ("您的驗證碼為 １２３４５６，請勿告知他人", "１２３４５６"), ("信用卡後三碼 842，請核對", "842"), ("居留證號 A800000014，請確認", "A800000014"),
+        ("卡號 4111.2222.3333.4444", "4111"), ("您的验证码 482910", "482910"),
+    ])
+    func hidesCodesHoweverTheyAreWritten(_ message: String, _ secret: String) {
+        #expect(!message.maskingCodes.contains(secret))
+    }
+
+    @Test(arguments: ["驗證碼收到了嗎？12.24 09:30 前要繳 300 元", "要驗證碼的都是詐騙，請撥 165", "2026-12-24 前輸入密碼", "密碼請到 https://fetc-tw.top/8812345 重設"])
+    func aMessageAboutCodesKeepsItsDatesAndLinks(_ message: String) {
+        #expect(message.maskingCodes == message)
+    }
 }

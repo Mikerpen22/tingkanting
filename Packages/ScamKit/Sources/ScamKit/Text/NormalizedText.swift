@@ -51,10 +51,10 @@ struct NormalizedText {
     }
 
     /// Whether a match is part of advice about scams rather than a request. That's advice, or a scammer's words
-    /// in 「quotes」 when the message warns elsewhere.
+    /// in 「quotes」 when the message talks about scams elsewhere. A 「請勿」 elsewhere isn't enough.
     func isWarning(at range: Range<String.Index>, onlyScamTalk: Bool) -> Bool {
         let warnings = onlyScamTalk ? warnings.filter(\.isScamTalk) : warnings
-        return warnings.contains { $0.range.overlaps(range) } || (!warnings.isEmpty && isQuoted(range))
+        return warnings.contains { $0.range.overlaps(range) } || (warnings.contains(where: \.isScamTalk) && isQuoted(range))
     }
 
     /// The same text with talk about scams no longer excusing anything.
@@ -99,8 +99,9 @@ struct NormalizedText {
     )
 
     private static func fold(_ character: Character) -> Character? {
-        guard let scalar = character.unicodeScalars.first else { return nil }
-        if scalar.properties.isDefaultIgnorableCodePoint { return nil }
+        guard let scalar = character.unicodeScalars.first(where: { !$0.properties.isDefaultIgnorableCodePoint }) else { return nil }
+        // Joiners and accents cling to the letter before them. One hidden in every word would break every rule.
+        let character = character.unicodeScalars.count > 1 && character != "\r\n" ? Character(scalar) : character
         if let traditional = simplified[character] { return traditional }
         if (0xFF01...0xFF5E).contains(scalar.value), let half = UnicodeScalar(scalar.value - 0xFEE0) {
             return Character(half).lowercased().first

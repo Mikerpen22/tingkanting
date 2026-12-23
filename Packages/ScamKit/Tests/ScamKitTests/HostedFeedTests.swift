@@ -34,4 +34,12 @@ struct HostedFeedTests {
     @Test func aListIsNamedByTheHashOfItsBytes() {
         #expect(Blocklist.version(of: Data("abc".utf8)) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
     }
+
+    /// A tap on the source must open a page, never a call or a shortcut.
+    @Test func aSourceThatIsNotAPageIsLeftOut() throws {
+        let breach = #"{"id":"a","company":"A","organisationID":null,"date":"2026-12-22T00:00:00+08:00","summary":"a","exposed":[],"deniesLeak":false,"source":"SOURCE"}"#
+        let breaches = ["tel:0912345678", "https://www.cna.com.tw/a"].map { breach.replacing("SOURCE", with: $0) }.joined(separator: ",")
+        let file = #"{"changed":"2026-12-22T05:37:00+08:00","filings":[],"breaches":[\#(breaches)],"withdrawn":[],"blocklist":"","exchanges":{}}"#
+        #expect(try HostedFeed(data: Data(file.utf8)).breaches.map(\.source.scheme) == ["https"])
+    }
 }

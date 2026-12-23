@@ -26,7 +26,8 @@ public struct HostedFeed: Sendable {
         let file = try JSONDecoder.scamKit.decode(File.self, from: data)
         changed = file.changed
         filings = DisclosureParser().breaches(in: file.filings)
-        breaches = file.breaches
+        // Tapping a source must open a page, never start a call or a shortcut.
+        breaches = file.breaches.filter { $0.source.scheme == "https" }
         withdrawn = file.withdrawn
         blocklist = file.blocklist
         lastRead = file.exchanges.values.min() ?? .distantPast

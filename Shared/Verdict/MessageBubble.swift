@@ -24,8 +24,9 @@ struct MessageBubble: View {
             }
     }
 
+    /// A hundred marks say enough. A message made of links would nest thousands of texts, and freeze.
     private var text: Text {
-        message.pieces(marking: evidence.flatMap(\.ranges)).reduce(Text(verbatim: "")) { text, piece in
+        message.pieces(marking: Array(evidence.flatMap(\.ranges).prefix(100))).reduce(Text(verbatim: "")) { text, piece in
             let words = Text(verbatim: String(piece.text))
             return Text("\(text)\(piece.isMarked ? words.fontWeight(.semibold).foregroundStyle(verdict?.tint ?? Color(.ink)).customAttribute(Marked()) : words)")
         }
