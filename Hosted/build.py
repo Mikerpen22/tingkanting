@@ -30,6 +30,10 @@ UNREADABLE = (OSError, ValueError, LookupError, TypeError, csv.Error, http.clien
 LONGEST_SILENCE = datetime.timedelta(hours=30)
 # The exchange makes one file a day, and turns away about one of GitHub's machines in 16. The next run gets another machine.
 LONGEST_WITHOUT_FILE = datetime.timedelta(days=2)
+# Download the police's lists in full at least once a week, in case a file changed at the same address.
+BLOCKLIST_REFRESH = datetime.timedelta(days=7)
+# Dot-prefixed so cloudflare.py skips it and phones never download it.
+BLOCKLIST_STATE = ".blocklist.json"
 # Wider than the app's own rule, which makes the final call. Everything matching stays in the database.
 SECURITY = re.compile("駭客|攻擊|勒索|資安|資通安全|資訊安全|個資|個人資料|客戶資料|會員資料|外洩|入侵")
 # Same subject rules and columns as Packages/ScamKit/Sources/ScamKit/Risk/DisclosureParser.swift.
@@ -115,6 +119,12 @@ def filing_for_feed(row, covered):
     return {key: clean[key] for key in FILING_KEYS if key in clean}
 
 
+def filing_row_id(row):
+    clean = {key.strip(): value for key, value in reversed(row.items())}
+    code = clean["公司代號"] if "公司代號" in clean else clean.get("SecuritiesCompanyCode")
+    return f"{code}-{clean.get('發言日期', '')}-{clean.get('發言時間', '')}"
+
+
 def host(field):
     text = re.sub(r"^\??(https?://)?(www\.)?", "", field.strip().lower())
     name = re.split(r"[/?:#]", text)[0].strip()
@@ -129,20 +139,36 @@ def fnv1a(name):
     return value
 
 
-def police_file(dataset):
+def police_url(dataset):
     """The police change the file's address when they update it, so ask data.gov.tw for the current one."""
     record = json.loads(fetch(f"https://data.gov.tw/api/v2/rest/dataset/{dataset}"))
-    return fetch(record["result"]["distribution"][0]["resourceDownloadUrl"])
+    return record["result"]["distribution"][0]["resourceDownloadUrl"]
 
 
-def blocklist(out):
-    """The police's scam sites as one file: sorted hashes, 8 bytes each."""
-    names = {host(row[column]) for column, dataset in DOMAINS.items() for row in table(police_file(dataset), column)} - {None}
+def blocklist_is_fresh(out, last_hash, urls, now):
+    """Whether the published list is on disk, came from these exact addresses, and was downloaded within a week."""
+    state_path = out / BLOCKLIST_STATE
+    if not last_hash or not (out / f"blocklist-{last_hash}.bin").is_file() or not state_path.is_file():
+        return False
+    try:
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        downloaded = datetime.datetime.fromisoformat(state["at"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    return state.get("urls") == urls and datetime.timedelta(0) <= now - downloaded < BLOCKLIST_REFRESH
+
+
+def blocklist(out, last_hash, now):
+    """The police's scam sites as one file (sorted 8-byte hashes) and their source URLs, or (None, None) when unchanged."""
+    urls = {str(dataset): police_url(dataset) for dataset in DOMAINS.values()}
+    if blocklist_is_fresh(out, last_hash, urls, now):
+        return None, None
+    names = {host(row[column]) for column, dataset in DOMAINS.items() for row in table(fetch(urls[str(dataset)]), column)} - {None}
     hashes = sorted({fnv1a(name) for name in names})
     # One list covers the last 12 months, so it may lose a month as it gains one. Losing a fifth means something is wrong.
     if any(len(hashes) < old.stat().st_size // 8 * 8 // 10 for old in out.glob("blocklist-*.bin")):
         raise ValueError(f"only {len(hashes)} domains")
-    return struct.pack(f"<{len(hashes)}Q", *hashes)
+    return struct.pack(f"<{len(hashes)}Q", *hashes), urls
 
 
 def silence(inbox, now):
@@ -170,18 +196,22 @@ def main(out, inbox):
     known = database()
     made = last.get("exchanges", {})
     markets = {market: attempt(market, lambda market=market: filings(market), ([], made.get(market)), made.get(market)) for market in MARKETS}
-    sites = attempt("blocklist", lambda: blocklist(out), None)
+    sites, police_urls = attempt("blocklist", lambda: blocklist(out, last.get("blocklist"), now), (None, None))
     failures += attempt("inbox", lambda: silence(inbox, now), [])
     proposals = claims.open_proposals(inbox, now)
     accepted, verdicts = claims.review(proposals, known, now)
     # Said once. The same verdict again is no news.
     failures += [f"{file}: {verdict}" for file, verdict in verdicts.items()
                  if verdict not in (claims.PUBLISHED, known["proposals"].get(file, {}).get("verdict"))]
-    known = database({
-        "incidents": accepted,
-        "filings": [filing for found, _ in markets.values() for filing in found],
-        "proposals": [{"file": file, "content": proposals[file], "verdict": verdict} for file, verdict in verdicts.items()],
-    })
+    known_filings = {filing_row_id(row) for row in known["filings"]}
+    new_filings = [filing for found, _ in markets.values() for filing in found if filing["id"] not in known_filings]
+    changed_proposals = [
+        {"file": file, "content": proposals[file], "verdict": verdict}
+        for file, verdict in verdicts.items()
+        if known["proposals"].get(file) != {"content": proposals[file], "verdict": verdict}
+    ]
+    if accepted or new_filings or changed_proposals:
+        known = database({"incidents": accepted, "filings": new_filings, "proposals": changed_proposals})
 
     breaches = sorted((breach for breach in known["incidents"] if claims.is_shown(breach, now) and breach["id"] not in known["withdrawn"]),
                       key=lambda breach: (breach["date"], breach["id"]), reverse=True)
@@ -201,10 +231,16 @@ def main(out, inbox):
     # Phones ignore a feed older than one they've used, so an old copy can't undo a correction.
     changed = last["changed"] if feed == {key: last.get(key) for key in feed} else now.isoformat(timespec="seconds")
     path.write_text(json.dumps({"changed": changed, **feed}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    if sites and feed["blocklist"] != last.get("blocklist"):
-        for old in out.glob("blocklist-*.bin"):
-            old.unlink()
-        (out / f"blocklist-{feed['blocklist']}.bin").write_bytes(sites)
+    if sites:
+        list_file = out / f"blocklist-{feed['blocklist']}.bin"
+        if not list_file.is_file():
+            for old in out.glob("blocklist-*.bin"):
+                old.unlink()
+            list_file.write_bytes(sites)
+        (out / BLOCKLIST_STATE).write_text(
+            json.dumps({"urls": police_urls, "at": now.isoformat(timespec="seconds")}, sort_keys=True),
+            encoding="utf-8",
+        )
     print("\n".join(f"{file.name} {file.stat().st_size:,} bytes" for file in sorted(out.iterdir())))
     sys.exit("\n".join(failures) or None)
 

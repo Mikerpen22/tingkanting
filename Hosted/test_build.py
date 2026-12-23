@@ -164,6 +164,95 @@ class BuildTests(unittest.TestCase):
             self.assertIsNone(build.filing_for_feed({**base, "主旨": subject}, set()), subject)
         self.assertIsNone(build.filing_for_feed({key: base[key] for key in base if key != "說明"} | {"主旨": "公告本公司發生資安事件"}, set()))
 
+    def test_skips_database_post_when_nothing_is_new(self):
+        row = build.table(FILING, "出表日期")[0]
+        file = f"{NOW:%Y-%m-%d}/a.json"
+        # First see what verdict "{" gets, then replay with that verdict and the filing already known.
+        _, _, first = self.run_build(proposal="{")
+        verdict = first["proposals"][0]["verdict"]
+        known = {**KNOWN, "filings": [row], "proposals": {file: {"content": "{", "verdict": verdict}}}
+        _, _, saved = self.run_build(lambda url: FILING if "t187ap04_L" in url else DOWN(url), known=known, proposal="{")
+        self.assertEqual(saved, {})
+
+        # A changed verdict still writes to the database.
+        stale = {**known, "proposals": {file: {"content": "{", "verdict": "older reason"}}}
+        _, _, saved = self.run_build(lambda url: FILING if "t187ap04_L" in url else DOWN(url), known=stale, proposal="{")
+        self.assertEqual(saved["proposals"], [{"file": file, "content": "{", "verdict": verdict}])
+
+    def test_skips_police_downloads_until_an_address_changes_the_list_is_missing_or_a_week_passes(self):
+        urls = {"176455": "https://police.example/a-v1.csv", "160055": "https://police.example/b-v1.csv"}
+        csvs = {
+            "https://police.example/a-v1.csv": "網域\na.top\n",
+            "https://police.example/b-v1.csv": "網址\nb.top\n",
+            "https://police.example/a-v2.csv": "網域\na.top\nc.top\n",
+        }
+        fetched = []
+
+        def fetch(url):
+            fetched.append(url)
+            if "t187ap04_" in url:
+                return FILING
+            if "data.gov.tw" in url:
+                dataset = url.rsplit("/", 1)[-1]
+                return json.dumps({"result": {"distribution": [{"resourceDownloadUrl": urls[dataset]}]}})
+            return csvs[url]
+
+        with tempfile.TemporaryDirectory() as folder, mock.patch("build.fetch", fetch), \
+                mock.patch("build.database", lambda found=None: KNOWN), mock.patch("builtins.print"):
+            out, inbox = pathlib.Path(folder, "data"), pathlib.Path(folder, "inbox")
+            out.mkdir()
+            (inbox / "proposals").mkdir(parents=True)
+            (inbox / "checked.json").write_text(json.dumps({"at": NOW.isoformat()}))
+
+            # First run downloads both files and writes feed.json, the blocklist, and .blocklist.json.
+            with self.assertRaises(SystemExit) as end:
+                build.main(out, inbox)
+            self.assertIsNone(end.exception.code)
+            first_feed = (out / "feed.json").read_text()
+            first_hash = json.loads(first_feed)["blocklist"]
+            self.assertTrue((out / f"blocklist-{first_hash}.bin").is_file())
+            self.assertEqual(json.loads((out / build.BLOCKLIST_STATE).read_text())["urls"], urls)
+
+            # Second run with the same addresses skips downloading both CSVs and leaves feed.json byte-identical.
+            fetched.clear()
+            with self.assertRaises(SystemExit) as end:
+                build.main(out, inbox)
+            self.assertIsNone(end.exception.code)
+            self.assertFalse(any(url.endswith(".csv") and "police.example" in url for url in fetched))
+            self.assertEqual((out / "feed.json").read_text(), first_feed)
+
+            # Missing blocklist file forces a full download even when the addresses match.
+            (out / f"blocklist-{first_hash}.bin").unlink()
+            fetched.clear()
+            with self.assertRaises(SystemExit) as end:
+                build.main(out, inbox)
+            self.assertIsNone(end.exception.code)
+            self.assertEqual(sum("police.example" in url for url in fetched), 2)
+            self.assertTrue((out / f"blocklist-{first_hash}.bin").is_file())
+
+            # After a week, downloads in full even when both addresses match, without changing feed.json if the hash matches.
+            old_at = (NOW - datetime.timedelta(days=7, minutes=1)).isoformat(timespec="seconds")
+            (out / build.BLOCKLIST_STATE).write_text(json.dumps({"urls": urls, "at": old_at}))
+            fetched.clear()
+            with self.assertRaises(SystemExit) as end:
+                build.main(out, inbox)
+            self.assertIsNone(end.exception.code)
+            self.assertEqual(sum("police.example" in url for url in fetched), 2)
+            self.assertEqual((out / "feed.json").read_text(), first_feed)
+            self.assertGreater(json.loads((out / build.BLOCKLIST_STATE).read_text())["at"], old_at)
+
+            # When one address changes, downloads both files and publishes the new blocklist hash.
+            urls["176455"] = "https://police.example/a-v2.csv"
+            fetched.clear()
+            with self.assertRaises(SystemExit) as end:
+                build.main(out, inbox)
+            self.assertIsNone(end.exception.code)
+            self.assertEqual(sum("police.example" in url for url in fetched), 2)
+            second_hash = json.loads((out / "feed.json").read_text())["blocklist"]
+            self.assertNotEqual(second_hash, first_hash)
+            self.assertTrue((out / f"blocklist-{second_hash}.bin").is_file())
+            self.assertFalse((out / f"blocklist-{first_hash}.bin").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
