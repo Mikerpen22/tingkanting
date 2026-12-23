@@ -19,15 +19,15 @@ python3 Hosted/news.py
 
 ## 2. Find incidents
 
-Go through the headlines, and search the web for what they miss: 個資外洩, 遭駭, 資料外洩 and 勒索軟體, with yesterday's and today's date. Find each article at one of the newsrooms in `newsrooms.json`, and read it.
+Go through the headlines, and search the web for what they miss: 個資外洩, 遭駭, 資料外洩 and 勒索軟體, with yesterday's and today's date. Find each article at one of the newsrooms in `newsrooms.json`, and read it. The headlines link to Google News, which doesn't open from a script, so search the web for the headline with the newsroom's name. Check the article's own date: old stories turn up in the list.
 
 Propose an incident only if all of these are true:
 
-- People in Taiwan use the company or organisation, or hand it their data.
-- The company, a regulator or the police confirmed it. A hacker's claim or a rumour isn't enough.
+- The data of people in Taiwan can be part of it. That holds for a company in Taiwan, and for a service that people here use directly, such as Booking.com. When a brand's branch or partner abroad was hit, it holds only if the article says that it reached Taiwan. `claims.py` can't check this, so it's up to you.
+- The company, a regulator or the police confirmed it. A hacker's claim, a rumour, or a customer retelling a phone call isn't enough.
 - It isn't in `breaches` yet. If it's there and the news changes it, propose it again under the same `id`.
 
-Leave out scams that only borrow a brand's name. If a subsidiary was hit, name the subsidiary, never its parent. If the company denies that data leaked, say so.
+An incident from the past 120 days that `breaches` lacks counts too. Leave out what a listed company told the stock exchange, because that reaches phones on its own. Leave out scams that only borrow a brand's name. If a subsidiary was hit, name the subsidiary, never its parent. If the company denies that data leaked, say so.
 
 ## 3. Write proposals
 
