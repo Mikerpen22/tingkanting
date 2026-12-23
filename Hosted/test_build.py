@@ -7,6 +7,7 @@ import unittest
 from unittest import mock
 
 import build
+import check
 import claims
 
 NOW = datetime.datetime.now(claims.TAIPEI).replace(microsecond=0)
@@ -252,6 +253,33 @@ class BuildTests(unittest.TestCase):
             self.assertNotEqual(second_hash, first_hash)
             self.assertTrue((out / f"blocklist-{second_hash}.bin").is_file())
             self.assertFalse((out / f"blocklist-{first_hash}.bin").is_file())
+
+    def test_check_retries_every_ten_seconds_and_skips_hosts_that_passed(self):
+        self.assertEqual((check.ATTEMPTS, check.WAIT), (28, 10))
+        payload = b"scam-list"
+        version = build.hashlib.sha256(payload).hexdigest()
+        published = json.dumps({"blocklist": version}).encode()
+        seen, pages_tries = [], 0
+
+        def fetch(url):
+            nonlocal pages_tries
+            seen.append(url)
+            if url.endswith("/feed.json"):
+                if url.startswith(check.PAGES):
+                    pages_tries += 1
+                    return b"{}" if pages_tries == 1 else published
+                return published
+            return payload
+
+        sleeps = []
+        with mock.patch("check.fetch", fetch), mock.patch("check.time.sleep", sleeps.append), mock.patch("builtins.print"):
+            check.main(published)
+        self.assertEqual(sleeps, [10])
+        self.assertEqual([url for url in seen if url.endswith(".bin")], [
+            f"{check.SITE}/blocklist-{version}.bin",
+            f"{check.MIRROR}/blocklist-{version}.bin",
+            f"{check.PAGES}/blocklist-{version}.bin",
+        ])
 
 
 if __name__ == "__main__":

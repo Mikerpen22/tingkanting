@@ -11,7 +11,7 @@ SITE = "https://tingkanting.withallab.com/data"
 PAGES = "https://mikerpen22.github.io/tingkanting/data"
 MIRROR = "https://cdn.jsdelivr.net/gh/Mikerpen22/tingkanting@gh-pages/data"
 # GitHub Pages takes a minute or two to show a new version.
-ATTEMPTS, WAIT = 10, 30
+ATTEMPTS, WAIT = 28, 10
 
 
 def fetch(url):
