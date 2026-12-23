@@ -251,6 +251,8 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 
 **A bigger basket needs a better handle.** Merging three files into one meant that one malformed row could cost a phone every correction and the list as well. A fresh reviewer broke it three ways in an afternoon. Now a damaged source is refused as a whole, and the job publishes nothing that the app couldn't read.
 
+**Who got the letter isn't what was in it.** We read four months of real filings through the app, 119 incidents, and it was wrong about ten. 「已用電子郵件通知會員」 became "email addresses leaked". A list of staff names became customers' names. Then the first fix was worse than the bug: it treated every 未 as "no", so 「遭未知第三方存取」 made a real leak disappear, and one theft by an employee turned into "the company says nothing leaked". A reviewer who tried to break it found that in three minutes. When the subject is a real company, test the sentences that would embarrass you, in both directions.
+
 **An address can move.** We had saved the police file's web address. The police changed it the same day. Both worked, which is the dangerous kind of wrong, because the old one could have gone quiet without an error. The job now looks the address up in the official catalogue each time.
 
 **How good engineers work, as seen here:** they name the thing that must never happen before writing code, they reproduce a bug before fixing it, and they say what they didn't check.

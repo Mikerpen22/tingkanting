@@ -29,8 +29,10 @@ public struct DisclosureParser: Sendable {
         let organisation = isSubsidiary ? subsidiary(in: subject) : directory.organisations.first { $0.stockCode == code }
         let clauses = detail.split { "。;；".contains($0) }.map { $0.split { ",，:：惟".contains($0) }.map(String.init) }
         // Filings mention passwords and orders for other reasons, so only a sentence about a leak says what leaked.
-        let leaked = clauses.filter { $0.contains { $0.contains(Self.leak) && !$0.contains(Self.negation) } }
-            .joined().filter { !$0.contains(Self.negation) && !$0.contains(/重設|更換|變更|提醒/) }.joined(separator: " ")
+        let leaked = clauses.filter { $0.contains { $0.contains(Self.leak) && !$0.contains(Self.negation) && !$0.contains(Self.staffOnly) } }
+            .joined().map { $0.replacing(Self.contacted, with: "") }
+            .filter { !$0.contains(Self.negation) && !$0.contains(Self.staffOnly) && !$0.contains(/重設|更換|變更|提醒/) }.joined(separator: " ")
+            .replacing(/(?:郵件|郵箱|信箱|(?i:e-?mail))地址/, with: "信箱")
         let exposed = Exposure.allCases.filter { $0.keywords.contains { leaked.localizedCaseInsensitiveContains($0) } }
         return Breach(
             id: "\(code)-\(row["發言日期"]!)-\(row["發言時間"] ?? "")",
@@ -39,7 +41,7 @@ public struct DisclosureParser: Sendable {
             date: date,
             summary: subject,
             exposed: exposed,
-            deniesLeak: exposed.isEmpty && clauses.joined().contains { $0.contains(Self.denial) && !$0.contains(/排除|確認|可能|調查/) },
+            deniesLeak: exposed.isEmpty && clauses.joined().contains { $0.contains(Self.denial) && !$0.contains(Self.halfDenial) },
             source: URL(string: "https://mops.twse.com.tw/mops/#/web/t05sr01_1")!
         )
     }
@@ -60,9 +62,15 @@ public struct DisclosureParser: Sendable {
         /駭客|網路攻擊|勒索|(?:資安|資通安全|資訊安全|個資|個人資料|客戶資料).{0,12}(?:事件|事故|外洩|洩漏|攻擊|入侵|異常|遭)/
     private nonisolated(unsafe) static let noIncident = /澄清|並非事實|不實|媒體報導|辦法|投保|認證|演練/
     private nonisolated(unsafe) static let leak = /外洩|洩漏|外流|竊|存取|擷取|未經授權/
-    private nonisolated(unsafe) static let negation = /無|未涉及|未有|未外洩|未發現|未影響|並未|不含|不包含/
+    private nonisolated(unsafe) static let negation = /無|未涉及|未有|未外洩|未發現|未影響|未波及|未受|並未|不含|不包含|不影響/
+    /// Employees' details are no use to someone calling a customer.
+    private nonisolated(unsafe) static let staffOnly = /^(?!.*(?:客戶|會員|消費者|顧客|用戶|使用者|旅客|玩家|保戶)).*員工(?:之|的)?(?:姓名|資訊|資料|個資|個人資料)/
+    /// How the company or the scammer reached people. It says nothing about what leaked.
+    private nonisolated(unsafe) static let contacted =
+        /(?:官網|簡訊|電話|電子郵件|(?i:e-?mail|line|會員app)|[、及或與和])+(?:等|相關|方式|管道|主動|個別|進行)*(?:通知|聯繫|告知|發布|提醒|宣導|反詐騙|防詐騙)/
     private nonisolated(unsafe) static let denial =
         /(?:無|未發現|未有|未涉及|未造成|沒有).{0,20}(?:個資|個人資料|客戶資料|會員資料).{0,12}(?:外洩|洩漏|外流|遭竊)|(?:個資|個人資料|客戶資料|會員資料).{0,6}(?:未|無|沒有).{0,4}(?:外洩|洩漏|外流|遭竊)/
+    private nonisolated(unsafe) static let halfDenial = /排除|確認|可能|調查|證據|跡證|(?:其他|其餘).{0,4}(?:個資|個人資料|客戶資料|會員資料)/
 
     /// Disclosures are hard-wrapped with full-width padding in the middle of words.
     private static func unwrapped(_ text: String) -> String { text.filter { !$0.isWhitespace } }

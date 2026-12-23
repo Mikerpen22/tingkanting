@@ -75,6 +75,32 @@ struct RiskTests {
         #expect(try filing("公告本公司遭受網路攻擊", detail)?.exposed == [.name, .phone])
     }
 
+    /// Each is worded like a real filing that the app once misread.
+    @Test(arguments: [
+        ("造成會員資料外洩，受影響資料可能包含姓名、手機號碼，本事件未波及信用卡號", [Exposure.name, .phone]),
+        ("消費者反映疑似個資外洩，有第三方不當取得資料並透過電子郵件聯繫消費者", []),
+        ("會員個資外洩，本公司已以簡訊及電子郵件通知會員", []),
+        ("會員姓名與電子郵件地址遭未經授權存取", [.name, .email]),
+        ("部分員工姓名與公務電子郵箱地址遭未經授權存取，客戶資料未受影響", []),
+        ("會員個資外洩，本公司已發送電子郵件通知受影響會員，並由專人電話通知", []),
+        ("離職員工竊取名單，內含姓名、電話及地址。其餘客戶資料未外洩", [.name, .phone, .address]),
+        ("員工及保戶之姓名遭竊", [.name]),
+        ("會員姓名、地址以及電話遭未知第三方存取，包含未遮罩之信用卡號", [.name, .phone, .address, .card]),
+        ("因系統未及時更新致會員姓名及電話外洩並已通知當事人", [.name, .phone]),
+    ])
+    func whoWasToldAndWhatWasSparedIsNotWhatLeaked(_ detail: String, _ exposed: [Exposure]) throws {
+        #expect(try filing("公告本公司遭受網路攻擊", detail)?.exposed == exposed)
+    }
+
+    @Test(arguments: ["身分證字號誤載於公開檔案，此外並無其他個資外洩", "現階段尚無直接證據顯示客戶資料已外洩", "部分客戶資料外洩，其餘客戶資料未外洩"])
+    func halfADenialIsNotADenial(_ detail: String) throws {
+        #expect(try filing("公告本公司發生個資事件", detail)?.deniesLeak == false)
+    }
+
+    @Test func aPlainDenialIsOne() throws {
+        #expect(try filing("公告本公司遭受網路攻擊", "經查並無個資或其他重要資料外洩之情事")?.deniesLeak == true)
+    }
+
     @Test(arguments: ["代子公司台新銀行公告資訊安全長異動", "公告本公司通過資安認證", "澄清媒體報導本公司遭駭客攻擊", "公告本公司訂定資通安全事件通報及應變辦法", "公告本公司董事會通過投保資安事件保險"])
     func ordinarySecurityNewsIsNotABreach(_ subject: String) throws {
         #expect(try filing(subject) == nil)
