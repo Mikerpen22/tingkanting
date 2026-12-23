@@ -163,4 +163,31 @@ struct RiskTests {
         let file = #"{"body":{"Date":"2026-12-21T00:00:00+08:00","TotalCases":\#(cases),"TotalLosses":\#(losses),"TopFive":[]}}"#
         #expect(throws: (any Error).self) { try FraudStats(dashboard: Data(file.utf8)) }
     }
+
+    @Test(arguments: [
+        "說明本公司客戶資料並未外洩",
+        "公告本公司並無個資外洩",
+        "公告本公司成立資安事件應變小組",
+        "公告本公司推出防範網路攻擊新產品",
+        "公告本公司否認網路傳聞本公司遭駭客攻擊",
+    ])
+    func denialsTeamsProductsAndRumorsAreNotBreaches(_ subject: String) throws {
+        #expect(try filing(subject) == nil)
+    }
+
+    @Test func grandchildAndMultiSubsidiaryFilingsNeverBlameTheParentOrBank() throws {
+        let grandchild = try #require(try filing("代孫公司中華資安公告遭受網路攻擊", code: "2412", name: "中華電"))
+        #expect(grandchild.organisationID == nil && grandchild.company != "中華電信" && grandchild.company != "中華電")
+
+        let multi = try #require(try filing("代子公司中華精測及子公司中華資安公告遭受網路攻擊", code: "2412", name: "中華電"))
+        #expect(multi.organisationID == nil && multi.company != "中華電信" && multi.company != "中華電")
+
+        let broker = try #require(try filing("代子公司台新證券公告與銀行合作系統遭駭客攻擊", code: "2887", name: "台新金"))
+        #expect(broker.organisationID == nil && broker.company != "台新銀行" && broker.company != "台新金")
+    }
+
+    @Test func plainNegationHidesExposureWithoutHidingUnwarnedAccess() throws {
+        #expect(try filing("公告本公司遭受網路攻擊", "部分系統遭未經授權存取，沒有涉及客戶姓名、電話及信用卡卡號")?.exposed == [])
+        #expect(try filing("公告本公司遭受網路攻擊", "遭駭客無預警存取會員姓名、密碼及信用卡卡號")?.exposed == [.name, .card, .password])
+    }
 }
