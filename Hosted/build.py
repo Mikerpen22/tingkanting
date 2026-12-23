@@ -53,16 +53,31 @@ SHARED = {"netlify.app", "vercel.app", "github.io", "web.app", "firebaseapp.com"
           "whatsapp.com", "wa.me", "x.com", "threads.net", "threads.com", "tiktok.com", "youtube.com", "youtu.be", "myshopify.com",
           "wixsite.com", "weebly.com", "blogspot.com", "wordpress.com", "medium.com", "notion.site", "linktr.ee", "portaly.cc",
           "bit.ly", "reurl.cc", "tinyurl.com", "lihi.cc", "lihi1.com", "lihi2.com", "lihi3.com", "ppt.cc", "pse.is", "s.id", "is.gd",
+          "t.co", "cutt.ly", "rebrand.ly", "maac.io", "shorturl.at", "t.ly", "rb.gy", "goo.su", "bitly.ws",
+          "canva.site", "shoplineapp.com", "trycloudflare.com", "appspot.com",
           "apple.com", "apps.apple.com", "play.google.com", "outlook.com", "yahoo.com", "shopee.tw", "amazonaws.com", "cloudfront.net"}
 # Endings like com.tw, under which anyone can register.
 ENDING = re.compile(r"(com|org|net|gov|edu|idv|game|ebiz|club|co|or|ne|ac|go|mil)\.[a-z]{2}")
+
+
+class HttpsOnlyRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urllib.parse.urljoin(req.full_url, newurl)
+        if urllib.parse.urlsplit(target).scheme != "https":
+            raise ValueError(f"redirect left https: {target}")
+        return super().redirect_request(req, fp, code, msg, headers, target)
+
+
+HTTPS_OPENER = urllib.request.build_opener(HttpsOnlyRedirect)
 
 
 def fetch(url):
     if not url.startswith("https://"):
         raise ValueError(f"not a secure address: {url}")
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(request, timeout=60) as response:
+    with HTTPS_OPENER.open(request, timeout=60) as response:
+        if urllib.parse.urlsplit(response.geturl()).scheme != "https":
+            raise ValueError(f"redirect left https: {response.geturl()}")
         if len(data := response.read(LARGEST_FILE + 1)) > LARGEST_FILE:
             raise ValueError("far too large")
         return data.decode("utf-8-sig")
@@ -201,7 +216,10 @@ def blocklist(out, last_hash, now):
 
 
 def silence(inbox, now):
-    checked = datetime.datetime.fromisoformat(json.loads((inbox / "checked.json").read_text(encoding="utf-8"))["at"])
+    path = inbox / "checked.json"
+    if path.is_symlink() or path.resolve() != inbox.resolve() / "checked.json":
+        raise ValueError("checked.json must not be a symbolic link")
+    checked = datetime.datetime.fromisoformat(json.loads(path.read_text(encoding="utf-8"))["at"])
     return [f"the morning task last looked at the news at {checked:%m-%d %H:%M}"] if now - checked > LONGEST_SILENCE else []
 
 

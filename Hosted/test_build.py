@@ -301,6 +301,29 @@ class BuildTests(unittest.TestCase):
         self.assertEqual([breach["id"] for breach in feed["breaches"]], ["good-2"])
         self.assertIn("old-1", failures)
 
+    def test_shared_hosts_include_all_shorteners_and_hosting_platforms(self):
+        added = ["t.co", "cutt.ly", "rebrand.ly", "maac.io", "shorturl.at", "t.ly", "rb.gy", "goo.su", "bitly.ws",
+                 "canva.site", "shoplineapp.com", "trycloudflare.com", "appspot.com"]
+        for name in added:
+            self.assertIsNone(build.host(f"https://{name}/abc"), name)
+
+    def test_refuses_redirect_that_leaves_https(self):
+        req = build.urllib.request.Request("https://data.gov.tw/a")
+        handler = build.HttpsOnlyRedirect()
+        for target in ["http://data.gov.tw/b", "HTTP://evil.example/x", "file:///etc/passwd"]:
+            with self.assertRaises(ValueError):
+                handler.redirect_request(req, None, 302, "Found", {}, target)
+        self.assertEqual(handler.redirect_request(req, None, 302, "Found", {}, "/v2/b").full_url, "https://data.gov.tw/v2/b")
+
+    def test_refuses_symlink_checked_json(self):
+        with tempfile.TemporaryDirectory() as folder:
+            inbox, secret = pathlib.Path(folder, "inbox"), pathlib.Path(folder, "secret.json")
+            inbox.mkdir()
+            secret.write_text(json.dumps({"at": NOW.isoformat()}))
+            (inbox / "checked.json").symlink_to(secret)
+            with self.assertRaises(ValueError):
+                build.silence(inbox, NOW)
+
 
 if __name__ == "__main__":
     unittest.main()
