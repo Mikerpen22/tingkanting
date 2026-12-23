@@ -15,6 +15,7 @@ import pathlib
 import re
 import struct
 import sys
+import urllib.parse
 import urllib.request
 
 import claims
@@ -125,6 +126,34 @@ def filing_row_id(row):
     return f"{code}-{clean.get('發言日期', '')}-{clean.get('發言時間', '')}"
 
 
+def is_text_row(row):
+    return isinstance(row, dict) and all(isinstance(key, str) and isinstance(value, str) for key, value in row.items())
+
+
+def filing_label(row):
+    if isinstance(row, dict) and "公司代號" in row and "發言日期" in row:
+        return f"{row['公司代號']}-{row['發言日期']}-{row.get('發言時間', '')}"
+    return repr(row)[:60]
+
+
+def incident_problem(breach):
+    """Why a phone could not read this incident, or None."""
+    try:
+        wrong = claims.shape(breach)
+    except (ValueError, TypeError) as error:
+        return str(error)
+    if wrong:
+        return wrong
+    if "proof" in breach:
+        return "the fields aren't the ones the app reads"
+    url = urllib.parse.urlsplit(breach["source"])
+    if url.scheme != "https" or not url.netloc or any(char.isspace() for char in breach["source"]):
+        return "the source must be an https address"
+    if breach["organisationID"] is not None and not breach["organisationID"].isprintable():
+        return "every text must be plain text"
+    return None
+
+
 def host(field):
     text = re.sub(r"^\??(https?://)?(www\.)?", "", field.strip().lower())
     name = re.split(r"[/?:#]", text)[0].strip()
@@ -203,7 +232,7 @@ def main(out, inbox):
     # Said once. The same verdict again is no news.
     failures += [f"{file}: {verdict}" for file, verdict in verdicts.items()
                  if verdict not in (claims.PUBLISHED, known["proposals"].get(file, {}).get("verdict"))]
-    known_filings = {filing_row_id(row) for row in known["filings"]}
+    known_filings = {filing_row_id(row) for row in known["filings"] if is_text_row(row)}
     new_filings = [filing for found, _ in markets.values() for filing in found if filing["id"] not in known_filings]
     changed_proposals = [
         {"file": file, "content": proposals[file], "verdict": verdict}
@@ -213,19 +242,45 @@ def main(out, inbox):
     if accepted or new_filings or changed_proposals:
         known = database({"incidents": accepted, "filings": new_filings, "proposals": changed_proposals})
 
-    breaches = sorted((breach for breach in known["incidents"] if claims.is_shown(breach, now) and breach["id"] not in known["withdrawn"]),
-                      key=lambda breach: (breach["date"], breach["id"]), reverse=True)
-    kept = {breach["id"] for breach in breaches} | set(known["withdrawn"])
+    withdrawn = []
+    for entry in known["withdrawn"]:
+        if isinstance(entry, str) and entry.isprintable():
+            withdrawn.append(entry)
+        else:
+            failures.append(f"withdrawn {entry!r}: must be plain text")
+    withdrawn_set = set(withdrawn)
+
+    breaches, bad_incidents = [], set()
+    for breach in known["incidents"]:
+        breach_id = breach.get("id") if isinstance(breach, dict) else None
+        if isinstance(breach_id, str) and breach_id in withdrawn_set:
+            continue
+        if wrong := incident_problem(breach):
+            failures.append(f"incident {breach_id or breach!r}: {wrong}")
+            if isinstance(breach_id, str):
+                bad_incidents.add(breach_id)
+        elif claims.is_shown(breach, now):
+            breaches.append(breach)
+    breaches.sort(key=lambda breach: (breach["date"], breach["id"]), reverse=True)
+    kept = {breach["id"] for breach in breaches} | withdrawn_set
+
+    feed_filings = []
+    for row in known["filings"]:
+        if not is_text_row(row):
+            failures.append(f"filing {filing_label(row)}: every key and value must be text")
+        elif (trimmed := filing_for_feed(row, kept)) is not None:
+            feed_filings.append(trimmed)
+
     feed = {
         "breaches": breaches,
-        "withdrawn": known["withdrawn"],
-        "filings": [trimmed for row in known["filings"] if (trimmed := filing_for_feed(row, kept)) is not None],
+        "withdrawn": withdrawn,
+        "filings": feed_filings,
         "exchanges": {market: date for market, (_, date) in markets.items() if date},
         "blocklist": hashlib.sha256(sites).hexdigest() if sites else last.get("blocklist"),
     }
-    # Incidents only leave by being taken back or growing old. Anything else means that the database is wrong.
-    if lost := [breach["id"] for breach in last.get("breaches", []) if claims.is_shown(breach, now) and breach["id"] not in kept]:
-        sys.exit(f"nothing written, because the database has lost {lost}")
+    # Incidents only leave by being taken back or growing old. A row left out as bad has already been recorded in `failures`.
+    if lost := [breach["id"] for breach in last.get("breaches", []) if claims.is_shown(breach, now) and breach["id"] not in kept | bad_incidents]:
+        sys.exit("\n".join([f"nothing written, because the database has lost {lost}", *failures]))
     if not feed["blocklist"] or len(feed["exchanges"]) < len(MARKETS):
         sys.exit("\n".join(["nothing written without every source once", *failures]))
     # Phones ignore a feed older than one they've used, so an old copy can't undo a correction.

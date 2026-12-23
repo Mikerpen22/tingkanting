@@ -281,6 +281,26 @@ class BuildTests(unittest.TestCase):
             f"{check.PAGES}/blocklist-{version}.bin",
         ])
 
+    def test_drops_bad_database_rows_publishes_the_rest_and_alarms(self):
+        good_filing = build.table(FILING, "出表日期")[0]
+        bad_filing = {**good_filing, "公司代號": "9999", "說明": 123}
+        bad_exposed = {**OUT, "id": "bad-exposed", "exposed": ["blood"]}
+        bad_date = {**OUT, "id": "bad-date", "date": "2026-02-30T00:00:00+08:00"}
+        bad_source = {**OUT, "id": "bad-source", "source": "http://www.cna.com.tw/1"}
+        known = {**KNOWN, "incidents": [OUT, bad_exposed, bad_date, bad_source], "filings": [good_filing, bad_filing]}
+        failures, feed, _ = self.run_build(known=known)
+        self.assertEqual([breach["id"] for breach in feed["breaches"]], ["old-1"])
+        self.assertEqual([row["公司代號"] for row in feed["filings"]], ["2412"])
+        for name in ["bad-exposed", "bad-date", "bad-source", "9999-1151222-90000"]:
+            self.assertIn(name, failures)
+
+    def test_published_incident_that_turns_bad_alarms_and_still_publishes_the_rest(self):
+        good_new = {**OUT, "id": "good-2"}
+        broken_old = {**OUT, "exposed": ["blood"]}
+        failures, feed, _ = self.run_build(known={**KNOWN, "incidents": [broken_old, good_new]})
+        self.assertEqual([breach["id"] for breach in feed["breaches"]], ["good-2"])
+        self.assertIn("old-1", failures)
+
 
 if __name__ == "__main__":
     unittest.main()
