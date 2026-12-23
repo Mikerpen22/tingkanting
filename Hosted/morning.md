@@ -54,7 +54,7 @@ One file each, `proposals/<today, as 2026-12-24>/<id>.json`:
 | `company` | The name as the article's sentence has it, up to 20 characters. Add 台灣 only if the sentence does |
 | `organisationID` | Its `id` in `directory.json` if it's there, otherwise `null` |
 | `date` | The day it became known |
-| `summary` | Up to 60 characters of Traditional Chinese as spoken in Taiwan, easy to read aloud. It only reports: nothing that the article doesn't say, no links, no phone numbers, and nothing to do |
+| `summary` | Up to 60 characters of Traditional Chinese as spoken in Taiwan, easy to read aloud. It only reports: nothing that the article doesn't say, no links, no phone numbers, and nothing to do. If a system behind shops was hit, such as 91APP, start with who uses it, because shoppers don't know its name |
 | `exposed` | Only what the article says leaked, and all that `summary` says leaked: `name`, `phone`, `address`, `email`, `nationalID`, `card`, `password`, `order`, `photo` |
 | `deniesLeak` | `true` only if the company says that no personal data leaked |
 | `source` | The article's own address, not a Google News link, and only plain letters, digits and `/ . ? = & - _` |
