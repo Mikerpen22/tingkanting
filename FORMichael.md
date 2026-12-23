@@ -58,16 +58,16 @@ The call checklist raises the same `Sign`s as the text rules. A person who taps 
 
 ### The risk screen
 
-It refreshes when the app opens, and iOS also runs it in the background a few times a day. Each source changes on its own clock, so the app asks each one only when it can have something new.
+It refreshes when the app opens, and iOS also runs it in the background a few times a day. Each source changes on its own clock, so the app asks each one only when it can have something new. After a failure it waits ten minutes before asking again, so an outage doesn't cost battery on every phone.
 
 | What | Where from | How fresh |
 | :--- | :--- | :--- |
-| Cases, losses and real stories | The police 165 dashboard, read directly by the phone | Until yesterday's figures arrive, then not again that day |
+| Cases, losses and real stories | The police 165 dashboard, read directly by the phone | Every four hours until yesterday's figures arrive, then not again that day |
 | Company breaches | The stock exchanges' filings, through our copy. Directly if our copy is behind | At every refresh |
 | 135,407 blocked scam sites | Two police lists on data.gov.tw, through our copy | When the list changes, about once a month |
 | Breaches in the news, and ones we took back | Our copy | At every refresh |
 
-"Our copy" is two files: a feed of under 10 KB and a 1 MB list of scam sites. `Hosted/` holds the job that makes them from our database. It exists for three reasons:
+"Our copy" is two files: a feed of 26 KB, less than half of that on the way, and a 1 MB list of scam sites. `Hosted/` holds the job that makes them from our database. It exists for three reasons:
 
 - **The exchanges only publish the latest day.** A phone that stays in a drawer for a week would miss a breach. The copy remembers 90 days.
 - **The police lists are 15 MB.** The copy boils them down to 1 MB.
@@ -85,7 +85,7 @@ Think of a bakery. There's a kitchen in the back, where the recipes and the ledg
 
 **The supplier leaves goods at the back door.** Every morning at 06:30 a Claude task reads the news and leaves proposals in a separate public repository, the inbox. It can't get into the kitchen and it can't touch the code.
 
-**The job checks every delivery.** Each proposal must quote its article. `claims.py` opens the article itself and looks for those exact words. The quotes must name the company, say what happened, and cover every kind of data and every number in the claim. If they don't, the claim stays at the door and you hear why.
+**The job checks every delivery.** Each proposal must quote its article. `claims.py` opens the article itself and looks for those exact words. One sentence must name the company and say what happened to it. The quotes must cover every kind of data and every number in the claim. If they don't, the claim stays at the door and you hear why.
 
 Before this, incidents lived in a file in the app's own repository. Adding one meant a branch, a pull request, a merge and a deploy: the ceremony for changing code, used for changing a fact. It was clumsy, and it was also risky. A robot that can propose a news story shouldn't be one careless click from changing the program.
 
@@ -138,9 +138,9 @@ Measured on a Mac and a simulator in the Release build. A real iPhone will diffe
 | The app's own work at launch | About 18 ms |
 | Processor use while the home screen sits there blinking | About 1% of one core |
 | Memory | 42 to 53 MB |
-| App size | 19 MB, and the six icons are most of it |
+| App size | 13 MB. It was 20 MB until the icons were redrawn |
 
-The detector was already fast, so we left it alone. The two real problems were elsewhere. The crowd of bubbles on the risk screen froze for up to half a second, and every return to the app fetched the same eight files again. Now a graphics chip draws the crowd, and the longest pause is 22 ms. The app also leaves the network alone if it refreshed within the hour. Pulling down always asks every source.
+The detector was already fast, so we left it alone. The real problems were elsewhere. The crowd of bubbles on the risk screen froze for up to half a second, and every return to the app fetched the same eight files again. Now a graphics chip draws the crowd, and the longest pause is 22 ms. The app also leaves the network alone if it refreshed within the hour. Pulling down always asks every source.
 
 ## Where things live
 
@@ -281,6 +281,14 @@ Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, beca
 **Don't ask the author if the quote is real.** The first plan had a model write a claim and another model approve it. Two polite colleagues will happily agree on the same mistake. So the last word belongs to a dull little program that opens the article and looks for the sentence. A model is good at reading the news. A string comparison is good at not being talked into things.
 
 **Passing for the wrong reason is failing.** The first tests of the claim checker were all green, because every bad example was refused. When we looked, several were refused by some other rule than the one being tested. Now each test names the exact reason it expects.
+
+**Hire someone to break it.** We asked a different AI model, Neon, to attack the app and then the claim checker. It never doubted what we were proud of. It asked what we hadn't. A search page repeats whatever is in its address, so a made-up sentence about a bank could be "found" on a real newspaper's site. 「台灣 國泰世華銀行」 counted as named in any article with the word 台灣. One proposal with the wrong shape stopped every update for three days. All ten of our own tests had passed. Your tests check what you thought of. Someone else's attack checks the rest.
+
+**Fix the class, not the case.** The easy answer to the search page was a list of search addresses to refuse. The better one was a single rule: an address may hold only plain letters. A page can't repeat a Chinese sentence that its address can't carry. Each time a fix starts to look like a list of bad examples, look for the property they share.
+
+**The person who needs big text got an empty bubble.** At the largest text size, a 300-character message showed up as a grey box with nothing in it. The verdict was right and every test passed. The highlighter drew the whole message as one picture, and a picture that tall can't be drawn. We found it only because a silly test, 2,000 links in one message, made us look at the screen. Try long text and large text together, on every screen.
+
+**Look at the pixels nobody sees.** The app was 20 MB, and most of that was six icons that looked like flat drawings. They carried a layer of invisible noise that the drawing code adds to smooth its gradients, and noise doesn't compress. Drawn again without it they look the same, and the app is a third smaller.
 
 ## Things that will need care
 
