@@ -11,16 +11,20 @@ struct PeopleField: View {
     @State private var taps = 0
 
     private static let across = 27
+    /// A real day is a few hundred people; capping avoids a giant Metal texture if bad data slips through.
+    private static let maxDrawn = 2_000
     fileprivate nonisolated static let headroom = 46.0
 
+    private var drawn: Int { min(max(people, 0), Self.maxDrawn) }
+
     var body: some View {
-        Crowd(people: people, across: Self.across, arrived: reduceMotion ? 1 : arrived, ripple: ripple, touch: touch)
+        Crowd(people: drawn, across: Self.across, arrived: reduceMotion ? 1 : arrived, ripple: ripple, touch: touch)
             .fill(PalmPose.Dye.calm)
             // Drawn by the GPU. The CPU needed the main thread for most of every frame. The padding is room to fall from.
             .padding(Self.headroom)
             .drawingGroup()
             .padding(-Self.headroom)
-            .aspectRatio(Double(Self.across) / Double((people + Self.across - 1) / Self.across), contentMode: .fit)
+            .aspectRatio(Double(Self.across) / Double(max(1, (drawn + Self.across - 1) / Self.across)), contentMode: .fit)
             .contentShape(.rect)
             .onTapGesture { point in
                 touch = point

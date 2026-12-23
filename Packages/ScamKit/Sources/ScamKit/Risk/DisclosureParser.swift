@@ -9,19 +9,20 @@ public struct DisclosureParser: Sendable {
 
     public init(directory: Directory = .shared) { self.directory = directory }
 
-    public func breaches(in data: Data) throws -> [Breach] {
-        try breaches(in: JSONDecoder().decode([[String: String]].self, from: data))
+    public func breaches(in data: Data, now: Date = .now) throws -> [Breach] {
+        try breaches(in: JSONDecoder().decode([[String: String]].self, from: data), now: now)
     }
 
-    func breaches(in rows: [[String: String]]) -> [Breach] { rows.compactMap(breach) }
+    func breaches(in rows: [[String: String]], now: Date = .now) -> [Breach] { rows.compactMap { breach($0, now: now) } }
 
-    private func breach(_ row: [String: String]) -> Breach? {
+    private func breach(_ row: [String: String], now: Date) -> Breach? {
         // The two exchanges name the same columns differently, and one has a trailing space.
         let row = Dictionary(row.map { ($0.key.trimmingCharacters(in: .whitespaces), $0.value) }, uniquingKeysWith: { first, _ in first })
         guard let subject = row["主旨"].map(Self.unwrapped),
               let code = row["公司代號"] ?? row["SecuritiesCompanyCode"],
               let name = (row["公司名稱"] ?? row["CompanyName"])?.replacing(Self.marketMark, with: ""),
               let date = row["發言日期"].flatMap(Self.date),
+              date <= now.addingTimeInterval(24 * 3600),
               let detail = row["說明"].map(Self.unwrapped),
               subject.replacing(Self.subjectDenial, with: "").contains(Self.incident), !subject.contains(Self.noIncident) else { return nil }
         // 「本公司及子公司」 means the parent was hit too; 「代子公司A及子公司B」 is only the subsidiaries.

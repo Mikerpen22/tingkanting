@@ -68,4 +68,15 @@ struct HostedFeedTests {
     func aBrokenOuterFeedIsStillRefused(_ json: String) {
         #expect(throws: (any Error).self) { try HostedFeed(data: Data(json.utf8)) }
     }
+
+    @Test func breachesDatedMoreThanADayAheadAreRefused() throws {
+        let now = taipei(23, 12)
+        let ok = #"{"id":"ok","company":"A","organisationID":null,"date":"2026-12-23T00:00:00+08:00","summary":"a","exposed":[],"deniesLeak":false,"source":"https://www.cna.com.tw/a"}"#
+        let future = #"{"id":"future","company":"B","organisationID":null,"date":"2026-12-25T00:00:00+08:00","summary":"b","exposed":[],"deniesLeak":false,"source":"https://www.cna.com.tw/b"}"#
+        let futureFiling = #"{"主旨":"公告本公司發生資安事件","說明":"","公司代號":"2412","公司名稱":"中華電","發言日期":"1151225"}"#
+        let file = #"{"changed":"2026-12-23T05:37:00+08:00","filings":[\#(futureFiling)],"breaches":[\#(ok),\#(future)],"withdrawn":[],"blocklist":"","exchanges":{}}"#
+        let feed = try HostedFeed(data: Data(file.utf8), now: now)
+        #expect(feed.breaches.map(\.id) == ["ok"])
+        #expect(feed.filings.isEmpty)
+    }
 }

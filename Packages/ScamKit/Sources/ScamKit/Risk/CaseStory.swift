@@ -11,12 +11,13 @@ public struct CaseStory: Codable, Hashable, Identifiable, Sendable {
     public static let bundled = try! stories(dashboard: Data(contentsOf: Resource.url("cases", "json")))
 
     /// Reads the police's 165 打詐儀錶板, which numbers the tips inside one block of text.
-    public static func stories(dashboard data: Data) throws -> [CaseStory] {
+    public static func stories(dashboard data: Data, now: Date = .now) throws -> [CaseStory] {
         struct Response: Decodable {
             struct Item: Decodable { let Id: String; let CaseTitle: String; let CaseContent: String; let CaseDate: Date; let PreventionTips: String }
             let body: [Item]
         }
-        return try JSONDecoder.scamKit.decode(Response.self, from: data).body.map {
+        let cutoff = now.addingTimeInterval(24 * 3600)
+        return try JSONDecoder.scamKit.decode(Response.self, from: data).body.filter { $0.CaseDate <= cutoff }.map {
             CaseStory(
                 id: $0.Id, title: headline($0.CaseTitle), date: $0.CaseDate, story: lines($0.CaseContent),
                 tips: lines($0.PreventionTips).map { String($0.trimmingPrefix(/\d+[、.．]\s*/)) }

@@ -190,4 +190,32 @@ struct RiskTests {
         #expect(try filing("公告本公司遭受網路攻擊", "部分系統遭未經授權存取，沒有涉及客戶姓名、電話及信用卡卡號")?.exposed == [])
         #expect(try filing("公告本公司遭受網路攻擊", "遭駭客無預警存取會員姓名、密碼及信用卡卡號")?.exposed == [.name, .card, .password])
     }
+
+    @Test(arguments: [
+        #"{"body":{"Date":"2026-12-25T00:00:00+08:00","TotalCases":400,"TotalLosses":1000,"TopFive":[]}}"#,
+        #"{"body":{"Date":"2026-12-21T00:00:00+08:00","TotalCases":400,"TotalLosses":1000,"TopFive":[{"Name":"假投資詐騙","Cases":-5,"Losses":100}]}}"#,
+        #"{"body":{"Date":"2026-12-21T00:00:00+08:00","TotalCases":400,"TotalLosses":1000,"TopFive":[{"Name":"假交友(投資詐財)詐騙","Cases":9000000000000000000,"Losses":100},{"Name":"假交友(徵婚詐財)詐騙","Cases":9000000000000000000,"Losses":100}]}}"#,
+    ])
+    func futureDatesAndImpossibleMethodCountsAreRefused(_ json: String) {
+        let now = Calendar.taipei.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12))!
+        #expect(throws: (any Error).self) { try FraudStats(dashboard: Data(json.utf8), now: now) }
+    }
+
+    @Test func futureDatedFilingsAreRefused() throws {
+        let now = Calendar.taipei.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12))!
+        let future = ["主旨": "公告本公司發生資安事件", "說明": "", "公司代號": "2412", "公司名稱": "中華電", "發言日期": "1151225"]
+        let today = ["主旨": "公告本公司發生資安事件", "說明": "", "公司代號": "2412", "公司名稱": "中華電", "發言日期": "1151223"]
+        let breaches = try DisclosureParser().breaches(in: JSONEncoder().encode([future, today]), now: now)
+        #expect(breaches.count == 1)
+    }
+
+    @Test func monthlyFiguresAreOnlyAskedWhenBeforeLastCompleteMonth() throws {
+        let nov = FraudStats.bundledMonth
+        let dec23 = Calendar.taipei.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12))!
+        let dec31 = Calendar.taipei.date(from: DateComponents(year: 2026, month: 12, day: 31, hour: 23))!
+        let jan1 = Calendar.taipei.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: 1))!
+        #expect(!nov.isBeforeLastCompleteMonth(at: dec23))
+        #expect(!nov.isBeforeLastCompleteMonth(at: dec31))
+        #expect(nov.isBeforeLastCompleteMonth(at: jan1))
+    }
 }
