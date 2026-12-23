@@ -11,7 +11,7 @@ The app reads the police statistics straight from 165dashboard.tw, because that 
 
 | File | What's in it |
 | --- | --- |
-| `feed.json`, about 3 KB compressed | See below |
+| `feed.json`, under 10 KB compressed | See below |
 | `blocklist-<SHA-256>.bin`, about 1 MB | Police lists of scam domains on data.gov.tw, as sorted 64-bit FNV-1a hashes |
 
 | Key in `feed.json` | Source |
@@ -27,15 +27,29 @@ Every phone reads `feed.json`, so apps already installed must be able to read ea
 
 ## When it runs
 
-`refresh.yml` runs `build.py` about every 4 hours, and whenever a change here reaches `main`. A run publishes only if something changed. Then `check.py` fetches the files from both networks, as a phone would. If any of that fails, the job assigns the owner an issue called 資料更新失敗, at most one a day.
+A small Cloudflare Worker in `clock/` starts `refresh.yml` at 05:20, 09:20, 13:20 and 17:20, Taipei time. The exchanges publish once a day, at about 05:00. A change here that reaches `main` starts it too.
 
-Each run books the next one. Its last job, `again`, sits in the `refresh-delay` environment, whose wait timer holds it for 240 minutes. The timer is a repository setting, so a copy of this repository needs it too:
+`refresh.yml` runs `build.py` and publishes only if something changed. Then `check.py` fetches the files from both networks, as a phone would. If any of that fails, the job assigns the owner an issue called 資料更新失敗, at most one a day.
+
+The clock watches from outside. It emails the owner when GitHub refuses to start a run, or when no run has worked since the same time yesterday. The `schedule` in `refresh.yml` is only a spare. GitHub runs those hours late and skips about half of them.
+
+### Set up the clock
+
+It needs three secrets:
+
+| Secret | What it is |
+| --- | --- |
+| `GITHUB_TOKEN` | A fine-grained token for this repository only, with Actions set to read and write. It can start and stop runs. It can't change code |
+| `ALERT_FROM` | An address on a domain that uses Cloudflare Email Routing |
+| `ALERT_TO` | Your address, verified in Email Routing |
 
 ```sh
-echo '{"wait_timer":240}' | gh api -X PUT repos/OWNER/REPO/environments/refresh-delay --input -
+cd Hosted/clock
+npx wrangler@4 deploy
+npx wrangler@4 secret put GITHUB_TOKEN   # and the other two
 ```
 
-Cancelling a waiting run breaks the chain. Start `refresh.yml` by hand to restart it. The `schedule` in the file is a spare that restarts it too, but GitHub runs those hours late and skips many.
+In a copy of this repository, change the address at the top of `worker.js` first. The clock has no web address, so nobody else can set it off.
 
 ## If someone floods it
 
@@ -55,4 +69,4 @@ Edit `curated/breaches.json`, or add the incident's ID to `curated/withdrawn.jso
 python3 Hosted/build.py .build/data
 ```
 
-It needs only Python 3. If a source is down, its last good part stays and the run ends with an error. `python3 Hosted/test_build.py` runs the job's tests.
+It needs only Python 3. If a source is down, its last good part stays and the run ends with an error. `python3 Hosted/test_build.py` runs the job's tests, and `node --test Hosted/clock/worker.test.mjs` runs the clock's.

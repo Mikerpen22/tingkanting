@@ -1,0 +1,11 @@
+{
+  "name": "tingkanting-clock",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // 05:20, 09:20, 13:20 and 17:20 in Taipei. The exchanges publish once a day, at about 05:00.
+  "triggers": { "crons": ["20 1,5,9,21 * * *"] },
+  "send_email": [{ "name": "EMAIL" }],
+  "observability": { "enabled": true }
+}

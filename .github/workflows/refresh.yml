@@ -1,7 +1,7 @@
 name: Refresh
 on:
-  # Only a spare, for when the chain of runs breaks. GitHub's timer runs hours late and skips about half its turns, so it gets many.
-  schedule: [{ cron: "37 */2 * * *" }]
+  # Only a spare. Hosted/clock starts this on time. GitHub's timer runs hours late and skips about half its turns.
+  schedule: [{ cron: "37 */6 * * *" }]
   workflow_dispatch:
   push:
     branches: [main]
@@ -83,20 +83,3 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-
-  # Each run books the next one. The environment has a wait timer of 4 hours, which holds this job without using a machine.
-  again:
-    needs: refresh
-    if: "!cancelled()"
-    permissions: { actions: write }
-    environment: { name: refresh-delay, deployment: false }
-    # A newer run books its own, so only one is ever waiting.
-    concurrency: { group: again, cancel-in-progress: true }
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      # GitHub invents a missing environment, without a wait timer. In a fork this would then start itself nonstop.
-      - run: |
-          wait=$(gh api "repos/$GH_REPO/environments/refresh-delay" --jq '[.protection_rules[].wait_timer // 0] | add // 0')
-          if [ "$wait" -gt 0 ]; then gh workflow run refresh.yml; else echo "::error::refresh-delay has no wait timer, so the next refresh isn't booked"; exit 1; fi
-        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }

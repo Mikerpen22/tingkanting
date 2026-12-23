@@ -1,5 +1,5 @@
 #!/bin/sh
-# The check to run before calling a change done: the detector's and the data job's tests, and an app build with no warnings.
+# The check to run before calling a change done: the detector's, the data job's and the clock's tests, and an app build with no warnings.
 # Xcode only repeats warnings for files it recompiles, so delete .build/DerivedData for a full check.
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,6 +12,7 @@ build=$!
 
 failed=0
 python3 "$root/Hosted/test_build.py" || failed=1
+node --test --test-reporter dot "$root/Hosted/clock/worker.test.mjs" || failed=1
 wait $tests || failed=1
 grep -E "✘|error:|Test run with" "$root/.build/tests.log" || true
 wait $build || failed=1

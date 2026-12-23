@@ -18,7 +18,7 @@ An iPhone app that helps anyone in Taiwan, 阿公阿嬤 included, find out wheth
 
 ## Build it
 
-You need Xcode 27.3 or later, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`), and an iPhone simulator with iOS 26 or later. There are no third-party packages and no API keys.
+You need Xcode 27.3 or later, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`), an iPhone simulator with iOS 26 or later, and Node for the full check. There are no third-party packages and no API keys.
 
 | To | Run |
 | :--- | :--- |
