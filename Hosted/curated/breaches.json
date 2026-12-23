@@ -4,10 +4,20 @@
   "company": "國泰世華銀行",
   "organisationID": "cathaybk",
   "date": "2026-12-21T00:00:00+08:00",
-  "summary": "網路銀行網頁版和智能助理遭駭客攻擊，當時暫停了服務。",
+  "summary": "網路銀行和智能助理遭駭客攻擊，有人沒登入也收到驗證碼。銀行說已經擋下。",
   "exposed": [],
   "deniesLeak": true,
-  "source": "https://mops.twse.com.tw/mops/#/web/t05sr01_1"
+  "source": "https://www.cna.com.tw/news/afe/202612210020.aspx"
+ },
+ {
+  "id": "kham-20261217",
+  "company": "寬宏售票",
+  "organisationID": null,
+  "date": "2026-12-17T00:00:00+08:00",
+  "summary": "會員資料疑似被人擅自讀取，會員密碼已重設。沒有信用卡資料。",
+  "exposed": [],
+  "deniesLeak": false,
+  "source": "https://www.ithome.com.tw/news/181460"
  },
  {
   "id": "booking-20261216",
@@ -18,6 +28,21 @@
   "exposed": [],
   "deniesLeak": false,
   "source": "https://www.malwarebytes.com/blog/news/2026/12/booking-com-data-breach-puts-customers-passports-and-ids-at-risk"
+ },
+ {
+  "id": "cpbl-tickets-20261214",
+  "company": "職棒售票網",
+  "organisationID": null,
+  "date": "2026-12-14T00:00:00+08:00",
+  "summary": "中信兄弟、富邦悍將、味全龍的售票網遭駭，部分會員資料外洩。沒有信用卡資料。",
+  "exposed": [
+   "name",
+   "address",
+   "email",
+   "nationalID"
+  ],
+  "deniesLeak": false,
+  "source": "https://www.knews.com.tw/news/0A63774BB7D5DEF6AC0F4523C8FEB5E4"
  },
  {
   "id": "taiwanlife-20261206",
@@ -35,6 +60,20 @@
   "source": "https://www.cna.com.tw/news/afe/202612080295.aspx"
  },
  {
+  "id": "cht-20261130",
+  "company": "中華電信",
+  "organisationID": "cht",
+  "date": "2026-11-30T00:00:00+08:00",
+  "summary": "約 4.6 萬筆往年的抽獎資料，疑似被人擅自讀取。公司說，還沒有證據顯示資料被拿去利用。",
+  "exposed": [
+   "name",
+   "phone",
+   "nationalID"
+  ],
+  "deniesLeak": false,
+  "source": "https://www.cna.com.tw/news/afe/202611300250.aspx"
+ },
+ {
   "id": "skl-20261129",
   "company": "新光人壽",
   "organisationID": "skl",
@@ -45,6 +84,18 @@
   "source": "https://www.cna.com.tw/news/afe/202612030256.aspx"
  },
  {
+  "id": "wanjiafu-20261127",
+  "company": "萬家福、樂家康",
+  "organisationID": null,
+  "date": "2026-11-27T00:00:00+08:00",
+  "summary": "網購系統遭攻擊，部分會員和訂單資料可能外洩。沒有發現信用卡資料外洩。",
+  "exposed": [
+   "order"
+  ],
+  "deniesLeak": false,
+  "source": "https://www.ithome.com.tw/news/180866"
+ },
+ {
   "id": "roocash-20261125",
   "company": "袋鼠金融",
   "organisationID": "roocash",
@@ -53,6 +104,48 @@
   "exposed": [],
   "deniesLeak": false,
   "source": "https://www.ithome.com.tw/news/180841"
+ },
+ {
+  "id": "elife-20261119",
+  "company": "全國電子",
+  "organisationID": null,
+  "date": "2026-11-19T00:00:00+08:00",
+  "summary": "合作廠商用的系統遭攻擊，部分顧客的個資和交易資料外洩。沒有信用卡和密碼。",
+  "exposed": [
+   "name",
+   "phone",
+   "order"
+  ],
+  "deniesLeak": false,
+  "source": "https://news.tvbs.com.tw/life/4057243"
+ },
+ {
+  "id": "momo-20261118",
+  "company": "momo 購物網",
+  "organisationID": "momo",
+  "date": "2026-11-18T00:00:00+08:00",
+  "summary": "「mo店+」的部分出貨資料被人擅自讀取，公司通知約 35 萬人小心詐騙。沒有密碼和信用卡資料。",
+  "exposed": [
+   "order"
+  ],
+  "deniesLeak": false,
+  "source": "https://finance.ettoday.net/news/3275190"
+ },
+ {
+  "id": "phoenix-20261116",
+  "company": "鳳凰旅遊",
+  "organisationID": null,
+  "date": "2026-11-16T00:00:00+08:00",
+  "summary": "系統遭入侵，部分旅客的訂單資料疑似外洩。已經有人冒用它的名義詐騙。",
+  "exposed": [
+   "name",
+   "phone",
+   "address",
+   "email",
+   "order"
+  ],
+  "deniesLeak": false,
+  "source": "https://www.ithome.com.tw/news/180684"
  },
  {
   "id": "boca-20261112",
@@ -79,11 +172,21 @@
   "source": "https://www.cna.com.tw/news/ahel/202611090202.aspx"
  },
  {
+  "id": "sinopac-20261103",
+  "company": "永豐銀行",
+  "organisationID": "sinopac",
+  "date": "2026-11-03T00:00:00+08:00",
+  "summary": "新網銀遭駭，418 位客戶的錢被轉走，共 4,176 萬元。銀行已全數退還。",
+  "exposed": [],
+  "deniesLeak": true,
+  "source": "https://www.cna.com.tw/news/afe/202611040331.aspx"
+ },
+ {
   "id": "91app-20261016",
   "company": "91APP",
   "organisationID": "91app",
   "date": "2026-10-16T00:00:00+08:00",
-  "summary": "許多品牌的網路商店都用這個系統，訂單資料外洩。",
+  "summary": "1,329 個品牌的網路商店都用這個系統，最多約 480 萬人的訂單資料可能外洩。",
   "exposed": [
    "name",
    "phone",
@@ -92,6 +195,16 @@
    "order"
   ],
   "deniesLeak": false,
-  "source": "https://www.knews.com.tw/news/8DAC89E0297BDF9A237709C0A785B381"
+  "source": "https://www.cna.com.tw/news/afe/202610290355.aspx"
+ },
+ {
+  "id": "ikea-20260918",
+  "company": "IKEA",
+  "organisationID": null,
+  "date": "2026-09-18T00:00:00+08:00",
+  "summary": "有顧客收到冒用 IKEA 名義的訊息，說得出姓名、電話、地址和訂單。IKEA 還在查資料從哪裡來。",
+  "exposed": [],
+  "deniesLeak": false,
+  "source": "https://www.ikea.com.tw/zh/anti-fraud-statement"
  }
 ]

@@ -15,7 +15,7 @@ FEED = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": SEAR
 HAPPENED = re.compile("外洩|外流|被駭|遭駭|駭入|入侵|勒索|遭攻擊")
 # Exchange filings arrive on their own. The rest is news about places and things people here don't deal with.
 ELSEWHERE = re.compile("重訊|重大訊息|漏洞|比特幣|加密貨幣|虛擬貨幣|交易所|DeFi|北韓|俄羅斯|烏克蘭|伊朗|印度|越南|德國|法國|英國|美軍|五角大廈|美國|澳洲|韓國|香港|西班牙|歐洲")
-MOST = 20
+MOST = 60
 
 
 def main():
