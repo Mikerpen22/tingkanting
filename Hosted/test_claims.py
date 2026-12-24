@@ -86,6 +86,7 @@ class ClaimTests(unittest.TestCase):
     def test_reads_sentences_the_way_people_do(self):
         bank = {"company": "國泰世華銀行", "organisationID": "cathaybk", "exposed": [], "summary": "系統遭入侵。"}
         parent = "國泰金控今日代子公司國泰證券公告，子公司系統遭駭客入侵。"
+        access = {"exposed": [], "summary": "系統遭入侵。", "proof": ["日本公司 ACCESS 宣布，旗下台灣子公司 ACCESS AP TAIWAN 的系統遭駭客入侵。"]}
         told = [
             # A warning, a drill and a neighbour's trouble aren't breaches.
             ("name the company", {**bank, "proof": ["國泰世華銀行提醒民眾，近來有不法集團假冒本行名義入侵帳戶，切勿提供姓名與密碼。"]}),
@@ -103,6 +104,11 @@ class ClaimTests(unittest.TestCase):
             (claims.PUBLISHED, {"company": "鴻海", "exposed": [], "summary": "系統遭攻擊。", "proof": ["鴻海2日晚間發布重大訊息指出，部分系統遭受攻擊。"]}),
             (claims.PUBLISHED, {"company": "IKEA", "exposed": ["name"], "proof": ["IKEA 今天表示，約 1200 名顧客的姓名外洩。"], "summary": "約 1,200 人的資料外洩。"}),
             (claims.PUBLISHED, {"company": "inline 訂位", "proof": ["訂位平台 inline 公告遭外部攻擊，顧客的姓名、電話外洩。"], "summary": "資料外洩。"}),
+            (claims.PUBLISHED, {**access, "company": "ACCESS AP TAIWAN"}),
+            ("name the company", {**access, "company": "AP TAIWAN"}),
+            (claims.PUBLISHED, {"company": "PChome 24h 購物", "exposed": [], "summary": "系統遭入侵。", "proof": ["PChome 24h 購物公告，系統遭駭客入侵。"]}),
+            ("name the company", {"company": "LINE Pay台灣", "exposed": [], "summary": "系統遭入侵。", "proof": ["Online Pay台灣的系統遭駭客入侵。"]}),
+            ("name the company", {"company": "JINS台灣", "exposed": [], "summary": "系統遭入侵。", "proof": ["JINS 日本總公司系統遭駭客入侵且台灣會員不受影響。"]}),
             ("name the company", {"company": "寬宏售票 國泰世華銀行", "proof": ["寬宏售票遭駭客入侵，姓名與電話外洩。"], "summary": "資料外洩。"}),
             (claims.PUBLISHED, {"proof": ["寬宏售票遭未知駭客入侵導致會員姓名與電話外洩。"], "summary": "會員資料外洩。"}),
             (claims.PUBLISHED, {"proof": ["寬宏售票系統遭駭客入侵。"], "exposed": [], "summary": "系統遭入侵，會員密碼已重設。"}),

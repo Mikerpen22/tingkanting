@@ -166,7 +166,8 @@ def leaked(text):
 
 
 def words(company):
-    return [word for word in map(squeeze, re.split(r"[\s、]", company)) if word]
+    """English words in a row stay one, because articles are read without spaces: LINE Bank is linebank there."""
+    return [squeeze(word) for word in re.findall(r"[!-~]+(?:\s+[!-~]+)*(?![^\s、])|[^\s、]+", company)]
 
 
 def is_known(claim):

@@ -238,6 +238,8 @@ The sets in `Packages/ScamKit/Evaluation` were written by an AI, and all of them
 
 Set 4 proved it. 「您的信用卡帳單已寄至…」 was called a scam, because 信用卡 and 寄 together looked like "post me your card". The SMS filter would have hidden that bank notice. That's when we split the red headline in two.
 
+**A true story can be turned away too.** The first automatic morning run found a hacked company called ACCESS AP TAIWAN, and the claim checker said the article never named it. The checker removes every space before it reads. The article then said `accessaptaiwan`, and it was looking for three separate words. English words in a row now stay one name. The obvious fix, joining everything, would have found 「LINE Pay台灣」 inside 「Online Pay台灣」. When you loosen a lock, first write down what must still not open it.
+
 **Scammers can read your exceptions.** Talk about scams excused its whole sentence, so that real police warnings pass. A scam that opened with 「已查獲詐騙集團」 passed too. Now a warning that leads to an unknown link gets no benefit of the doubt.
 
 **Slow is a safety problem.** One repetitive 10,000-character message took 97 seconds, because each match re-read the whole sentence. Working the warnings out once per message made it instant. If you handle text from strangers, test nasty text.
