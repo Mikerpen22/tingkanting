@@ -6,10 +6,23 @@ on:
   pull_request:
 permissions: { contents: read }
 jobs:
-  verify:
+  # xcode-27 runners are scarce: a job can wait 10 minutes for one, or never get it. Only the app needs Xcode 27, so the tests run elsewhere.
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: Scripts/verify.sh scripts
+  detector:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: Scripts/verify.sh detector
+  app:
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: command -v xcodegen >/dev/null || brew install xcodegen
-      - run: Scripts/verify.sh
+      - run: Scripts/verify.sh app
