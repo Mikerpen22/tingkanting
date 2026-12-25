@@ -1,9 +1,11 @@
 name: Check
 on:
+  # Mac runners are scarce: a check can wait 10 minutes for one, or never get it. So this skips what the app and the detector don't use.
+  # A detector test reads newsrooms.json. data.yml tests the rest of Hosted.
   push:
     branches: [main]
-    paths-ignore: ["Hosted/**", "Store/**", "**.md"]
-  pull_request:
+    paths: &mac ["**", "!**.md", "!docs/**", "!Design/**", "!Store/**", "!Hosted/**", "Hosted/newsrooms.json", "!.github/**", ".github/workflows/check.yml"]
+  pull_request: { paths: *mac }
 permissions: { contents: read }
 jobs:
   verify:

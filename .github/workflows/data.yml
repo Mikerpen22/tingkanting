@@ -1,0 +1,15 @@
+name: Data
+on:
+  push:
+    branches: [main]
+    paths: &data ["Hosted/**", ".github/workflows/data.yml"]
+  pull_request: { paths: *data }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 Hosted/test_build.py && python3 Hosted/test_claims.py && python3 Hosted/test_cloudflare.py
+      - run: node --test --test-reporter dot Hosted/clock/worker.test.mjs Hosted/database/worker.test.mjs
