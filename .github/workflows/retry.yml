@@ -1,0 +1,22 @@
+name: Retry
+on:
+  workflow_run: { workflows: [Check], types: [completed] }
+permissions: {}
+jobs:
+  # Sometimes GitHub finds no xcode-27 runner within 15 minutes and fails the job without starting it. That says nothing about the code.
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 4
+    permissions: { actions: write }
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          jobs=$(gh api "repos/$GH_REPO/actions/runs/$RUN/jobs")
+          broken=$(jq '[.jobs[] | select(.conclusion == "failure")] | length' <<< "$jobs")
+          lost=$(jq '[.jobs[] | select(.conclusion == "cancelled" and .runner_name == "")] | length' <<< "$jobs")
+          echo "$broken failed, $lost never got a runner"
+          if [ "$broken" = 0 ] && [ "$lost" -gt 0 ]; then gh run rerun "$RUN" --failed; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
